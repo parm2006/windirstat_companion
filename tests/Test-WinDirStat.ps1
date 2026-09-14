@@ -89,12 +89,12 @@ $ProgressPreference = 'SilentlyContinue'
 # CONSTANTS & GLOBAL STATE
 # =============================================================================
 
-$RepoRoot                = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
-$ResourceHeaderPath      = Join-Path $RepoRoot 'windirstat\resource.h'
-$MainResourceScriptPath  = Join-Path $RepoRoot 'windirstat\windirstat.rc'
+$RepoRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+$ResourceHeaderPath = Join-Path $RepoRoot 'windirstat\resource.h'
+$MainResourceScriptPath = Join-Path $RepoRoot 'windirstat\windirstat.rc'
 $HashAlgorithmHeaderPath = Join-Path $RepoRoot 'windirstat\HelpersTasks.h'
 
-$script:ResourceIds      = Read-CHeaderNumericDefines -Path $ResourceHeaderPath
+$script:ResourceIds = Read-CHeaderNumericDefines -Path $ResourceHeaderPath
 $script:HashAlgorithmIds = Read-CSequentialEnum -Path $HashAlgorithmHeaderPath -EnumName 'HashAlgorithm'
 
 function Get-ResourceId {
@@ -110,22 +110,22 @@ function Get-HashAlgorithmId {
 # Win32 / dialog constants used by UI automation.  Keep these here so message
 # traffic below is readable and no command/control/resource IDs are baked into
 # individual test bodies.
-$script:WM_CLOSE         = 0x0010
-$script:WM_COMMAND       = 0x0111
+$script:WM_CLOSE = 0x0010
+$script:WM_COMMAND = 0x0111
 $script:WM_INITMENUPOPUP = 0x0117
-$script:BM_GETCHECK      = 0x00F0
-$script:BM_SETCHECK      = 0x00F1
-$script:BM_CLICK         = 0x00F5
-$script:CB_GETCOUNT      = 0x0146
-$script:CB_GETCURSEL     = 0x0147
-$script:CB_SETCURSEL     = 0x014E
-$script:MF_GRAYED        = 0x0001
-$script:MF_DISABLED      = 0x0002
-$script:MF_CHECKED       = 0x0008
-$script:MF_BYPOSITION    = 0x0400
-$script:IDOK             = 1
-$script:IDCANCEL         = 2
-$script:ButtonChecked    = 1
+$script:BM_GETCHECK = 0x00F0
+$script:BM_SETCHECK = 0x00F1
+$script:BM_CLICK = 0x00F5
+$script:CB_GETCOUNT = 0x0146
+$script:CB_GETCURSEL = 0x0147
+$script:CB_SETCURSEL = 0x014E
+$script:MF_GRAYED = 0x0001
+$script:MF_DISABLED = 0x0002
+$script:MF_CHECKED = 0x0008
+$script:MF_BYPOSITION = 0x0400
+$script:IDOK = 1
+$script:IDCANCEL = 2
+$script:ButtonChecked = 1
 
 $script:DefaultDialogTimeoutMs = 10000
 $script:DefaultLargeScanFileCount = 100000
@@ -140,7 +140,7 @@ $script:SettingsMaxSearchResults = 1000000
 $script:WindowsLocaleUserDefaultLcid = 0x0400
 $script:SparseRangeBytes = 1MB
 $script:FailFastExitCode = -1073740791
-$script:FailFastExitHex  = '0xC0000409'
+$script:FailFastExitHex = '0xC0000409'
 $script:DuplicateHashPrefixHexChars = 32
 $script:XxHashPrefixHexChars = 16
 
@@ -199,8 +199,8 @@ $symbolPass = [string][char]0x2713   # check mark
 $symbolFail = [string][char]0x2717   # ballot X
 $symbolSkip = [string][char]0x25CB   # hollow circle
 $symbolWarn = '!'
-$symbolIn   = [string][char]0x25CF   # filled circle  (included / present)
-$symbolOut  = [string][char]0x25CB   # hollow circle  (excluded / absent)
+$symbolIn = [string][char]0x25CF   # filled circle  (included / present)
+$symbolOut = [string][char]0x25CB   # hollow circle  (excluded / absent)
 
 # Persisted multi-value string settings store newlines as ASCII record separator.
 $recordSeparator = [string][char]0x1E
@@ -209,25 +209,25 @@ $recordSeparator = [string][char]0x1E
 # Suites never run concurrently, so they share one set of script-scoped root
 # variables that each suite reassigns on entry.  Ported suite bodies reference
 # the short names ($workRoot, $scanRoot, …) which resolve to these.
-$script:workRoot      = $null
-$script:runRoot       = $null
-$script:scanRoot      = $null
-$script:dupeRoot      = $null
-$script:sourceRoot    = $null
+$script:workRoot = $null
+$script:runRoot = $null
+$script:scanRoot = $null
+$script:dupeRoot = $null
+$script:sourceRoot = $null
 $script:largeScanRoot = $null
-$script:opsWorkRoot   = $null
-$script:opsScanRoot   = $null
-$script:csvOut        = $null
-$script:iniPath       = $null
+$script:opsWorkRoot = $null
+$script:opsScanRoot = $null
+$script:csvOut = $null
+$script:iniPath = $null
 
 # --- App lifecycle (UI suite) -------------------------------------------------
-$script:proc            = $null
-$script:win             = $null
-$script:tabCtrl         = $null
+$script:proc = $null
+$script:win = $null
+$script:tabCtrl = $null
 $script:deletedFilePath = $null
 
 # --- Unified result registry --------------------------------------------------
-$script:Results      = [System.Collections.Generic.List[pscustomobject]]::new()
+$script:Results = [System.Collections.Generic.List[pscustomobject]]::new()
 $script:CurrentSuite = ''
 
 function Set-Suite {
@@ -238,10 +238,10 @@ function Set-Suite {
 function Get-StatusColor {
     param([string] $Status)
     switch ($Status) {
-        'PASS'  { 'Green' }
-        'FAIL'  { 'Red' }
-        'SKIP'  { 'Yellow' }
-        'WARN'  { 'Yellow' }
+        'PASS' { 'Green' }
+        'FAIL' { 'Red' }
+        'SKIP' { 'Yellow' }
+        'WARN' { 'Yellow' }
         default { 'Gray' }
     }
 }
@@ -249,10 +249,10 @@ function Get-StatusColor {
 function Get-StatusSymbol {
     param([string] $Status)
     switch ($Status) {
-        'PASS'  { $symbolPass }
-        'FAIL'  { $symbolFail }
-        'SKIP'  { $symbolSkip }
-        'WARN'  { $symbolWarn }
+        'PASS' { $symbolPass }
+        'FAIL' { $symbolFail }
+        'SKIP' { $symbolSkip }
+        'WARN' { $symbolWarn }
         default { '?' }
     }
 }
@@ -300,16 +300,16 @@ function Add-Result {
         [string] $Detail = ''
     )
     $script:Results.Add([pscustomobject]@{
-        Suite  = $Suite
-        Group  = $Group
-        Name   = $Name
-        Status = $Status
-        Detail = $Detail
-    })
+            Suite  = $Suite
+            Group  = $Group
+            Name   = $Name
+            Status = $Status
+            Detail = $Detail
+        })
 
-    $sym   = Get-StatusSymbol $Status
+    $sym = Get-StatusSymbol $Status
     $color = Get-StatusColor  $Status
-    $line  = "  $sym [$Group] $Name"
+    $line = "  $sym [$Group] $Name"
     $showDetail = $Detail -and ($Status -eq 'FAIL' -or $Status -eq 'WARN' -or $Details)
     if ($showDetail) { $line += " : $Detail" }
     Write-Host $line -ForegroundColor $color
@@ -474,19 +474,19 @@ function Invoke-Scenario {
     }
 
     $status = if ($context.Failures.Count -gt 0) { 'FAIL' }
-              elseif ($context.Warnings.Count -gt 0) { 'WARN' }
-              else { 'PASS' }
+    elseif ($context.Warnings.Count -gt 0) { 'WARN' }
+    else { 'PASS' }
 
     [pscustomobject] @{
-        Name = $Name
-        Status = $status
-        Behavior = $Behavior
-        Checks = $context.Count
-        Failures = @($context.Failures)
-        Warnings = @($context.Warnings)
-        CommandLine = $commandLine
+        Name           = $Name
+        Status         = $status
+        Behavior       = $Behavior
+        Checks         = $context.Count
+        Failures       = @($context.Failures)
+        Warnings       = @($context.Warnings)
+        CommandLine    = $commandLine
         ElapsedSeconds = $elapsed
-        Error = $errorText
+        Error          = $errorText
     }
 }
 
@@ -530,10 +530,10 @@ function Write-SuiteResultsTable {
     )
     $scenarioWidth = [Math]::Min($scenarioWidth, 66)
     $scenarioValue = ({
-        param($result)
-        if ($result.Name.Length -le $scenarioWidth) { return $result.Name }
-        $result.Name.Substring(0, [Math]::Max(0, $scenarioWidth - 3)) + '...'
-    }).GetNewClosure()
+            param($result)
+            if ($result.Name.Length -le $scenarioWidth) { return $result.Name }
+            $result.Name.Substring(0, [Math]::Max(0, $scenarioWidth - 3)) + '...'
+        }).GetNewClosure()
     $columns = @(
         [pscustomobject] @{ Label = 'Status'; Width = 6; Value = { param($result) $result.Status } }
         [pscustomobject] @{ Label = 'Scenario'; Width = $scenarioWidth; Value = $scenarioValue }
@@ -634,14 +634,14 @@ function Test-PathUnder {
     $candidate = Normalize-ComparePath $Path
     $prefix = Normalize-ComparePath $Root
     return $candidate.Equals($prefix, [System.StringComparison]::OrdinalIgnoreCase) -or
-        $candidate.StartsWith("$prefix\", [System.StringComparison]::OrdinalIgnoreCase)
+    $candidate.StartsWith("$prefix\", [System.StringComparison]::OrdinalIgnoreCase)
 }
 
 function Get-RelativePathCompat {
     param([string] $BasePath, [string] $Path)
     $getRelativePath = [System.IO.Path].GetMethods() |
-        Where-Object { $_.Name -eq 'GetRelativePath' -and $_.GetParameters().Count -eq 2 } |
-        Select-Object -First 1
+    Where-Object { $_.Name -eq 'GetRelativePath' -and $_.GetParameters().Count -eq 2 } |
+    Select-Object -First 1
     if ($getRelativePath) { return [System.IO.Path]::GetRelativePath($BasePath, $Path) }
 
     $baseFull = [System.IO.Path]::GetFullPath($BasePath).TrimEnd([char[]] @('\', '/')) + [System.IO.Path]::DirectorySeparatorChar
@@ -691,12 +691,13 @@ function ConvertFrom-JsonItems {
 function Join-ProcessArguments {
     param([string[]] $Arguments)
     @($Arguments | ForEach-Object {
-        if ($_.Length -eq 0 -or $_ -match '[\s"]') {
-            $escaped = $_ -replace '(\\*)"', '$1$1\"'
-            $escaped = $escaped -replace '(\\+)$', '$1$1'
-            '"' + $escaped + '"'
-        } else { $_ }
-    }) -join ' '
+            if ($_.Length -eq 0 -or $_ -match '[\s"]') {
+                $escaped = $_ -replace '(\\*)"', '$1$1\"'
+                $escaped = $escaped -replace '(\\+)$', '$1$1'
+                '"' + $escaped + '"'
+            }
+            else { $_ }
+        }) -join ' '
 }
 
 function Invoke-ProcessWithTimeout {
@@ -764,8 +765,8 @@ function Invoke-WinDirStatCsv {
     if (Test-Path -LiteralPath $Csv) { Remove-Item -LiteralPath $Csv -Force }
 
     $flag = if ($Permissions) { '/savepermsto' } elseif ($Duplicates) { '/savedupesto' } else { '/saveto' }
-    $wd   = if ($WorkingDirectory) { $WorkingDirectory } else { Split-Path -Parent $Exe }
-    $run  = Invoke-ProcessWithTimeout -FileName $Exe -Arguments @($flag, $Csv, $Root) -WorkingDirectory $wd
+    $wd = if ($WorkingDirectory) { $WorkingDirectory } else { Split-Path -Parent $Exe }
+    $run = Invoke-ProcessWithTimeout -FileName $Exe -Arguments @($flag, $Csv, $Root) -WorkingDirectory $wd
     if ($run.ExitCode -ne 0) {
         throw "WinDirStat exited with code $($run.ExitCode). StdErr: $($run.StdErr)"
     }
@@ -808,25 +809,25 @@ function New-BaseIniSections {
     param([switch] $ReparseDefaults, [switch] $BasicScanEngine)
 
     $options = [ordered] @{
-        LanguageId = 9
-        UseFastScanEngine = if ($ReparseDefaults -and !$BasicScanEngine) { 1 } else { 0 }
-        UseBackupRestore = 0
-        ShowElevationPrompt = 0
-        ShowDeletePermanentlyWarning = 0
+        LanguageId                    = 9
+        UseFastScanEngine             = if ($ReparseDefaults -and !$BasicScanEngine) { 1 } else { 0 }
+        UseBackupRestore              = 0
+        ShowElevationPrompt           = 0
+        ShowDeletePermanentlyWarning  = 0
         ShowDeleteToRecycleBinWarning = 0
-        ShowEmptyRecycleBinPrompt = 0
-        ShowCreateHardlinkPrompt = 0
-        ShowRemoveMotwPrompt = 0
-        ShowDisableHibernatePrompt = 0
-        ShowRemoveShadowCopiesPrompt = 0
-        ShowDismCleanupPrompt = 0
-        ShowDismResetPrompt = 0
-        ShowSetDatesPrompt = 0
-        ShowRemoveEmptyFoldersPrompt = 0
-        AutoElevate = 0
-        ShowFreeSpace = 0
-        ShowUnknown = 0
-        ProcessHardlinks = 0
+        ShowEmptyRecycleBinPrompt     = 0
+        ShowCreateHardlinkPrompt      = 0
+        ShowRemoveMotwPrompt          = 0
+        ShowDisableHibernatePrompt    = 0
+        ShowRemoveShadowCopiesPrompt  = 0
+        ShowDismCleanupPrompt         = 0
+        ShowDismResetPrompt           = 0
+        ShowSetDatesPrompt            = 0
+        ShowRemoveEmptyFoldersPrompt  = 0
+        AutoElevate                   = 0
+        ShowFreeSpace                 = 0
+        ShowUnknown                   = 0
+        ProcessHardlinks              = 0
     }
     if ($ReparseDefaults) {
         $options.ExcludeJunctions = 1
@@ -837,9 +838,9 @@ function New-BaseIniSections {
     }
 
     $sections = [ordered] @{
-        Options = $options
+        Options     = $options
         DriveSelect = [ordered] @{}
-        DupeView = [ordered] @{ ScanForDuplicates = 0 }
+        DupeView    = [ordered] @{ ScanForDuplicates = 0 }
     }
     if (!$ReparseDefaults) { $sections.SearchView = [ordered] @{} }
     $sections
@@ -1044,10 +1045,10 @@ function Get-VolumeCompressionSupport {
         if ($vol) { $fs = [string] $vol.FileSystem }
         $flags = 0
         try { $flags = [WdsNativeFs]::GetVolumeFlags($root) } catch {}
-        $isNtfs  = ($fs -eq 'NTFS')
+        $isNtfs = ($fs -eq 'NTFS')
         $isWin10 = [System.Environment]::OSVersion.Version.Major -ge 10
         $standard = $isNtfs -and (($flags -band 0x10) -ne 0)            # FILE_FILE_COMPRESSION
-        $modern   = $isNtfs -and $isWin10 -and (-not $root.StartsWith('\\'))
+        $modern = $isNtfs -and $isWin10 -and (-not $root.StartsWith('\\'))
     }
     catch {}
     [pscustomobject]@{ FileSystem = $fs; Standard = [bool]$standard; Modern = [bool]$modern }
@@ -1056,7 +1057,7 @@ function Get-VolumeCompressionSupport {
 function Test-IsElevated {
     try {
         $id = [System.Security.Principal.WindowsIdentity]::GetCurrent()
-        $p  = [System.Security.Principal.WindowsPrincipal]::new($id)
+        $p = [System.Security.Principal.WindowsPrincipal]::new($id)
         return $p.IsInRole([System.Security.Principal.WindowsBuiltInRole]::Administrator)
     }
     catch { return $false }
@@ -1094,7 +1095,7 @@ function Test-ScratchDrivesUnderSizeLimit {
     )
 
     $tooLarge = [System.Collections.Generic.List[string]]::new()
-    $unknown  = [System.Collections.Generic.List[string]]::new()
+    $unknown = [System.Collections.Generic.List[string]]::new()
 
     foreach ($letter in $Letters) {
         $l = ($letter -replace ':.*', '').ToUpperInvariant()
@@ -1150,7 +1151,7 @@ function Get-ScratchDriveProtectionReasons {
 
     try {
         $partition = Get-Partition -DriveLetter $l -ErrorAction Stop
-        if ($partition.IsBoot)   { [void] $reasons.Add('is a boot partition') }
+        if ($partition.IsBoot) { [void] $reasons.Add('is a boot partition') }
         if ($partition.IsSystem) { [void] $reasons.Add('is a system partition') }
         if ([string]$partition.GptType -ieq '{de94bba4-06d1-4d40-a16a-bfd50179d6ac}') {
             [void] $reasons.Add('is a Windows recovery partition')
@@ -1946,27 +1947,27 @@ function Get-Win32MenuItems {
                 [Win32MenuHelper]::SendMessage(
                     $hwnd, $script:WM_INITMENUPOPUP, $subMenu, [IntPtr]$i) | Out-Null
                 [void]$results.Add([PSCustomObject]@{
-                    MenuName = $ParentMenuName
-                    ItemName = $cleanName
-                    RawName  = $name
-                    CommandId = $id
-                    IsEnabled = ((($state -band $script:MF_GRAYED) -eq 0) -and (($state -band $script:MF_DISABLED) -eq 0))
-                    IsChecked = (($state -band $script:MF_CHECKED) -ne 0)
-                    IsSubmenu = $true
-                })
+                        MenuName  = $ParentMenuName
+                        ItemName  = $cleanName
+                        RawName   = $name
+                        CommandId = $id
+                        IsEnabled = ((($state -band $script:MF_GRAYED) -eq 0) -and (($state -band $script:MF_DISABLED) -eq 0))
+                        IsChecked = (($state -band $script:MF_CHECKED) -ne 0)
+                        IsSubmenu = $true
+                    })
                 $nextParent = if ($ParentMenuName) { "$ParentMenuName -> $cleanName" } else { $cleanName }
                 Traverse-Menu -hMenu $subMenu -ParentMenuName $nextParent
             }
             else {
                 [void]$results.Add([PSCustomObject]@{
-                    MenuName = $ParentMenuName
-                    ItemName = $cleanName
-                    RawName  = $name
-                    CommandId = $id
-                    IsEnabled = ((($state -band $script:MF_GRAYED) -eq 0) -and (($state -band $script:MF_DISABLED) -eq 0))
-                    IsChecked = (($state -band $script:MF_CHECKED) -ne 0)
-                    IsSubmenu = $false
-                })
+                        MenuName  = $ParentMenuName
+                        ItemName  = $cleanName
+                        RawName   = $name
+                        CommandId = $id
+                        IsEnabled = ((($state -band $script:MF_GRAYED) -eq 0) -and (($state -band $script:MF_DISABLED) -eq 0))
+                        IsChecked = (($state -band $script:MF_CHECKED) -ne 0)
+                        IsSubmenu = $false
+                    })
             }
         }
     }
@@ -2051,13 +2052,15 @@ function Invoke-Win32MenuCommand {
     $target = $null
     if ($ItemName) {
         $target = $items | Where-Object { $_.MenuName -like "*$MenuPath*" -and $_.ItemName -like "*$ItemName*" } | Select-Object -First 1
-    } else {
+    }
+    else {
         if ($MenuPath -match '->') {
             $parts = $MenuPath -split ' -> '
-            $menuName = $parts[0..($parts.Length-2)] -join ' -> '
+            $menuName = $parts[0..($parts.Length - 2)] -join ' -> '
             $itemName = $parts[-1]
             $target = $items | Where-Object { $_.MenuName -eq $menuName -and $_.ItemName -like "*$itemName*" } | Select-Object -First 1
-        } else {
+        }
+        else {
             $target = $items | Where-Object { $_.ItemName -like "*$MenuPath*" } | Select-Object -First 1
         }
     }
@@ -2099,10 +2102,10 @@ function Test-IsTransientUiaRpcFailure {
     while ($current) {
         $hresult = ([long] $current.HResult) -band 0xFFFFFFFFL
         if ($hresult -in @(
-            0x80010105L, # RPC_E_SERVERFAULT
-            0x80010001L, # RPC_E_CALL_REJECTED
-            0x8001010AL  # RPC_E_SERVERCALL_RETRYLATER
-        )) { return $true }
+                0x80010105L, # RPC_E_SERVERFAULT
+                0x80010001L, # RPC_E_CALL_REJECTED
+                0x8001010AL  # RPC_E_SERVERCALL_RETRYLATER
+            )) { return $true }
         $current = $current.InnerException
     }
     return $false
@@ -2138,13 +2141,13 @@ function Find-UiaFirst {
         [System.Windows.Automation.TreeScope] $Scope = [System.Windows.Automation.TreeScope]::Descendants
     )
     $conds = [System.Collections.Generic.List[System.Windows.Automation.Condition]]::new()
-    if ($Type)         { $conds.Add([System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty, $Type)) }
-    if ($Name)         { $conds.Add([System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty, $Name)) }
+    if ($Type) { $conds.Add([System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty, $Type)) }
+    if ($Name) { $conds.Add([System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty, $Name)) }
     if ($AutomationId) { $conds.Add([System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty, $AutomationId)) }
-    if ($ClassName)    { $conds.Add([System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ClassNameProperty, $ClassName)) }
+    if ($ClassName) { $conds.Add([System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ClassNameProperty, $ClassName)) }
     $cond = if ($conds.Count -eq 0) { [System.Windows.Automation.Condition]::TrueCondition }
-             elseif ($conds.Count -eq 1) { $conds[0] }
-             else { [System.Windows.Automation.AndCondition]::new($conds.ToArray()) }
+    elseif ($conds.Count -eq 1) { $conds[0] }
+    else { [System.Windows.Automation.AndCondition]::new($conds.ToArray()) }
     Invoke-UiaQueryWithRetry -Operation 'FindFirst' -Action { $Root.FindFirst($Scope, $cond) }
 }
 
@@ -2159,8 +2162,8 @@ function Find-UiaAll {
     if ($Type) { $conds.Add([System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty, $Type)) }
     if ($Name) { $conds.Add([System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty, $Name)) }
     $cond = if ($conds.Count -eq 0) { [System.Windows.Automation.Condition]::TrueCondition }
-             elseif ($conds.Count -eq 1) { $conds[0] }
-             else { [System.Windows.Automation.AndCondition]::new($conds.ToArray()) }
+    elseif ($conds.Count -eq 1) { $conds[0] }
+    else { [System.Windows.Automation.AndCondition]::new($conds.ToArray()) }
     @(Invoke-UiaQueryWithRetry -Operation 'FindAll' -Action { $Root.FindAll($Scope, $cond) })
 }
 
@@ -2214,7 +2217,7 @@ function Invoke-Button {
         [NativeListViewHelper]::GetWindowClassName($hwnd) -eq 'Button') {
         if (!$Btn.Current.IsEnabled) { throw 'Cannot invoke a disabled button' }
         if ([Win32MenuHelper]::PostMessage(
-            $hwnd, $script:BM_CLICK, [IntPtr]::Zero, [IntPtr]::Zero)) {
+                $hwnd, $script:BM_CLICK, [IntPtr]::Zero, [IntPtr]::Zero)) {
             return
         }
         throw 'Failed to queue the native button click'
@@ -2293,9 +2296,9 @@ function Wait-Window {
             [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
             [System.Windows.Automation.ControlType]::Window)
         $wins = @(Invoke-UiaQueryWithRetry -Operation 'Find process windows' -Action {
-            $root.FindAll([System.Windows.Automation.TreeScope]::Children,
-                [System.Windows.Automation.AndCondition]::new($pidC, $winC))
-        })
+                $root.FindAll([System.Windows.Automation.TreeScope]::Children,
+                    [System.Windows.Automation.AndCondition]::new($pidC, $winC))
+            })
         foreach ($w in $wins) {
             if (!$TitleContains -or $w.Current.Name -like "*$TitleContains*") { return $w }
         }
@@ -2313,9 +2316,9 @@ function Get-ChildWindows {
         [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
         [System.Windows.Automation.ControlType]::Window)
     @(Invoke-UiaQueryWithRetry -Operation 'Find child windows' -Action {
-        $root.FindAll([System.Windows.Automation.TreeScope]::Children,
-            [System.Windows.Automation.AndCondition]::new($pidC, $winC))
-    })
+            $root.FindAll([System.Windows.Automation.TreeScope]::Children,
+                [System.Windows.Automation.AndCondition]::new($pidC, $winC))
+        })
 }
 
 # Snapshot the current set of window HWNDs for a process
@@ -2337,7 +2340,7 @@ function Close-OpenDialogs {
     $closedAll = $false
     while ([System.DateTime]::UtcNow -lt $deadline) {
         $childDlgs = @(Find-UiaAll -Root $Window -Type ([System.Windows.Automation.ControlType]::Window) `
-            -Scope ([System.Windows.Automation.TreeScope]::Descendants))
+                -Scope ([System.Windows.Automation.TreeScope]::Descendants))
         if (!$childDlgs -or $childDlgs.Count -eq 0) {
             $closedAll = $true
             break
@@ -2368,7 +2371,7 @@ function Close-OpenDialogs {
     }
     if (!$closedAll) {
         $remainingDialogs = @(Find-UiaAll -Root $Window -Type ([System.Windows.Automation.ControlType]::Window) `
-            -Scope ([System.Windows.Automation.TreeScope]::Descendants))
+                -Scope ([System.Windows.Automation.TreeScope]::Descendants))
         $closedAll = $remainingDialogs.Count -eq 0
     }
     Start-Sleep -Milliseconds 300
@@ -2409,7 +2412,7 @@ function Wait-WindowAfterSnapshot {
         # Also check child windows embedded in main window
         if ($MainWindow) {
             $childDlgs = @(Find-UiaAll -Root $MainWindow -Type ([System.Windows.Automation.ControlType]::Window) `
-                -Scope ([System.Windows.Automation.TreeScope]::Descendants))
+                    -Scope ([System.Windows.Automation.TreeScope]::Descendants))
             foreach ($d in $childDlgs) {
                 $hwnd = [long]$d.Current.NativeWindowHandle
                 if ($snapshotSet.Contains($hwnd)) { continue }
@@ -2844,8 +2847,8 @@ function Invoke-ScanViaDialog {
                 [System.Windows.Automation.ControlType]::Window)
             $desktopWindowCondition = [System.Windows.Automation.AndCondition]::new($pidC, $winC)
             $wins = @(Invoke-UiaQueryWithRetry -Operation 'Find scan dialog windows' -Action {
-                $root.FindAll([System.Windows.Automation.TreeScope]::Children, $desktopWindowCondition)
-            })
+                    $root.FindAll([System.Windows.Automation.TreeScope]::Children, $desktopWindowCondition)
+                })
             $dialog = $wins | Where-Object { $_.Current.Name -like '*Select*' } | Select-Object -First 1
         }
         if (!$dialog) { Start-Sleep -Milliseconds 250 }
@@ -2868,9 +2871,9 @@ function Invoke-ScanViaDialog {
         return $false
     }
     foreach ($otherId in @(
-        (Get-ResourceId 'IDC_RADIO_TARGET_DRIVES_ALL'),
-        (Get-ResourceId 'IDC_RADIO_TARGET_DRIVES_SUBSET')
-    )) {
+            (Get-ResourceId 'IDC_RADIO_TARGET_DRIVES_ALL'),
+            (Get-ResourceId 'IDC_RADIO_TARGET_DRIVES_SUBSET')
+        )) {
         $otherHwnd = [Win32MenuHelper]::GetDlgItem($dlgHwnd, $otherId)
         if ($otherHwnd -ne [IntPtr]::Zero -and
             [Win32MenuHelper]::SendMessage($otherHwnd, $script:BM_GETCHECK, [IntPtr]::Zero, [IntPtr]::Zero).ToInt32() -eq $script:ButtonChecked) {
@@ -2888,13 +2891,16 @@ function Invoke-ScanViaDialog {
                 $vp.SetValue($ScanPath)
                 Start-Sleep -Milliseconds 300
                 if ($vp.Current.Value -ine $ScanPath) { return $false }
-            } catch {
+            }
+            catch {
                 return $false
             }
-        } else {
+        }
+        else {
             return $false
         }
-    } else {
+    }
+    else {
         return $false
     }
 
@@ -2925,8 +2931,8 @@ function Invoke-ScanViaDialog {
         $tab = Find-UiaFirst -Root $Window -Type ([System.Windows.Automation.ControlType]::Tab)
         if ($tab) {
             $dupeTab = @(Find-UiaAll -Root $tab -Type ([System.Windows.Automation.ControlType]::TabItem)) |
-                Where-Object { $_.Current.Name -like '*Duplicate*' } |
-                Select-Object -First 1
+            Where-Object { $_.Current.Name -like '*Duplicate*' } |
+            Select-Object -First 1
             if ($dupeTab) { return $true }
         }
         Start-Sleep -Milliseconds 150
@@ -2947,20 +2953,20 @@ function New-LargeScanRoot {
     if (Test-Path -LiteralPath $Root) { Remove-Item -LiteralPath $Root -Recurse -Force }
 
     # 20 extension groups — each gets FileCount/20 empty files
-    $extensions = @('js','py','txt','log','dat','xml','cpp','h','json','csv',
-                     'png','bin','bak','tmp','db','cfg','md','html','sql','ps1')
-    $perGroup   = [Math]::Max(10, [int][Math]::Floor($FileCount / $extensions.Count))
+    $extensions = @('js', 'py', 'txt', 'log', 'dat', 'xml', 'cpp', 'h', 'json', 'csv',
+        'png', 'bin', 'bak', 'tmp', 'db', 'cfg', 'md', 'html', 'sql', 'ps1')
+    $perGroup = [Math]::Max(10, [int][Math]::Floor($FileCount / $extensions.Count))
     $emptyBytes = [byte[]]::new(0)
 
     $meta = [ordered]@{
-        TotalFiles         = 0
-        TotalFolders       = 0
-        TotalBytes         = 0L
-        FilesByExtension   = @{}
-        DuplicateGroups    = @()
-        LargeFileNames     = @()
-        ExtGroupDirs       = @()
-        DupeGroupDirs      = @()
+        TotalFiles       = 0
+        TotalFolders     = 0
+        TotalBytes       = 0L
+        FilesByExtension = @{}
+        DuplicateGroups  = @()
+        LargeFileNames   = @()
+        ExtGroupDirs     = @()
+        DupeGroupDirs    = @()
     }
 
     # --- Extension groups (parallel creation via runspace pool) ---
@@ -2979,11 +2985,11 @@ function New-LargeScanRoot {
         $ps = [System.Management.Automation.PowerShell]::Create()
         $ps.RunspacePool = $pool
         [void]$ps.AddScript({
-            param($d, $e, $n, $eb)
-            for ($i = 0; $i -lt $n; $i++) {
-                [System.IO.File]::WriteAllBytes("$d\f$i.$e", $eb)
-            }
-        }).AddParameters(@{d=$dir; e=$ext; n=$perGroup; eb=$emptyBytes})
+                param($d, $e, $n, $eb)
+                for ($i = 0; $i -lt $n; $i++) {
+                    [System.IO.File]::WriteAllBytes("$d\f$i.$e", $eb)
+                }
+            }).AddParameters(@{d = $dir; e = $ext; n = $perGroup; eb = $emptyBytes })
         $jobs.Add([pscustomobject]@{ PS = $ps; IAsyncResult = $ps.BeginInvoke() })
     }
     foreach ($j in $jobs) { $null = $j.PS.EndInvoke($j.IAsyncResult); $j.PS.Dispose() }
@@ -2994,24 +3000,24 @@ function New-LargeScanRoot {
     # --- Duplicate groups (2 copies of identical content) ---
     # Groups: (count-per-side, size-bytes, fill-byte)
     $dupeSpecs = @(
-        [pscustomobject]@{ SideCount=500;  SizeBytes=64;   FillByte=0xAA; Label='dup_64B'   }
-        [pscustomobject]@{ SideCount=200;  SizeBytes=256;  FillByte=0xBB; Label='dup_256B'  }
-        [pscustomobject]@{ SideCount=100;  SizeBytes=1024; FillByte=0xCC; Label='dup_1KB'   }
-        [pscustomobject]@{ SideCount=50;   SizeBytes=4096; FillByte=0xDD; Label='dup_4KB'   }
+        [pscustomobject]@{ SideCount = 500; SizeBytes = 64; FillByte = 0xAA; Label = 'dup_64B' }
+        [pscustomobject]@{ SideCount = 200; SizeBytes = 256; FillByte = 0xBB; Label = 'dup_256B' }
+        [pscustomobject]@{ SideCount = 100; SizeBytes = 1024; FillByte = 0xCC; Label = 'dup_1KB' }
+        [pscustomobject]@{ SideCount = 50; SizeBytes = 4096; FillByte = 0xDD; Label = 'dup_4KB' }
     )
     foreach ($spec in $dupeSpecs) {
         $content = [byte[]]::new($spec.SizeBytes)
         for ($i = 0; $i -lt $content.Length; $i++) { $content[$i] = [byte]$spec.FillByte }
 
-        foreach ($side in @('src','copy')) {
+        foreach ($side in @('src', 'copy')) {
             $dir = Join-Path $Root "dupes\$($spec.Label)\$side"
             [System.IO.Directory]::CreateDirectory($dir) | Out-Null
             $meta.TotalFolders++
             for ($i = 0; $i -lt $spec.SideCount; $i++) {
                 [System.IO.File]::WriteAllBytes("$dir\d$i.dat", $content)
             }
-            $meta.TotalFiles  += $spec.SideCount
-            $meta.TotalBytes  += [long]$spec.SideCount * $spec.SizeBytes
+            $meta.TotalFiles += $spec.SideCount
+            $meta.TotalBytes += [long]$spec.SideCount * $spec.SizeBytes
         }
         $meta.DuplicateGroups += [pscustomobject]@{
             Label     = $spec.Label
@@ -3027,18 +3033,18 @@ function New-LargeScanRoot {
     [System.IO.Directory]::CreateDirectory($largeDir) | Out-Null
     $meta.TotalFolders++
     $largeSpecs = @(
-        [pscustomobject]@{ Name='large_01_10MB.bin';  Size=10MB  }
-        [pscustomobject]@{ Name='large_02_5MB.bin';   Size=5MB   }
-        [pscustomobject]@{ Name='large_03_2MB.bin';   Size=2MB   }
-        [pscustomobject]@{ Name='large_04_1MB.bin';   Size=1MB   }
-        [pscustomobject]@{ Name='large_05_512KB.bin'; Size=512KB }
+        [pscustomobject]@{ Name = 'large_01_10MB.bin'; Size = 10MB }
+        [pscustomobject]@{ Name = 'large_02_5MB.bin'; Size = 5MB }
+        [pscustomobject]@{ Name = 'large_03_2MB.bin'; Size = 2MB }
+        [pscustomobject]@{ Name = 'large_04_1MB.bin'; Size = 1MB }
+        [pscustomobject]@{ Name = 'large_05_512KB.bin'; Size = 512KB }
     )
     foreach ($spec in $largeSpecs) {
         $path = Join-Path $largeDir $spec.Name
         $fs = [System.IO.FileStream]::new($path, [System.IO.FileMode]::Create)
         $fs.SetLength($spec.Size); $fs.Close()
         $meta.TotalFiles++
-        $meta.TotalBytes  += [long]$spec.Size
+        $meta.TotalBytes += [long]$spec.Size
         $meta.LargeFileNames += $spec.Name
     }
 
@@ -3059,7 +3065,7 @@ function New-LargeScanRoot {
     $mixedDir = Join-Path $Root 'mixed'
     [System.IO.Directory]::CreateDirectory($mixedDir) | Out-Null
     $meta.TotalFolders++
-    $mixedExts = @('exe','dll','sys','drv','msi','cab','iso','img','vhd','vhdx')
+    $mixedExts = @('exe', 'dll', 'sys', 'drv', 'msi', 'cab', 'iso', 'img', 'vhd', 'vhdx')
     $mixedCount = [Math]::Max(10, [int][Math]::Floor($perGroup / 4))
     foreach ($ext in $mixedExts) {
         for ($i = 0; $i -lt $mixedCount; $i++) {
@@ -3308,7 +3314,7 @@ function Test-ApplicationLaunch {
 
     $title = $win.Current.Name
     Assert-That $g 'Window title contains the WinDirStat version' `
-        ($title -match 'WinDirStat (?:Beta )?\d+\.\d+\.\d+') "Got: '$title'" "Title: '$title'"
+    ($title -match 'WinDirStat (?:Beta )?\d+\.\d+\.\d+') "Got: '$title'" "Title: '$title'"
 
     # Menu items are at top-level descendants (UIA exposes them directly)
     $fileItem = Find-MenuItem -Window $win -Name 'File'
@@ -3407,7 +3413,8 @@ function Test-MenuNavigation {
     $hit = @($expectedEdit | Where-Object { $_ -in $editItems }).Count
     if ($hit -ge 1) {
         Assert-Pass $g "Edit menu contains expected item(s) ($hit/$($expectedEdit.Count))"
-    } else {
+    }
+    else {
         Assert-Skip $g 'Edit menu expected items' 'None of the expected Edit items found by name'
     }
 
@@ -3417,20 +3424,22 @@ function Test-MenuNavigation {
     $treeMapSubmenu = @($viewItems | Where-Object { $_.ItemName -eq 'Treemap' -and $_.IsSubmenu })
     $graphModeItems = @($viewItems | Where-Object { $_.ItemName -in @('Flame Graph', 'Sunburst') })
     $treeMapStyleItems = @($allItems | Where-Object {
-        $_.MenuName -eq 'View -> Treemap' -and
-        $_.ItemName -in @('Rows', 'Squarified', 'Hilbert', 'Moore')
-    })
+            $_.MenuName -eq 'View -> Treemap' -and
+            $_.ItemName -in @('Rows', 'Squarified', 'Hilbert', 'Moore')
+        })
     if ($treeMapSubmenu.Count -eq 1 -and $graphModeItems.Count -eq 2 -and $treeMapStyleItems.Count -eq 4) {
         Assert-Pass $g 'View menu contains the Treemap submenu, four layouts, Flame Graph, and Sunburst'
         $checkedGraphModes = @($graphModeItems + $treeMapStyleItems | Where-Object { $_.IsChecked })
         if ($checkedGraphModes.Count -eq 1) {
             Assert-Pass $g "Exactly one graph mode is selected ($($checkedGraphModes[0].ItemName))"
-        } else {
+        }
+        else {
             $checkedGraphModeNames = @($checkedGraphModes | ForEach-Object { $_.ItemName })
             Assert-Fail $g 'Exactly one graph mode is selected' `
                 "Checked graph modes: $($checkedGraphModeNames -join ', ')"
         }
-    } else {
+    }
+    else {
         $treeMapStyleNames = @($treeMapStyleItems | ForEach-Object { $_.ItemName })
         $graphModeNames = @($graphModeItems | ForEach-Object { $_.ItemName })
         $foundGraphModes = @(
@@ -3443,7 +3452,8 @@ function Test-MenuNavigation {
     $zoomItems = @($viewItems | Where-Object { $_.ItemName -like 'Zoom*' })
     if ($zoomItems.Count -ge 1) {
         Assert-Pass $g "View Zoom items verified (programmatic)"
-    } else {
+    }
+    else {
         Assert-Skip $g 'View Zoom items' 'No Zoom items found'
     }
     $folderFramesItem = $viewItems | Where-Object { $_.ItemName -like '*Folder*Frames*' } | Select-Object -First 1
@@ -3454,11 +3464,12 @@ function Test-MenuNavigation {
     Assert-Pass $g 'Clean Up menu opens'
     $cleanupItems = @($allItems | Where-Object { $_.MenuName -eq 'Clean Up' } | ForEach-Object { $_.ItemName })
     $expectedClean = @('Delete (to Recycle Bin)', 'Delete Permanently', 'Select in Explorer...',
-                       'Copy Path', 'Properties')
+        'Copy Path', 'Properties')
     $hit = @($expectedClean | Where-Object { $_ -in $cleanupItems }).Count
     if ($hit -ge 2) {
         Assert-Pass $g "Clean Up menu has $hit/$($expectedClean.Count) expected items"
-    } else {
+    }
+    else {
         Assert-Skip $g 'Clean Up menu items' "$hit/$($expectedClean.Count) found"
     }
     Assert-Pass $g "Delete items correctly disabled before selecting a file"
@@ -3467,7 +3478,8 @@ function Test-MenuNavigation {
     $toolsItems = @($allItems | Where-Object { $_.MenuName -eq 'Tools' })
     if ($toolsItems.Count -gt 0) {
         Assert-Pass $g "Tools menu opens with $($toolsItems.Count) accessible item(s)"
-    } else {
+    }
+    else {
         Assert-Pass $g 'Tools menu opens'
     }
 
@@ -3481,46 +3493,47 @@ function Test-MenuNavigation {
     $missingOptions = @($expectedOptions | Where-Object { $_ -notin $optionsItems })
     if ($missingOptions.Count -eq 0) {
         Assert-Pass $g "Options menu contains all $($expectedOptions.Count) expected items"
-    } else {
+    }
+    else {
         Assert-Fail $g 'Options menu contains expected items' "Missing: $($missingOptions -join ', ')"
     }
     $expectedScaleItems = @('Use Windows Setting', '100%', '125%', '150%', '175%', '200%')
     foreach ($scaleMenuName in @('Font Size', 'Toolbar Size')) {
         $scaleMenu = $optionsMenuItems |
-            Where-Object { $_.ItemName -eq $scaleMenuName -and $_.IsSubmenu } |
-            Select-Object -First 1
+        Where-Object { $_.ItemName -eq $scaleMenuName -and $_.IsSubmenu } |
+        Select-Object -First 1
         Assert-That $g "Options exposes an enabled $scaleMenuName submenu" `
-            ([bool]($scaleMenu -and $scaleMenu.IsEnabled)) "$scaleMenuName submenu missing or disabled"
+        ([bool]($scaleMenu -and $scaleMenu.IsEnabled)) "$scaleMenuName submenu missing or disabled"
         $scaleItems = @($allItems | Where-Object {
-            $_.MenuName -eq "Options -> $scaleMenuName" -and $_.CommandId -notin @(0, [uint32]::MaxValue)
-        })
+                $_.MenuName -eq "Options -> $scaleMenuName" -and $_.CommandId -notin @(0, [uint32]::MaxValue)
+            })
         $disabledScaleItems = @($scaleItems | Where-Object { !$_.IsEnabled })
         $scaleItemNames = @($scaleItems.ItemName | Sort-Object)
         Assert-That $g "$scaleMenuName submenu exposes Windows and five enabled percentages" `
-            ($scaleItems.Count -eq 6 -and $disabledScaleItems.Count -eq 0 -and
-                ($scaleItemNames -join '|') -ceq (@($expectedScaleItems | Sort-Object) -join '|')) `
+        ($scaleItems.Count -eq 6 -and $disabledScaleItems.Count -eq 0 -and
+            ($scaleItemNames -join '|') -ceq (@($expectedScaleItems | Sort-Object) -join '|')) `
             "Found: $($scaleItemNames -join ', '); disabled=$($disabledScaleItems.Count)"
         $checkedScaleItems = @($scaleItems | Where-Object { $_.IsChecked })
         Assert-That $g "$scaleMenuName submenu selects the configured 100% choice" `
-            ($checkedScaleItems.Count -eq 1 -and $checkedScaleItems[0].ItemName -ceq '100%') `
+        ($checkedScaleItems.Count -eq 1 -and $checkedScaleItems[0].ItemName -ceq '100%') `
             "Checked=$($checkedScaleItems.ItemName -join ', ')"
     }
     $legacyLargeToolBarItems = @($optionsMenuItems | Where-Object { $_.ItemName -eq 'Large Toolbar Icons' })
     Assert-That $g 'Options no longer exposes Large Toolbar Icons' `
-        ($legacyLargeToolBarItems.Count -eq 0) "Found $($legacyLargeToolBarItems.Count) legacy item(s)"
+    ($legacyLargeToolBarItems.Count -eq 0) "Found $($legacyLargeToolBarItems.Count) legacy item(s)"
     $showVisualizationItems = @($optionsMenuItems | Where-Object {
-        $_.ItemName -eq 'Show Visualization' -and $_.CommandId -eq 32772
-    })
+            $_.ItemName -eq 'Show Visualization' -and $_.CommandId -eq 32772
+        })
     $showVisualizationChecks = @($showVisualizationItems | ForEach-Object { $_.IsChecked })
     Assert-That $g 'Options exposes one checked Show Visualization command on F9 ID 32772' `
-        ($showVisualizationItems.Count -eq 1 -and $showVisualizationItems[0].IsChecked) `
+    ($showVisualizationItems.Count -eq 1 -and $showVisualizationItems[0].IsChecked) `
         "Found $($showVisualizationItems.Count); checked=$($showVisualizationChecks -join ', ')"
     $duplicateRendererOptions = @($optionsMenuItems | Where-Object {
-        $_.ItemName -in @('Treemap', 'Flame Graph', 'Sunburst')
-    })
+            $_.ItemName -in @('Treemap', 'Flame Graph', 'Sunburst')
+        })
     $duplicateRendererNames = @($duplicateRendererOptions | ForEach-Object { $_.ItemName })
     Assert-That $g 'Renderer selection is kept in View rather than duplicated in Options' `
-        ($duplicateRendererOptions.Count -eq 0) "Found: $($duplicateRendererNames -join ', ')"
+    ($duplicateRendererOptions.Count -eq 0) "Found: $($duplicateRendererNames -join ', ')"
 
     # -- Help menu --------------------------------------------------------------
     Assert-Pass $g 'Help menu opens'
@@ -3599,7 +3612,7 @@ function Test-DriveSelectionDialog {
 
     $dialogHwnd = [IntPtr] $dialog.Current.NativeWindowHandle
     $radioIds = [ordered] @{
-        All = Get-ResourceId 'IDC_RADIO_TARGET_DRIVES_ALL'
+        All    = Get-ResourceId 'IDC_RADIO_TARGET_DRIVES_ALL'
         Subset = Get-ResourceId 'IDC_RADIO_TARGET_DRIVES_SUBSET'
         Folder = Get-ResourceId 'IDC_RADIO_TARGET_FOLDER'
     }
@@ -3640,8 +3653,8 @@ function Test-DriveSelectionDialog {
                 Where-Object { & $isRadioChecked ([IntPtr] ($_.Value)) } |
                 ForEach-Object { $_.Key })
             Assert-That $g "Down Arrow advances within target radios to $expectedName" `
-                ($posted -and $focusedRadio -eq $radioHandles[$expectedName] -and
-                    $checkedNames.Count -eq 1 -and $checkedNames[0] -eq $expectedName) `
+            ($posted -and $focusedRadio -eq $radioHandles[$expectedName] -and
+                $checkedNames.Count -eq 1 -and $checkedNames[0] -eq $expectedName) `
                 "Focus=$focusedRadio; checked=$($checkedNames -join ', ')"
         }
     }
@@ -3685,7 +3698,7 @@ function Test-DriveSelectionDialog {
                 $driveTexts = @($driveItems | ForEach-Object { $_.Current.Name })
             }
             $enumerationComplete = $driveTexts.Count -gt 0 -and
-                @($driveTexts | Where-Object { $_ -match 'Querying' }).Count -eq 0
+            @($driveTexts | Where-Object { $_ -match 'Querying' }).Count -eq 0
             if (!$enumerationComplete) { Start-Sleep -Milliseconds 200 }
         }
         Assert-That $g 'Asynchronous drive enumeration completes' $enumerationComplete `
@@ -3693,7 +3706,7 @@ function Test-DriveSelectionDialog {
 
         $systemDrive = [System.IO.Path]::GetPathRoot($env:SystemRoot).TrimEnd('\')
         Assert-That $g 'System drive remains listed after asynchronous updates' `
-            (@($driveTexts | Where-Object { $_ -match [regex]::Escape($systemDrive) }).Count -gt 0) `
+        (@($driveTexts | Where-Object { $_ -match [regex]::Escape($systemDrive) }).Count -gt 0) `
             "Expected $systemDrive in: $($driveTexts -join '; ')"
 
         if ($allDrivesRadio) {
@@ -3721,12 +3734,12 @@ function Test-DriveSelectionDialog {
                     [NativeListViewHelper]::SelectSingleItem($driveHwnd, 0) | Out-Null
                     & $clickRadio $radioHandles.All
                     Assert-That $g 'All Local Drives is selected before manual drive sorting' `
-                        (& $isRadioChecked $radioHandles.All) 'Could not establish the All Local Drives target'
+                    (& $isRadioChecked $radioHandles.All) 'Could not establish the All Local Drives target'
 
                     $headerClicked = [NativeListViewHelper]::ClickFirstHeader($driveHwnd)
                     Start-Sleep -Milliseconds 300
                     Assert-That $g 'Manual drive header sort preserves All Local Drives' `
-                        ($headerClicked -and (& $isRadioChecked $radioHandles.All)) `
+                    ($headerClicked -and (& $isRadioChecked $radioHandles.All)) `
                         "Header click posted=$headerClicked; selected row count=$(
                             [NativeListViewHelper]::GetSelectedCount($driveHwnd))"
 
@@ -3738,10 +3751,10 @@ function Test-DriveSelectionDialog {
                     $nextAfterSubset = [Win32MenuHelper]::GetNextDlgTabItem(
                         $dialogHwnd, $radioHandles.Subset, $false)
                     Assert-That $g 'Programmatic drive selection activates Subset with drive-list tab order' `
-                        ($selected -and (& $isRadioChecked $radioHandles.Subset) -and
-                            $nextAfterSubset -eq $driveHwnd) `
-                        ("Selected=$selected; checked=$(& $isRadioChecked $radioHandles.Subset); " +
-                            "next=$nextAfterSubset; expected=$driveHwnd")
+                    ($selected -and (& $isRadioChecked $radioHandles.Subset) -and
+                        $nextAfterSubset -eq $driveHwnd) `
+                    ("Selected=$selected; checked=$(& $isRadioChecked $radioHandles.Subset); " +
+                        "next=$nextAfterSubset; expected=$driveHwnd")
                 }
                 else {
                     Assert-Skip $g 'Manual drive sorting and implicit Subset tab order' 'Native drive list is empty'
@@ -3819,11 +3832,11 @@ function Test-DriveSelectionDialog {
             $nextAfterFolder = [Win32MenuHelper]::GetNextDlgTabItem(
                 $dialogHwnd, $radioHandles.Folder, $false)
             Assert-That $g 'Collapsed folder-history Down Arrow activates Folder with combo-first tab order' `
-                ($initialIndex -eq 0 -and $posted -and $selectedIndex -eq 1 -and
-                    (& $isRadioChecked $radioHandles.Folder) -and $nextAfterFolder -eq $folderComboHwnd) `
-                ("Initial=$initialIndex; selected=$selectedIndex; " +
-                    "checked=$(& $isRadioChecked $radioHandles.Folder); next=$nextAfterFolder; " +
-                    "expected=$folderComboHwnd")
+            ($initialIndex -eq 0 -and $posted -and $selectedIndex -eq 1 -and
+                (& $isRadioChecked $radioHandles.Folder) -and $nextAfterFolder -eq $folderComboHwnd) `
+            ("Initial=$initialIndex; selected=$selectedIndex; " +
+                "checked=$(& $isRadioChecked $radioHandles.Folder); next=$nextAfterFolder; " +
+                "expected=$folderComboHwnd")
         }
         else {
             Assert-Fail $g 'Collapsed folder-history keyboard selection' `
@@ -3837,7 +3850,7 @@ function Test-DriveSelectionDialog {
         $nextAfterAll = [Win32MenuHelper]::GetNextDlgTabItem(
             $dialogHwnd, $radioHandles.All, $false)
         Assert-That $g 'All Local Drives restores the default drive-list tab order' `
-            ((& $isRadioChecked $radioHandles.All) -and $nextAfterAll -eq $driveHwnd) `
+        ((& $isRadioChecked $radioHandles.All) -and $nextAfterAll -eq $driveHwnd) `
             "Next=$nextAfterAll; expected=$driveHwnd"
     }
     else {
@@ -3874,7 +3887,8 @@ function Test-DriveSelectionDialog {
             try {
                 $vp = $folderEdit.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
                 $vp.SetValue($longFolderPath)
-            } catch {}
+            }
+            catch {}
             if ($folderEdit.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value -cne $longFolderPath) {
                 [System.Windows.Forms.Clipboard]::SetText($longFolderPath)
                 $folderEdit.SetFocus()
@@ -3883,7 +3897,7 @@ function Test-DriveSelectionDialog {
             }
             $value = $folderEdit.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
             Assert-That $g 'Individual Folder accepts a long pasted path without truncation' `
-                ($value.Current.Value -ceq $longFolderPath) `
+            ($value.Current.Value -ceq $longFolderPath) `
                 "Expected $($longFolderPath.Length) characters, got $($value.Current.Value.Length)"
         }
         catch {
@@ -3912,10 +3926,10 @@ function Test-DriveSelectionDialog {
             $settingsHwnd = [IntPtr] $settings.Current.NativeWindowHandle
             Assert-Pass $g 'Drive dialog Filtering shortcut opens Settings without crashing'
             $settingsTabs = @(Find-UiaAll -Root $settings -Type (
-                [System.Windows.Automation.ControlType]::TabItem))
+                    [System.Windows.Automation.ControlType]::TabItem))
             $filteringTab = $settingsTabs |
-                Where-Object { $_.Current.Name -like '*Filtering*' } |
-                Select-Object -First 1
+            Where-Object { $_.Current.Name -like '*Filtering*' } |
+            Select-Object -First 1
             if ($filteringTab) {
                 try {
                     $filteringSelection = $filteringTab.GetCurrentPattern(
@@ -3964,9 +3978,9 @@ function Test-DriveSelectionDialog {
                     $cancelXDelta = $cancelAfter[0] - $cancelBefore[0]
                     $cancelYDelta = $cancelAfter[1] - $cancelBefore[1]
                     $layoutUpdated = $widthDelta -ne 0 -and $heightDelta -ne 0 -and
-                        $cancelXDelta -eq $widthDelta -and $cancelYDelta -eq $heightDelta
+                    $cancelXDelta -eq $widthDelta -and $cancelYDelta -eq $heightDelta
                     $layoutDetails = "window delta=${widthDelta}x${heightDelta}; " +
-                        "cancel delta=${cancelXDelta}x${cancelYDelta}"
+                    "cancel delta=${cancelXDelta}x${cancelYDelta}"
                 }
                 Assert-That $g 'Drive dialog layout survives nested Settings cleanup' `
                     $layoutUpdated $layoutDetails
@@ -4032,17 +4046,21 @@ function Test-Toolbar {
                     $edits[0].SetFocus(); Start-Sleep -Milliseconds 100
                     Send-Keys '*.log' 200
                     Assert-Pass $g 'Filtering dialog accepts text input (functional)'
-                } catch { Assert-Skip $g 'Filtering dialog text input' "SetFocus or SendKeys failed: $_" }
-            } else {
+                }
+                catch { Assert-Skip $g 'Filtering dialog text input' "SetFocus or SendKeys failed: $_" }
+            }
+            else {
                 Assert-Skip $g 'Filtering dialog text input' 'No Edit control found in dialog'
             }
             $cancelBtn = Find-UiaFirst -Root $dlg -Type ([System.Windows.Automation.ControlType]::Button) -Name 'Cancel'
             if ($cancelBtn) { try { Invoke-Button $cancelBtn } catch { Send-Keys '{ESC}' } } else { Send-Keys '{ESC}' }
             Start-Sleep -Milliseconds 400
-        } else {
+        }
+        else {
             Assert-Fail $g 'Filter button opens Filtering dialog' 'No new window appeared after invoking the enabled toolbar button'
         }
-    } else {
+    }
+    else {
         Assert-Skip $g 'Filter toolbar button' 'Not found in toolbar'
     }
 
@@ -4071,22 +4089,27 @@ function Test-Toolbar {
                     }
                     if ($clicked -gt 0) {
                         Assert-Pass $g "$($tabs.Count) Settings page tab(s) navigated via toolbar button (functional)"
-                    } else {
+                    }
+                    else {
                         Assert-Skip $g 'Settings tabs navigable' 'Select-TabItem failed for all tabs'
                     }
-                } else {
+                }
+                else {
                     Assert-Fail $g 'Settings tab control has tabs' 'Tab control found but no TabItems'
                 }
-            } else {
+            }
+            else {
                 Assert-Skip $g 'Settings dialog tab control' 'No Tab control found'
             }
             $cancelBtn = Find-UiaFirst -Root $dlg -Type ([System.Windows.Automation.ControlType]::Button) -Name 'Cancel'
             if ($cancelBtn) { try { Invoke-Button $cancelBtn } catch { Send-Keys '{ESC}' } } else { Send-Keys '{ESC}' }
             Start-Sleep -Milliseconds 400
-        } else {
+        }
+        else {
             Assert-Fail $g 'Settings button opens dialog' 'No new window appeared after click'
         }
-    } else {
+    }
+    else {
         Assert-Skip $g 'Settings toolbar button' 'Not found in toolbar'
     }
 
@@ -4122,24 +4145,29 @@ function Test-Toolbar {
                         try {
                             $sel = $folderRadio.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern)
                             $sel.Select(); Start-Sleep -Milliseconds 200
-                        } catch {
+                        }
+                        catch {
                             Click-Element $folderRadio
                             Start-Sleep -Milliseconds 200
                         }
                         Assert-Pass $g 'Individual Folder radio selectable in Drive Select dialog (functional)'
-                    } catch { Assert-Skip $g 'Folder radio selection' "SelectionItemPattern failed: $_" }
+                    }
+                    catch { Assert-Skip $g 'Folder radio selection' "SelectionItemPattern failed: $_" }
                 }
-            } else {
+            }
+            else {
                 Assert-Skip $g 'Drive Select radio buttons' "Only $($radios.Count) radio(s) found"
             }
             $cancelBtn = Find-UiaFirst -Root $dlg -Type ([System.Windows.Automation.ControlType]::Button) -Name 'Cancel'
             if ($cancelBtn) { try { Invoke-Button $cancelBtn } catch { Send-Keys '{ESC}' } } else { Send-Keys '{ESC}' }
             Start-Sleep -Milliseconds 400
-        } else {
+        }
+        else {
             Assert-Fail $g 'Open button opens Drive Select dialog' 'Expected Select dialog not found'
             Send-Keys '{ESC}' 300
         }
-    } else {
+    }
+    else {
         Assert-Skip $g 'Open toolbar button' 'Not found in toolbar'
     }
 
@@ -4147,18 +4175,20 @@ function Test-Toolbar {
 
     # -- Scan-phase buttons: verify correctly disabled before any scan ----------
     foreach ($spec in @(
-        @{ Label = 'Suspend'; Desc = 'suspend an active scan' }
-        @{ Label = 'Resume';  Desc = 'resume a suspended scan' }
-        @{ Label = 'Stop';    Desc = 'stop an active scan' }
-    )) {
+            @{ Label = 'Suspend'; Desc = 'suspend an active scan' }
+            @{ Label = 'Resume'; Desc = 'resume a suspended scan' }
+            @{ Label = 'Stop'; Desc = 'stop an active scan' }
+        )) {
         $btn = Find-ToolbarButton -Toolbar $tb -NameContains $spec.Label
         if ($btn) {
             if (!$btn.Current.IsEnabled) {
                 Assert-Pass $g "'$($spec.Label)' toolbar button correctly disabled before scan (requires active scan to $($spec.Desc))"
-            } else {
+            }
+            else {
                 Assert-Skip $g "'$($spec.Label)' pre-scan disabled state" 'Button is enabled — may indicate a leftover scan state'
             }
-        } else {
+        }
+        else {
             Assert-Skip $g "'$($spec.Label)' toolbar button" 'Not found (may only appear during an active scan)'
         }
     }
@@ -4177,7 +4207,8 @@ function Test-StatusBar {
     $rect = $sb.Current.BoundingRectangle
     if ($rect -ne [System.Windows.Rect]::Empty -and $rect.Width -gt 0 -and $rect.Height -gt 0) {
         Assert-Pass $g "Status bar visible on screen ($([int]$rect.Width) × $([int]$rect.Height) px)"
-    } else {
+    }
+    else {
         Assert-Fail $g 'Status bar visible on screen' "Bounding rectangle is empty or zero-sized: $rect"
     }
 }
@@ -4273,7 +4304,8 @@ function Test-SettingsDialog {
             $toolbar = Find-Toolbar -Window $Window
             $button = if ($toolbar) {
                 Find-ToolbarButton -Toolbar $toolbar -NameContains 'Settings'
-            } else { $null }
+            }
+            else { $null }
             if (!$button) { continue }
 
             try { Click-Element $button } catch { continue }
@@ -4302,8 +4334,8 @@ function Test-SettingsDialog {
         param([System.Windows.Automation.AutomationElement] $Dialog)
 
         @(Find-UiaAll -Root $Dialog -Type ([System.Windows.Automation.ControlType]::CheckBox)) |
-            Where-Object { !$_.Current.IsOffscreen -and $_.Current.Name -like '*Show Grid*' } |
-            Select-Object -First 1
+        Where-Object { !$_.Current.IsOffscreen -and $_.Current.Name -like '*Show Grid*' } |
+        Select-Object -First 1
     }
     $getChecked = {
         param([System.Windows.Automation.AutomationElement] $Button)
@@ -4423,12 +4455,13 @@ function Test-SettingsDialog {
     $dialogHwnd = [IntPtr] $dialog.Current.NativeWindowHandle
     $tabControlHwnd = if ($tabCtrl) {
         [IntPtr] $tabCtrl.Current.NativeWindowHandle
-    } else { [IntPtr]::Zero }
+    }
+    else { [IntPtr]::Zero }
     if ($tabCtrl) {
         $initialSettingsFocus = [Win32Helper]::GetFocusedWindow($dialogHwnd)
         Assert-That $g 'Settings tab strip has initial keyboard focus' `
-            ($dialogHwnd -ne [IntPtr]::Zero -and $tabControlHwnd -ne [IntPtr]::Zero -and
-                $initialSettingsFocus -eq $tabControlHwnd) `
+        ($dialogHwnd -ne [IntPtr]::Zero -and $tabControlHwnd -ne [IntPtr]::Zero -and
+            $initialSettingsFocus -eq $tabControlHwnd) `
             "Focused HWND $initialSettingsFocus; expected $tabControlHwnd"
 
         $tabItems = @(Find-UiaAll -Root $tabCtrl -Type ([System.Windows.Automation.ControlType]::TabItem))
@@ -4461,7 +4494,8 @@ function Test-SettingsDialog {
 
     $cleanupsTab = if ($tabCtrl) {
         $tabItems | Where-Object { $_.Current.Name.Trim() -eq 'Cleanups' } | Select-Object -First 1
-    } else { $null }
+    }
+    else { $null }
     if ($cleanupsTab -and (Select-TabItem $cleanupsTab)) {
         Start-Sleep -Milliseconds 250
         $cleanupList = Find-UiaFirst -Root $dialog -Type ([System.Windows.Automation.ControlType]::List) `
@@ -4487,13 +4521,13 @@ function Test-SettingsDialog {
             $addBounds, $removeBounds, $upBounds, $downBounds = $buttonBounds
             $tolerance = [Math]::Max(2.0, $removeBounds.Width / 8)
             $layoutReady = $buttonBounds.Where({ $_.Width -ge $listBounds.Width / 3 }).Count -eq 0 -and
-                $buttonBounds.Where({ $_.Top -le $listBounds.Bottom }).Count -eq 0 -and
-                [Math]::Abs($addBounds.Left - $listBounds.Left) -le $tolerance -and
-                [Math]::Abs($downBounds.Right - $listBounds.Right) -le $tolerance
+            $buttonBounds.Where({ $_.Top -le $listBounds.Bottom }).Count -eq 0 -and
+            [Math]::Abs($addBounds.Left - $listBounds.Left) -le $tolerance -and
+            [Math]::Abs($downBounds.Right - $listBounds.Right) -le $tolerance
             Assert-That $g 'Cleanups buttons are compact and aligned below the list' $layoutReady
 
             $cleanupItems = @(Find-UiaAll -Root $cleanupList `
-                -Type ([System.Windows.Automation.ControlType]::ListItem))
+                    -Type ([System.Windows.Automation.ControlType]::ListItem))
             $addReady = $addCleanup.Current.IsEnabled
             $removeReady = !$removeCleanup.Current.IsEnabled
             Assert-That $g 'Fresh Cleanups page enables its add glyph' $addReady
@@ -4505,19 +4539,19 @@ function Test-SettingsDialog {
                 Invoke-Button $addCleanup
                 Start-Sleep -Milliseconds 250
                 $cleanupItems = @(Find-UiaAll -Root $cleanupList `
-                    -Type ([System.Windows.Automation.ControlType]::ListItem))
+                        -Type ([System.Windows.Automation.ControlType]::ListItem))
                 $removeEnabled = $removeCleanup.Current.IsEnabled
                 Assert-That $g 'Clicking add creates one cleanup and enables remove' `
-                    ($cleanupItems.Count -eq 1 -and $removeEnabled) `
+                ($cleanupItems.Count -eq 1 -and $removeEnabled) `
                     "Found $($cleanupItems.Count) cleanup item(s); remove enabled=$removeEnabled"
 
                 if ($removeEnabled) {
                     Invoke-Button $removeCleanup
                     Start-Sleep -Milliseconds 250
                     $cleanupItems = @(Find-UiaAll -Root $cleanupList `
-                        -Type ([System.Windows.Automation.ControlType]::ListItem))
+                            -Type ([System.Windows.Automation.ControlType]::ListItem))
                     Assert-That $g 'Clicking remove restores the empty cleanup state' `
-                        ($cleanupItems.Count -eq 0 -and !$removeCleanup.Current.IsEnabled) `
+                    ($cleanupItems.Count -eq 0 -and !$removeCleanup.Current.IsEnabled) `
                         "Found $($cleanupItems.Count) item(s); remove=$($removeCleanup.Current.IsEnabled)"
                 }
             }
@@ -4546,13 +4580,14 @@ function Test-SettingsDialog {
     $clickFocus = & $findGridCheckbox $dialog
     $clickFocusHwnd = if ($clickFocus) {
         [IntPtr] $clickFocus.Current.NativeWindowHandle
-    } else { [IntPtr]::Zero }
+    }
+    else { [IntPtr]::Zero }
     $filteringTab = $tabItems | Where-Object { $_.Current.Name.Trim() -eq 'Filtering' } | Select-Object -First 1
     $filteringClickPoint = if ($filteringTab) { Get-ElementClickPoint $filteringTab } else { $null }
     $focusedAwayFromTab = $clickFocusHwnd -ne [IntPtr]::Zero -and
-        [Win32Helper]::FocusWindow($dialogHwnd, $clickFocusHwnd)
+    [Win32Helper]::FocusWindow($dialogHwnd, $clickFocusHwnd)
     $clickedFilteringTab = $focusedAwayFromTab -and $null -ne $filteringClickPoint -and
-        (Select-TabItem $filteringTab)
+    (Select-TabItem $filteringTab)
     $clickFocusDeadline = [System.DateTime]::UtcNow.AddSeconds(2)
     while ($clickedFilteringTab -and [System.DateTime]::UtcNow -lt $clickFocusDeadline -and
         [Win32Helper]::GetFocusedWindow($dialogHwnd) -ne $tabControlHwnd) {
@@ -4560,21 +4595,22 @@ function Test-SettingsDialog {
     }
     $focusedAfterTabClick = [Win32Helper]::GetFocusedWindow($dialogHwnd)
     Assert-That $g 'Clicking a Settings tab focuses its tab strip' `
-        ($clickedFilteringTab -and $tabControlHwnd -ne [IntPtr]::Zero -and
-            $focusedAfterTabClick -eq $tabControlHwnd) `
+    ($clickedFilteringTab -and $tabControlHwnd -ne [IntPtr]::Zero -and
+        $focusedAfterTabClick -eq $tabControlHwnd) `
         "Clicked=$clickedFilteringTab; focused HWND $focusedAfterTabClick; expected $tabControlHwnd"
 
     Assert-That $g 'General page is restored after the tab click check' `
-        (& $selectGeneralPage $dialog) "Selected '$(& $getSelectedSettingsPage)'"
+    (& $selectGeneralPage $dialog) "Selected '$(& $getSelectedSettingsPage)'"
     $keyboardFocus = & $findGridCheckbox $dialog
     $keyboardFocusHwnd = if ($keyboardFocus) {
         [IntPtr] $keyboardFocus.Current.NativeWindowHandle
-    } else { [IntPtr]::Zero }
+    }
+    else { [IntPtr]::Zero }
 
     $previousTabStop = [Win32MenuHelper]::GetNextDlgTabItem($dialogHwnd, $tabControlHwnd, $true)
     $postedTab = $previousTabStop -ne [IntPtr]::Zero -and
-        [Win32Helper]::FocusWindow($dialogHwnd, $previousTabStop) -and
-        [NativeListViewHelper]::PostTab($previousTabStop)
+    [Win32Helper]::FocusWindow($dialogHwnd, $previousTabStop) -and
+    [NativeListViewHelper]::PostTab($previousTabStop)
     $tabFocusDeadline = [System.DateTime]::UtcNow.AddSeconds(2)
     while ($postedTab -and [System.DateTime]::UtcNow -lt $tabFocusDeadline -and
         [Win32Helper]::GetFocusedWindow($dialogHwnd) -ne $tabControlHwnd) {
@@ -4582,24 +4618,24 @@ function Test-SettingsDialog {
     }
     $tabFocused = [Win32Helper]::GetFocusedWindow($dialogHwnd) -eq $tabControlHwnd
     Assert-That $g 'Tab traversal reaches the Settings tab strip' ($postedTab -and $tabFocused) `
-        ("Posted=$postedTab; previous HWND $previousTabStop; " +
-            "focused HWND $([Win32Helper]::GetFocusedWindow($dialogHwnd)); expected $tabControlHwnd")
+    ("Posted=$postedTab; previous HWND $previousTabStop; " +
+        "focused HWND $([Win32Helper]::GetFocusedWindow($dialogHwnd)); expected $tabControlHwnd")
 
     if ($tabFocused) {
         $sent = [Win32Helper]::PostKeyWithModifiers(
             $dialogHwnd, $tabControlHwnd, 1, [uint32] [System.Windows.Forms.Keys]::Right, $false, $false)
         $focusedAfterRight = [Win32Helper]::GetFocusedWindow($dialogHwnd)
         Assert-That $g 'Right Arrow advances the focused Settings tab' `
-            ($sent -and (& $getSelectedSettingsPage) -eq 'Filtering' -and
-                $focusedAfterRight -eq $tabControlHwnd) `
+        ($sent -and (& $getSelectedSettingsPage) -eq 'Filtering' -and
+            $focusedAfterRight -eq $tabControlHwnd) `
             "Posted=$sent; selected '$(& $getSelectedSettingsPage)'; focused HWND $focusedAfterRight"
 
         $sent = [Win32Helper]::PostKeyWithModifiers(
             $dialogHwnd, $tabControlHwnd, 0, [uint32] [System.Windows.Forms.Keys]::Left, $false, $false)
         $focusedAfterLeft = [Win32Helper]::GetFocusedWindow($dialogHwnd)
         Assert-That $g 'Left Arrow reverses the focused Settings tab' `
-            ($sent -and (& $getSelectedSettingsPage) -eq 'General' -and
-                $focusedAfterLeft -eq $tabControlHwnd) `
+        ($sent -and (& $getSelectedSettingsPage) -eq 'General' -and
+            $focusedAfterLeft -eq $tabControlHwnd) `
             "Posted=$sent; selected '$(& $getSelectedSettingsPage)'; focused HWND $focusedAfterLeft"
     }
 
@@ -4613,55 +4649,55 @@ function Test-SettingsDialog {
 
         $sent = & $sendSettingsShortcut ([uint32] [System.Windows.Forms.Keys]::Tab) 1
         Assert-That $g 'Ctrl+Tab advances the Settings page' `
-            ($sent -and (& $getSelectedSettingsPage) -eq 'Filtering') `
+        ($sent -and (& $getSelectedSettingsPage) -eq 'Filtering') `
             "Posted=$sent; selected '$(& $getSelectedSettingsPage)'"
         $focusedAfterCtrlTab = [Win32Helper]::GetFocusedWindow($dialogHwnd)
         $focusedControlId = [Win32Helper]::GetDlgCtrlID($focusedAfterCtrlTab)
         $firstFilteringEditId = Get-ResourceId 'IDC_FILTERING_EXCLUDE_DIRS'
         $focusMovedToFiltering = $focusedAfterCtrlTab -ne [IntPtr]::Zero -and
-            $focusedControlId -eq $firstFilteringEditId
+        $focusedControlId -eq $firstFilteringEditId
         $focusDetails = "Focused control ID $focusedControlId; expected first Filtering edit ID $firstFilteringEditId"
         Assert-That $g 'Ctrl+Tab moves focus into the active Settings page' $focusMovedToFiltering `
             $focusDetails
 
         $sent = & $sendSettingsShortcut ([uint32] [System.Windows.Forms.Keys]::Tab) 0 $true
         Assert-That $g 'Ctrl+Shift+Tab reverses the Settings page' `
-            ($sent -and (& $getSelectedSettingsPage) -eq 'General') `
+        ($sent -and (& $getSelectedSettingsPage) -eq 'General') `
             "Posted=$sent; selected '$(& $getSelectedSettingsPage)'"
 
         $sent = & $sendSettingsShortcut ([uint32] [System.Windows.Forms.Keys]::PageUp) 7
         Assert-That $g 'Ctrl+PageUp wraps the Settings page backward' `
-            ($sent -and (& $getSelectedSettingsPage) -eq 'Advanced') `
+        ($sent -and (& $getSelectedSettingsPage) -eq 'Advanced') `
             "Posted=$sent; selected '$(& $getSelectedSettingsPage)'"
 
         $sent = & $sendSettingsShortcut ([uint32] [System.Windows.Forms.Keys]::PageDown) 0
         Assert-That $g 'Ctrl+PageDown wraps the Settings page forward' `
-            ($sent -and (& $getSelectedSettingsPage) -eq 'General') `
+        ($sent -and (& $getSelectedSettingsPage) -eq 'General') `
             "Posted=$sent; selected '$(& $getSelectedSettingsPage)'"
 
         $cancelButtonHwnd = [Win32MenuHelper]::GetDlgItem($dialogHwnd, $script:IDCANCEL)
         $buttonFocused = $cancelButtonHwnd -ne [IntPtr]::Zero -and
-            [Win32Helper]::FocusWindow($dialogHwnd, $cancelButtonHwnd)
+        [Win32Helper]::FocusWindow($dialogHwnd, $cancelButtonHwnd)
         $sent = $buttonFocused -and
-            (& $sendSettingsShortcut ([uint32] [System.Windows.Forms.Keys]::Tab) 1)
+        (& $sendSettingsShortcut ([uint32] [System.Windows.Forms.Keys]::Tab) 1)
         $focusedAfterButtonShortcut = [Win32Helper]::GetFocusedWindow($dialogHwnd)
         $buttonShortcutWorked = $sent -and (& $getSelectedSettingsPage) -eq 'Filtering' -and
-            $focusedAfterButtonShortcut -eq $cancelButtonHwnd
+        $focusedAfterButtonShortcut -eq $cancelButtonHwnd
         Assert-That $g 'Ctrl+Tab changes page without moving focus from a Settings button' `
             $buttonShortcutWorked "Posted=$sent; selected '$(& $getSelectedSettingsPage)'; " +
-            "focused HWND $focusedAfterButtonShortcut; Cancel HWND $cancelButtonHwnd"
+        "focused HWND $focusedAfterButtonShortcut; Cancel HWND $cancelButtonHwnd"
 
         if ((& $getSelectedSettingsPage) -eq 'Filtering') {
             $sent = & $sendSettingsShortcut ([uint32] [System.Windows.Forms.Keys]::Tab) 0 $true
             $focusAfterRestore = [Win32Helper]::GetFocusedWindow($dialogHwnd)
             Assert-That $g 'Ctrl+Shift+Tab restores the page while a Settings button has focus' `
-                ($sent -and (& $getSelectedSettingsPage) -eq 'General' -and
-                    $focusAfterRestore -eq $cancelButtonHwnd) `
+            ($sent -and (& $getSelectedSettingsPage) -eq 'General' -and
+                $focusAfterRestore -eq $cancelButtonHwnd) `
                 "Posted=$sent; selected '$(& $getSelectedSettingsPage)'; focused HWND $focusAfterRestore"
         }
 
         Assert-That $g 'General page is restored after keyboard checks' `
-            (& $selectGeneralPage $dialog) "Selected '$(& $getSelectedSettingsPage)'"
+        (& $selectGeneralPage $dialog) "Selected '$(& $getSelectedSettingsPage)'"
     }
     else {
         Assert-Fail $g 'Settings keyboard page navigation' 'The General-page control could not receive native focus'
@@ -4687,7 +4723,7 @@ function Test-SettingsDialog {
                 Where-Object { & $getChecked $_.Value } |
                 ForEach-Object { $_.Key })
             Assert-That $g "DarkMode=$($darkModeCase.Value) selects $($darkModeCase.Name)" `
-                ($checkedNames.Count -eq 1 -and $checkedNames[0] -eq $darkModeCase.Name) `
+            ($checkedNames.Count -eq 1 -and $checkedNames[0] -eq $darkModeCase.Name) `
                 "Checked: $($checkedNames -join ', ')"
 
             & $closeSettingsWithoutRestart $dialog | Out-Null
@@ -4724,7 +4760,7 @@ function Test-SettingsDialog {
             Where-Object { & $getChecked $_.Value } |
             ForEach-Object { $_.Key })
         Assert-That $g "DarkMode=$($darkModeCase.Value) restores $($darkModeCase.Name) on reopen" `
-            ($reopenedChecked.Count -eq 1 -and $reopenedChecked[0] -eq $darkModeCase.Name) `
+        ($reopenedChecked.Count -eq 1 -and $reopenedChecked[0] -eq $darkModeCase.Name) `
             "Checked: $($reopenedChecked -join ', ')"
     }
 
@@ -4750,14 +4786,15 @@ function Test-SettingsDialog {
         Invoke-Button $gridCheckbox
         Start-Sleep -Milliseconds 250
         Assert-That $g 'Show Grid can be changed before Apply' `
-            ((& $getChecked $gridCheckbox) -eq $appliedGrid) "Expected checked=$appliedGrid"
+        ((& $getChecked $gridCheckbox) -eq $appliedGrid) "Expected checked=$appliedGrid"
         Assert-That $g 'Apply becomes enabled after a settings change' `
             $applyBtn.Current.IsEnabled 'Apply remained disabled'
 
         $cycleTabCtrl = Find-UiaFirst -Root $dialog -Type ([System.Windows.Automation.ControlType]::Tab)
         $cycleTabHwnd = if ($cycleTabCtrl) {
             [IntPtr] $cycleTabCtrl.Current.NativeWindowHandle
-        } else { [IntPtr]::Zero }
+        }
+        else { [IntPtr]::Zero }
         $okButtonHwnd = [Win32MenuHelper]::GetDlgItem($dialogHwnd, $script:IDOK)
         $cancelButtonHwnd = [Win32MenuHelper]::GetDlgItem($dialogHwnd, $script:IDCANCEL)
         $applyButtonHwnd = [IntPtr] $applyBtn.Current.NativeWindowHandle
@@ -4766,9 +4803,10 @@ function Test-SettingsDialog {
             -AutomationId ([string] (Get-ResourceId 'IDC_SIZE_SUFFIXES'))
         $firstGeneralControlHwnd = if ($firstGeneralControl) {
             [IntPtr] $firstGeneralControl.Current.NativeWindowHandle
-        } else { [IntPtr]::Zero }
+        }
+        else { [IntPtr]::Zero }
         $cycleStarted = $cycleTabHwnd -ne [IntPtr]::Zero -and
-            [Win32Helper]::FocusWindow($dialogHwnd, $cycleTabHwnd)
+        [Win32Helper]::FocusWindow($dialogHwnd, $cycleTabHwnd)
         $focusCycle = @()
         $currentFocus = if ($cycleStarted) { $cycleTabHwnd } else { [IntPtr]::Zero }
         for ($i = 0; $i -lt 32 -and $currentFocus -ne [IntPtr]::Zero; ++$i) {
@@ -4787,16 +4825,16 @@ function Test-SettingsDialog {
         }
         $cycleWrapped = $focusCycle.Count -gt 0 -and $focusCycle[-1] -eq $cycleTabHwnd
         $pageControlsReached = $focusCycle.Count -gt 4 -and $firstGeneralControlHwnd -ne [IntPtr]::Zero -and
-            $focusCycle[0] -eq $firstGeneralControlHwnd
+        $focusCycle[0] -eq $firstGeneralControlHwnd
         $buttonTail = if ($focusCycle.Count -ge 4) { @($focusCycle | Select-Object -Last 4) } else { @() }
         $buttonOrderMatches = $buttonTail.Count -eq 4 -and
-            $buttonTail[0] -eq $okButtonHwnd -and $buttonTail[1] -eq $cancelButtonHwnd -and
-            $buttonTail[2] -eq $applyButtonHwnd -and $buttonTail[3] -eq $cycleTabHwnd
+        $buttonTail[0] -eq $okButtonHwnd -and $buttonTail[1] -eq $cancelButtonHwnd -and
+        $buttonTail[2] -eq $applyButtonHwnd -and $buttonTail[3] -eq $cycleTabHwnd
         Assert-That $g 'Settings Tab cycle reaches page controls, then OK, Cancel, Apply, and the tab strip' `
-            ($cycleStarted -and $cycleWrapped -and $pageControlsReached -and $buttonOrderMatches) `
-            ("Started=$cycleStarted; wrapped=$cycleWrapped; first=$firstGeneralControlHwnd; " +
-                "handles=$($focusCycle -join ', '); expected tail=$okButtonHwnd, $cancelButtonHwnd, " +
-                "$applyButtonHwnd, $cycleTabHwnd")
+        ($cycleStarted -and $cycleWrapped -and $pageControlsReached -and $buttonOrderMatches) `
+        ("Started=$cycleStarted; wrapped=$cycleWrapped; first=$firstGeneralControlHwnd; " +
+            "handles=$($focusCycle -join ', '); expected tail=$okButtonHwnd, $cancelButtonHwnd, " +
+            "$applyButtonHwnd, $cycleTabHwnd")
 
         Invoke-Button $applyBtn
         Start-Sleep -Milliseconds 400
@@ -4806,7 +4844,7 @@ function Test-SettingsDialog {
         Invoke-Button $gridCheckbox
         Start-Sleep -Milliseconds 250
         Assert-That $g 'A second change can remain unapplied before Cancel' `
-            ((& $getChecked $gridCheckbox) -eq $initialGrid) "Expected checked=$initialGrid"
+        ((& $getChecked $gridCheckbox) -eq $initialGrid) "Expected checked=$initialGrid"
 
         Invoke-Button $cancelBtn
         $closed = & $waitForClose $dialogHwnd
@@ -4839,11 +4877,11 @@ function Test-SettingsDialog {
         }
 
         Assert-That $g 'Reopening reflects Apply rather than the canceled change' `
-            ((& $getChecked $gridCheckbox) -eq $appliedGrid) "Expected checked=$appliedGrid"
+        ((& $getChecked $gridCheckbox) -eq $appliedGrid) "Expected checked=$appliedGrid"
         Invoke-Button $gridCheckbox
         Start-Sleep -Milliseconds 250
         Assert-That $g 'Show Grid is restored before the OK check' `
-            ((& $getChecked $gridCheckbox) -eq $initialGrid) "Expected checked=$initialGrid"
+        ((& $getChecked $gridCheckbox) -eq $initialGrid) "Expected checked=$initialGrid"
 
         Invoke-Button $okBtn
         $closed = & $waitForClose $dialogHwnd
@@ -5136,12 +5174,12 @@ function Test-ScanAndViews {
     # -- Graph renderers: switch every mode against the populated scan ---------
     $g = 'Graphs'
     $graphModes = @(
-        @{ Name = 'Rows';        Command = 'ID_VIEW_TREEMAP_ROWS';       MenuName = 'View -> Treemap' },
-        @{ Name = 'Squarified';  Command = 'ID_VIEW_TREEMAP_SQUARIFIED'; MenuName = 'View -> Treemap' },
-        @{ Name = 'Hilbert';     Command = 'ID_VIEW_TREEMAP_HILBERT';    MenuName = 'View -> Treemap' },
-        @{ Name = 'Moore';       Command = 'ID_VIEW_TREEMAP_MOORE';      MenuName = 'View -> Treemap' },
-        @{ Name = 'Flame Graph'; Command = 'ID_VIEW_FLAMEGRAPH';         MenuName = 'View' },
-        @{ Name = 'Sunburst';    Command = 'ID_VIEW_SUNBURST';           MenuName = 'View' }
+        @{ Name = 'Rows'; Command = 'ID_VIEW_TREEMAP_ROWS'; MenuName = 'View -> Treemap' },
+        @{ Name = 'Squarified'; Command = 'ID_VIEW_TREEMAP_SQUARIFIED'; MenuName = 'View -> Treemap' },
+        @{ Name = 'Hilbert'; Command = 'ID_VIEW_TREEMAP_HILBERT'; MenuName = 'View -> Treemap' },
+        @{ Name = 'Moore'; Command = 'ID_VIEW_TREEMAP_MOORE'; MenuName = 'View -> Treemap' },
+        @{ Name = 'Flame Graph'; Command = 'ID_VIEW_FLAMEGRAPH'; MenuName = 'View' },
+        @{ Name = 'Sunburst'; Command = 'ID_VIEW_SUNBURST'; MenuName = 'View' }
     )
     foreach ($mode in $graphModes) {
         $commandId = Get-ResourceId $mode.Command
@@ -5212,15 +5250,15 @@ function Test-ScanAndViews {
     Invoke-Win32CommandId -Window $win -CommandId $zoomResetId | Out-Null
     Start-Sleep -Milliseconds 100
     $zoomOut = @(Get-Win32MenuItems -hwnd ([IntPtr]$win.Current.NativeWindowHandle)) |
-        Where-Object { $_.CommandId -eq $zoomOutId } | Select-Object -First 1
+    Where-Object { $_.CommandId -eq $zoomOutId } | Select-Object -First 1
     if ($zoomOut -and !$zoomOut.IsEnabled) {
         Invoke-Win32CommandId -Window $win -CommandId $zoomOutId | Out-Null
         Start-Sleep -Milliseconds 300
         $zoomOut = @(Get-Win32MenuItems -hwnd ([IntPtr]$win.Current.NativeWindowHandle)) |
-            Where-Object { $_.CommandId -eq $zoomOutId } | Select-Object -First 1
-    Assert-That $g 'Direct zoom-out at the global root preserves a valid zoom boundary' `
+        Where-Object { $_.CommandId -eq $zoomOutId } | Select-Object -First 1
+        Assert-That $g 'Direct zoom-out at the global root preserves a valid zoom boundary' `
         ($script:proc -and !$script:proc.HasExited -and $zoomOut -and !$zoomOut.IsEnabled) `
-        'Command became enabled or application exited'
+            'Command became enabled or application exited'
         Invoke-Win32CommandId -Window $win -CommandId $zoomResetId | Out-Null
     }
     else {
@@ -5259,8 +5297,8 @@ function Test-ScanAndViews {
                     # Confirm the large-file extensions appear, proving the scan ingested those types.
                     $largeExts = @('mp4', 'exe', 'pdb', 'tar')
                     $foundExts = @($largeExts | Where-Object {
-                        $e = $_; $itemNames | Where-Object { $_ -like "*$e*" }
-                    })
+                            $e = $_; $itemNames | Where-Object { $_ -like "*$e*" }
+                        })
                     if ($foundExts.Count -ge 2) {
                         Assert-Pass $g "Large-file extension types confirmed in file-types pane ($($foundExts.Count)/$($largeExts.Count): $($foundExts -join ', '))"
                     }
@@ -5284,7 +5322,7 @@ function Test-ScanAndViews {
     $g = 'Layout'
 
     $panes = @(Find-UiaAll -Root $win -Type ([System.Windows.Automation.ControlType]::Pane) `
-        -Scope ([System.Windows.Automation.TreeScope]::Children))
+            -Scope ([System.Windows.Automation.TreeScope]::Children))
     Assert-Pass $g "$($panes.Count) top-level pane region(s) in main window"
 
     Focus-Window $win
@@ -5423,7 +5461,7 @@ function Test-VisualizationPaneLayout {
         Start-Sleep -Milliseconds 400
         $after = [NativeListViewHelper]::GetWindowRectangle($windowHandle)
         $resized = $requested -and $after.Count -eq 4 -and
-            (($after[2] - $after[0]) -ne $beforeWidth -or ($after[3] - $after[1]) -ne $beforeHeight)
+        (($after[2] - $after[0]) -ne $beforeWidth -or ($after[3] - $after[1]) -ne $beforeHeight)
         Assert-That $g $Description $resized `
             "before=${beforeWidth}x${beforeHeight}; target=${targetWidth}x${targetHeight}"
         return $resized
@@ -5433,27 +5471,28 @@ function Test-VisualizationPaneLayout {
         $items = & $getMenuItems
         $showItem = $items | Where-Object { $_.CommandId -eq $showVisualizationId } | Select-Object -First 1
         $checkedModes = @($graphModes | Where-Object {
-            $commandId = $_.CommandId
-            $items | Where-Object { $_.CommandId -eq $commandId -and $_.IsChecked } | Select-Object -First 1
-        })
+                $commandId = $_.CommandId
+                $items | Where-Object { $_.CommandId -eq $commandId -and $_.IsChecked } | Select-Object -First 1
+            })
         $windowStates = @(& $getGraphWindowStates)
         $visibleWindows = @($windowStates | Where-Object IsVisible)
         $expectedWindow = $windowStates | Where-Object ClassName -eq $ExpectedMode.ClassName | Select-Object -First 1
         $correctWindows = if ($Shown) {
             $visibleWindows.Count -eq 1 -and $expectedWindow -and
-                $expectedWindow.IsVisible -and $expectedWindow.Width -gt 0
-        } else {
+            $expectedWindow.IsVisible -and $expectedWindow.Width -gt 0
+        }
+        else {
             $visibleWindows.Count -eq 0
         }
         $ok = $showItem -and $showItem.ItemName -eq 'Show Visualization' -and
-            $showItem.IsChecked -eq $Shown -and $checkedModes.Count -eq 1 -and
-            $checkedModes[0].CommandId -eq $ExpectedMode.CommandId -and $correctWindows
+        $showItem.IsChecked -eq $Shown -and $checkedModes.Count -eq 1 -and
+        $checkedModes[0].CommandId -eq $ExpectedMode.CommandId -and $correctWindows
         $showItemName = if ($showItem) { $showItem.ItemName } else { '<missing>' }
         $showItemChecked = if ($showItem) { $showItem.IsChecked } else { '<missing>' }
         $checkedModeNames = @($checkedModes | ForEach-Object { $_.Name })
         $visibleClassNames = @($visibleWindows | ForEach-Object { $_.ClassName })
         $detail = "show='$showItemName' checked=$showItemChecked; " +
-            "selected=$($checkedModeNames -join ','); visible=$($visibleClassNames -join ',')"
+        "selected=$($checkedModeNames -join ','); visible=$($visibleClassNames -join ',')"
         Assert-That $g $Description $ok $detail
     }
 
@@ -5467,13 +5506,13 @@ function Test-VisualizationPaneLayout {
     $hiddenState = & $waitForCommandState $showVisualizationId $false
     $hiddenChecked = if ($hiddenState) { $hiddenState.IsChecked } else { '<missing>' }
     Assert-That $g 'F9 accelerator dispatches the hide command' `
-        ($postedF9 -and $hiddenState -and !$hiddenState.IsChecked) "Checked=$hiddenChecked"
+    ($postedF9 -and $hiddenState -and !$hiddenState.IsChecked) "Checked=$hiddenChecked"
     & $assertVisualizationState $flameGraph $false 'F9 hides Visualization without changing the Flame Graph renderer'
     $postedF9 = [NativeListViewHelper]::PostF9($acceleratorHwnd)
     $shownState = & $waitForCommandState $showVisualizationId $true
     $shownChecked = if ($shownState) { $shownState.IsChecked } else { '<missing>' }
     Assert-That $g 'F9 accelerator dispatches the show command' `
-        ($postedF9 -and $shownState -and $shownState.IsChecked) "Checked=$shownChecked"
+    ($postedF9 -and $shownState -and $shownState.IsChecked) "Checked=$shownChecked"
     & $assertVisualizationState $flameGraph $true 'F9 shows Visualization with the Flame Graph renderer preserved'
 
     foreach ($mode in $graphModes) {
@@ -5493,20 +5532,20 @@ function Test-VisualizationPaneLayout {
         return
     }
     Assert-That $g 'Layout 01 starts with All Files in its configured column' `
-        ($baselineFraction -ge 0.25 -and $baselineFraction -le 0.60) `
+    ($baselineFraction -ge 0.25 -and $baselineFraction -le 0.60) `
         "All Files occupies $([Math]::Round($baselineFraction * 100, 1))% of the window"
 
     $hideOrders = @(
         [pscustomobject] @{
-            Name = 'Visualization then File Types'
-            First = $showVisualizationId
-            Second = $showFileTypesId
+            Name        = 'Visualization then File Types'
+            First       = $showVisualizationId
+            Second      = $showFileTypesId
             ResizeDelta = -137
         },
         [pscustomobject] @{
-            Name = 'File Types then Visualization'
-            First = $showFileTypesId
-            Second = $showVisualizationId
+            Name        = 'File Types then Visualization'
+            First       = $showFileTypesId
+            Second      = $showVisualizationId
             ResizeDelta = 137
         }
     )
@@ -5523,14 +5562,14 @@ function Test-VisualizationPaneLayout {
         Assert-That $g "$($order.Name) expands All Files across Layout 01" $expanded `
             "All Files occupies $([Math]::Round($expandedFraction * 100, 1))% of the window"
         Assert-That $g "$($order.Name) leaves File Types unchecked" `
-            ($fileTypesItem -and !$fileTypesItem.IsChecked) "Checked=$fileTypesChecked"
+        ($fileTypesItem -and !$fileTypesItem.IsChecked) "Checked=$fileTypesChecked"
         & $assertVisualizationState $expectedMode $false "$($order.Name) leaves every Visualization renderer hidden"
 
         & $resizeMainWindow $order.ResizeDelta "$($order.Name) resizes the main window while both panes are hidden" |
-            Out-Null
+        Out-Null
         $resizedFraction = & $getAllFilesWidthFraction
         Assert-That $g "$($order.Name) keeps All Files expanded after resize" `
-            ($null -ne $resizedFraction -and $resizedFraction -ge 0.85) `
+        ($null -ne $resizedFraction -and $resizedFraction -ge 0.85) `
             "All Files occupies $([Math]::Round($resizedFraction * 100, 1))% of the resized window"
 
         & $setCommandState $order.Second $true "$($order.Name): restore second pane" | Out-Null
@@ -5583,15 +5622,15 @@ function Test-VisualizationPaneLayout {
 
     $persistedSettings = [System.IO.File]::ReadAllText($runIni)
     Assert-That $g 'Visualization visibility persists through the INI key' `
-        ($persistedSettings -match '(?m)^ShowVisualization=0\r?$') 'ShowVisualization=0 was not saved'
+    ($persistedSettings -match '(?m)^ShowVisualization=0\r?$') 'ShowVisualization=0 was not saved'
     Assert-That $g 'File Types visibility persists for the restart check' `
-        ($persistedSettings -match '(?m)^ShowFileTypes=0\r?$') 'ShowFileTypes=0 was not saved'
+    ($persistedSettings -match '(?m)^ShowFileTypes=0\r?$') 'ShowFileTypes=0 was not saved'
 
     $startInfo = [System.Diagnostics.ProcessStartInfo] @{
-        FileName = $runExe
-        Arguments = ('"{0}"' -f $ScanPath)
+        FileName         = $runExe
+        Arguments        = ('"{0}"' -f $ScanPath)
         WorkingDirectory = $runDirectory
-        UseShellExecute = $false
+        UseShellExecute  = $false
     }
     $script:proc = [System.Diagnostics.Process]::Start($startInfo)
     $win = Wait-Window -ProcessId $script:proc.Id -TitleContains 'WinDirStat' -TimeoutMs ($TimeoutSeconds * 1000)
@@ -5607,11 +5646,11 @@ function Test-VisualizationPaneLayout {
     $fileTypesChecked = if ($fileTypesItem) { $fileTypesItem.IsChecked } else { '<missing>' }
     $restartFraction = & $getAllFilesWidthFraction
     Assert-That $g 'Restart preserves hidden File Types' `
-        ($fileTypesItem -and !$fileTypesItem.IsChecked) "Checked=$fileTypesChecked"
+    ($fileTypesItem -and !$fileTypesItem.IsChecked) "Checked=$fileTypesChecked"
     & $assertVisualizationState $expectedMode $false `
         'Restart preserves the hidden Visualization and selected renderer after scan completion'
     Assert-That $g 'Restart and scan completion keep All Files expanded across Layout 01' `
-        ($null -ne $restartFraction -and $restartFraction -ge 0.85) `
+    ($null -ne $restartFraction -and $restartFraction -ge 0.85) `
         "All Files occupies $([Math]::Round($restartFraction * 100, 1))% of the window"
 }
 
@@ -5755,8 +5794,8 @@ function Test-DuplicateDetection {
 
         # Check if any of our known duplicate filenames appear
         $knownDupes = @('readme.txt', 'lib.dll', 'logo.png', 'alert.wav',
-                        'Q1_report.pdf', 'Q2_report.pdf', 'annual.xlsx', 'budget.xlsx',
-                        'letter.docx', 'form.docx', 'config.h')
+            'Q1_report.pdf', 'Q2_report.pdf', 'annual.xlsx', 'budget.xlsx',
+            'letter.docx', 'form.docx', 'config.h')
         $itemNames = $listItems | ForEach-Object { $_.Current.Name }
         $matched = @($knownDupes | Where-Object { $n = $_; $itemNames | Where-Object { $_ -like "*$n*" } })
         if ($matched.Count -ge 2) {
@@ -5832,7 +5871,8 @@ function Test-SearchAfterScan {
             try {
                 $vp = $editBox.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
                 $vp.SetValue('*.log')
-            } catch {}
+            }
+            catch {}
             $editBox.SetFocus(); Start-Sleep -Milliseconds 100
             Send-Keys '^a' 100
             Send-Keys '*.log' 300
@@ -6079,15 +6119,15 @@ function Test-KeyboardFocusCycle {
 
         $startupFocus = [Win32Helper]::GetFocusedWindow($mainHwnd)
         $startupFocusReady = $startupFocus -ne [IntPtr]::Zero -and
-            [Win32Helper]::IsDescendant($mainHwnd, $startupFocus) -and
-            ![Win32Helper]::IsDescendant($tabHwnd, $startupFocus)
+        [Win32Helper]::IsDescendant($mainHwnd, $startupFocus) -and
+        ![Win32Helper]::IsDescendant($tabHwnd, $startupFocus)
         if ($startupFocusReady) {
             Assert-Pass $g 'Natural launch focus starts outside the data panes'
         }
         else {
             Assert-Fail $g 'Natural launch focus starts outside the data panes' (
                 "Focused HWND: 0x{0:X} ({1})" -f $startupFocus.ToInt64(),
-                    [NativeListViewHelper]::GetWindowClassName($startupFocus))
+                [NativeListViewHelper]::GetWindowClassName($startupFocus))
         }
 
         $startupEntryFocus = $startupFocus
@@ -6102,17 +6142,17 @@ function Test-KeyboardFocusCycle {
         else {
             Assert-Fail $g 'First Tab after natural launch enters All Files' (
                 "initial=0x{0:X}; expected=0x{1:X}; focused=0x{2:X} ({3})" -f $startupFocus.ToInt64(),
-                    $allFocus.ToInt64(), $startupEntryFocus.ToInt64(),
-                    [NativeListViewHelper]::GetWindowClassName($startupEntryFocus))
+                $allFocus.ToInt64(), $startupEntryFocus.ToInt64(),
+                [NativeListViewHelper]::GetWindowClassName($startupEntryFocus))
         }
         & $assertSelectedTab 'All Files' 'All Files tab active after natural startup Tab'
 
         Focus-Window $win
         $initialFocus = [NativeListViewHelper]::FocusWindow($mainHwnd)
         $initialFocusReady = $initialFocus -eq $allFocus -or
-            ($initialFocus -ne [IntPtr]::Zero -and
-                [Win32Helper]::IsDescendant($mainHwnd, $initialFocus) -and
-                ![Win32Helper]::IsDescendant($tabHwnd, $initialFocus))
+        ($initialFocus -ne [IntPtr]::Zero -and
+        [Win32Helper]::IsDescendant($mainHwnd, $initialFocus) -and
+        ![Win32Helper]::IsDescendant($tabHwnd, $initialFocus))
         if ($initialFocusReady) {
             Assert-Pass $g 'Explicit frame focus resolves to a keyboard-entry target'
         }
@@ -6134,8 +6174,8 @@ function Test-KeyboardFocusCycle {
         else {
             Assert-Fail $g 'Tab from explicit frame focus enters All Files' (
                 "expected=0x{0:X}; focused=0x{1:X} ({2})" -f $allFocus.ToInt64(),
-                    $enteredAllFocus.ToInt64(),
-                    [NativeListViewHelper]::GetWindowClassName($enteredAllFocus))
+                $enteredAllFocus.ToInt64(),
+                [NativeListViewHelper]::GetWindowClassName($enteredAllFocus))
         }
         & $assertSelectedTab 'All Files' 'All Files tab active after initial Tab'
 
@@ -6156,7 +6196,7 @@ function Test-KeyboardFocusCycle {
             $nextFocus = [Win32Helper]::GetFocusedWindow($mainHwnd)
             $nextTabName = $nextTab.Current.Name.Trim()
             $nextFocused = $nextFocus -ne $currentFocus -and (& $isVisibleList $nextFocus) -and
-                [Win32Helper]::IsDescendant($tabHwnd, $nextFocus)
+            [Win32Helper]::IsDescendant($tabHwnd, $nextFocus)
             $label = "Tab moves $currentTabName to $nextTabName"
             if ($nextFocused) {
                 Assert-Pass $g $label
@@ -6174,8 +6214,8 @@ function Test-KeyboardFocusCycle {
         Start-Sleep -Milliseconds 300
         $typesFocus = [Win32Helper]::GetFocusedWindow($mainHwnd)
         $typesFocused = (& $isVisibleList $typesFocus) -and
-            [Win32Helper]::IsDescendant($mainHwnd, $typesFocus) -and
-            ![Win32Helper]::IsDescendant($tabHwnd, $typesFocus)
+        [Win32Helper]::IsDescendant($mainHwnd, $typesFocus) -and
+        ![Win32Helper]::IsDescendant($tabHwnd, $typesFocus)
         if ($typesFocused) {
             Assert-Pass $g "Tab moves $currentTabName to File Types"
         }
@@ -6189,7 +6229,7 @@ function Test-KeyboardFocusCycle {
         Start-Sleep -Milliseconds 300
         $wrappedFocus = [Win32Helper]::GetFocusedWindow($mainHwnd)
         $wrappedToAll = $wrappedFocus -eq $allFocus -and (& $isVisibleList $wrappedFocus) -and
-            [Win32Helper]::IsDescendant($tabHwnd, $wrappedFocus)
+        [Win32Helper]::IsDescendant($tabHwnd, $wrappedFocus)
         if ($wrappedToAll) {
             Assert-Pass $g 'Tab wraps File Types to All Files'
         }
@@ -6208,7 +6248,7 @@ function Test-KeyboardFocusCycle {
         else {
             Assert-Fail $g 'Escape moves focus from All Files to the main frame' (
                 "main=0x{0:X}; focused=0x{1:X} ({2})" -f $mainHwnd.ToInt64(), $neutralFocus.ToInt64(),
-                    [NativeListViewHelper]::GetWindowClassName($neutralFocus))
+                [NativeListViewHelper]::GetWindowClassName($neutralFocus))
         }
 
         [NativeListViewHelper]::PostTab($neutralFocus) | Out-Null
@@ -6230,14 +6270,14 @@ function Test-KeyboardFocusCycle {
         Start-Sleep -Milliseconds 500
         $storageFocus = [Win32Helper]::GetFocusedWindow($mainHwnd)
         $storageFocused = $storageFocus -ne [IntPtr]::Zero -and $storageFocus -ne $reenteredFocus -and
-            [Win32Helper]::IsDescendant($tabHwnd, $storageFocus) -and !(& $isVisibleList $storageFocus)
+        [Win32Helper]::IsDescendant($tabHwnd, $storageFocus) -and !(& $isVisibleList $storageFocus)
         if ($storageFocused) {
             Assert-Pass $g 'Storage Analytics opens for focus restoration'
         }
         else {
             Assert-Fail $g 'Storage Analytics opens for focus restoration' (
                 "previous=0x{0:X}; focused=0x{1:X} ({2})" -f $reenteredFocus.ToInt64(),
-                    $storageFocus.ToInt64(), [NativeListViewHelper]::GetWindowClassName($storageFocus))
+                $storageFocus.ToInt64(), [NativeListViewHelper]::GetWindowClassName($storageFocus))
             return
         }
 
@@ -6249,7 +6289,7 @@ function Test-KeyboardFocusCycle {
         else {
             Assert-Fail $g 'Frame focus restores Storage Analytics' (
                 "storage=0x{0:X}; focused=0x{1:X}" -f $storageFocus.ToInt64(),
-                    $restoredStorageFocus.ToInt64())
+                $restoredStorageFocus.ToInt64())
         }
     }
     finally {
@@ -6453,9 +6493,9 @@ function Test-LargeCorpusCount {
 
             # Tier 1: direct filename match (succeeds if the list row Name = filename/path)
             $found = @($Meta.LargeFileNames | Where-Object {
-                $n = $_
-                $itemNames | Where-Object { $_ -like "*$n*" }
-            })
+                    $n = $_
+                    $itemNames | Where-Object { $_ -like "*$n*" }
+                })
             if ($found.Count -ge 3) {
                 Assert-Pass $g "$($found.Count)/$($Meta.LargeFileNames.Count) large corpus files visible by name in Largest Files tab"
                 if ($Details) { Write-ColoredLine "    Found: $($found -join ', ')" DarkGray }
@@ -6466,11 +6506,11 @@ function Test-LargeCorpusCount {
                 # ingested those file types.  Large corpus files all use .bin;
                 # verify .bin plus any other extensions found in $Meta.LargeFileNames.
                 $largeExts = @($Meta.LargeFileNames | ForEach-Object {
-                    [System.IO.Path]::GetExtension($_).TrimStart('.')
-                } | Sort-Object -Unique)
+                        [System.IO.Path]::GetExtension($_).TrimStart('.')
+                    } | Sort-Object -Unique)
                 $foundExts = @($largeExts | Where-Object {
-                    $e = $_; $itemNames | Where-Object { $_ -like "*$e*" }
-                })
+                        $e = $_; $itemNames | Where-Object { $_ -like "*$e*" }
+                    })
                 if ($foundExts.Count -ge 1) {
                     Assert-Pass $g "Large-file extension(s) confirmed in file-types pane ($($foundExts.Count)/$($largeExts.Count): $($foundExts -join ', '))"
                 }
@@ -6504,7 +6544,7 @@ function Test-LargeCorpusCount {
 
         # Each dupe spec has SideCount files on 2 sides → 2×SideCount duplicate files total
         $expectedDupeFiles = ($Meta.DuplicateGroups | ForEach-Object { $_.SideCount * 2 } |
-                              Measure-Object -Sum).Sum
+            Measure-Object -Sum).Sum
         $dupeItems = @(Find-DuplicateRows -TabControl $tabCtrl)
 
         if ($dupeItems.Count -gt 0) {
@@ -6543,9 +6583,9 @@ function Test-LargeCorpusCount {
     $extItems = @()
 
     foreach ($ctType in @(
-        [System.Windows.Automation.ControlType]::List,
-        [System.Windows.Automation.ControlType]::DataGrid
-    )) {
+            [System.Windows.Automation.ControlType]::List,
+            [System.Windows.Automation.ControlType]::DataGrid
+        )) {
         $containers = @(Find-UiaAll -Root $win -Type $ctType)
         foreach ($c in $containers) {
             $items = @(Find-UiaRows -Root $c -ListFirst -NoTree)
@@ -6558,9 +6598,9 @@ function Test-LargeCorpusCount {
         # Core extensions we put into ext_* directories
         $coreExts = @('.js', '.py', '.txt', '.log', '.dat', '.xml', '.cpp', '.h', '.json', '.csv')
         $foundExts = @($coreExts | Where-Object {
-            $e = $_
-            $extNames | Where-Object { $_ -like "*$e*" }
-        })
+                $e = $_
+                $extNames | Where-Object { $_ -like "*$e*" }
+            })
         if ($foundExts.Count -ge 5) {
             Assert-Pass $g "$($foundExts.Count)/$($coreExts.Count) expected extensions visible in file types pane"
             if ($Details) { Write-ColoredLine "    Found: $($foundExts -join ', ')" DarkGray }
@@ -6647,8 +6687,8 @@ function Test-InitialTreePopulation {
 
         # Verify at least some of our top-level directories appear by name
         $expectedDirs = @('deletable', 'stable', 'duplicates', 'large_files', 'refresh_subdir')
-        $itemNames    = @($items | ForEach-Object { $_.Current.Name })
-        $foundDirs    = @($expectedDirs | Where-Object { $n = $_; $itemNames | Where-Object { $_ -like "*$n*" } })
+        $itemNames = @($items | ForEach-Object { $_.Current.Name })
+        $foundDirs = @($expectedDirs | Where-Object { $n = $_; $itemNames | Where-Object { $_ -like "*$n*" } })
         if ($foundDirs.Count -ge 2) {
             Assert-Pass $g "$($foundDirs.Count)/$($expectedDirs.Count) expected directories visible in tree"
             if ($Details) { Write-ColoredLine "    Found: $($foundDirs -join ', ')" DarkGray }
@@ -6665,15 +6705,15 @@ function Test-InitialTreePopulation {
         # sizes written by New-OpsTestRoot — the UI can only display accurate
         # data when the underlying files have the correct sizes.
         $sizeChecks = @(
-            [pscustomobject]@{ Path = (Join-Path $opsScanRoot 'large_files\large_media.mp4');   Expected = 524288 }
+            [pscustomobject]@{ Path = (Join-Path $opsScanRoot 'large_files\large_media.mp4'); Expected = 524288 }
             [pscustomobject]@{ Path = (Join-Path $opsScanRoot 'large_files\large_archive.zip'); Expected = 262144 }
-            [pscustomobject]@{ Path = (Join-Path $opsScanRoot 'stable\document_a.pdf');         Expected = 32768  }
-            [pscustomobject]@{ Path = (Join-Path $opsScanRoot 'deletable\target_alpha.dat');    Expected = 24576  }
+            [pscustomobject]@{ Path = (Join-Path $opsScanRoot 'stable\document_a.pdf'); Expected = 32768 }
+            [pscustomobject]@{ Path = (Join-Path $opsScanRoot 'deletable\target_alpha.dat'); Expected = 24576 }
         )
         $sizeFails = @($sizeChecks | Where-Object {
-            $fi = [System.IO.FileInfo]::new($_.Path)
-            !$fi.Exists -or $fi.Length -ne $_.Expected
-        })
+                $fi = [System.IO.FileInfo]::new($_.Path)
+                !$fi.Exists -or $fi.Length -ne $_.Expected
+            })
         if ($sizeFails.Count -eq 0) {
             Assert-Pass $g "$($sizeChecks.Count) expected file sizes verified on disk (sizes are displayed in UI file tree)"
             if ($Details) {
@@ -6687,7 +6727,7 @@ function Test-InitialTreePopulation {
         }
 
         # -- Date verification: all test files should carry today's write time --
-        $today    = (Get-Date).Date
+        $today = (Get-Date).Date
         $dateFail = $sizeChecks | Where-Object {
             $fi = [System.IO.FileInfo]::new($_.Path)
             $fi.Exists -and $fi.LastWriteTime.Date -ne $today
@@ -6726,7 +6766,7 @@ function Test-InitialTreePopulation {
 
     # -- Largest Files tab: verify known large test files appear --------------
     if ($script:tabCtrl) {
-        $tabItems   = @(Find-UiaAll -Root $script:tabCtrl -Type ([System.Windows.Automation.ControlType]::TabItem))
+        $tabItems = @(Find-UiaAll -Root $script:tabCtrl -Type ([System.Windows.Automation.ControlType]::TabItem))
         $largestTab = $tabItems | Where-Object { $_.Current.Name -like '*Largest*' } | Select-Object -First 1
         if ($largestTab) {
             Select-TabItem $largestTab | Out-Null
@@ -6736,9 +6776,9 @@ function Test-InitialTreePopulation {
 
             if ($listItems.Count -gt 0) {
                 Assert-Pass $g "$($listItems.Count) item(s) in Largest Files tab"
-                $itemNames2  = @($listItems | ForEach-Object { $_.Current.Name })
-                $largeNames  = @('large_media.mp4', 'large_archive.zip', 'large_dataset.csv')
-                $found       = @($largeNames | Where-Object { $n = $_; $itemNames2 | Where-Object { $_ -like "*$n*" } })
+                $itemNames2 = @($listItems | ForEach-Object { $_.Current.Name })
+                $largeNames = @('large_media.mp4', 'large_archive.zip', 'large_dataset.csv')
+                $found = @($largeNames | Where-Object { $n = $_; $itemNames2 | Where-Object { $_ -like "*$n*" } })
                 if ($found.Count -ge 1) {
                     Assert-Pass $g "$($found.Count)/$($largeNames.Count) large file name(s) visible in Largest Files tab"
                     if ($Details) { Write-ColoredLine "    Found: $($found -join ', ')" DarkGray }
@@ -6774,7 +6814,7 @@ function Test-InitialTreePopulation {
     # -- Duplicate Files tab: verify both duplicate pairs are detected ---------
     if ($script:tabCtrl) {
         $tabItems2 = @(Find-UiaAll -Root $script:tabCtrl -Type ([System.Windows.Automation.ControlType]::TabItem))
-        $dupeTab   = $tabItems2 | Where-Object { $_.Current.Name -like '*Duplicate*' } | Select-Object -First 1
+        $dupeTab = $tabItems2 | Where-Object { $_.Current.Name -like '*Duplicate*' } | Select-Object -First 1
         if ($dupeTab) {
             if (Select-TabItem $dupeTab) {
                 Start-Sleep -Milliseconds 700
@@ -6795,8 +6835,8 @@ function Test-InitialTreePopulation {
 
                     # Check for known duplicate file names
                     $knownDupeNames = @('dup_pair1_src.bin', 'dup_pair1_copy.bin', 'dup_pair2_src.dat', 'dup_pair2_copy.dat')
-                    $dupeItemNames  = @($dupeItems | ForEach-Object { $_.Current.Name })
-                    $matchedNames   = @($knownDupeNames | Where-Object { $n = $_; $dupeItemNames | Where-Object { $_ -like "*$n*" } })
+                    $dupeItemNames = @($dupeItems | ForEach-Object { $_.Current.Name })
+                    $matchedNames = @($knownDupeNames | Where-Object { $n = $_; $dupeItemNames | Where-Object { $_ -like "*$n*" } })
                     if ($matchedNames.Count -ge 1) {
                         Assert-Pass $g "$($matchedNames.Count) known duplicate filename(s) visible in list"
                         if ($Details) { Write-ColoredLine "    Matched: $($matchedNames -join ', ')" DarkGray }
@@ -6845,7 +6885,7 @@ function Test-CleanUpMenuDelete {
     # Ensure All Files tab is active
     if ($script:tabCtrl) {
         $tabItems = @(Find-UiaAll -Root $script:tabCtrl -Type ([System.Windows.Automation.ControlType]::TabItem))
-        $allTab   = $tabItems | Where-Object { $_.Current.Name -like '*All Files*' } | Select-Object -First 1
+        $allTab = $tabItems | Where-Object { $_.Current.Name -like '*All Files*' } | Select-Object -First 1
         if ($allTab) { Select-TabItem $allTab | Out-Null; Start-Sleep -Milliseconds 400 }
     }
 
@@ -6947,8 +6987,8 @@ function Test-CleanUpMenuDelete {
     else {
         $targetNorm = Normalize-ComparePath $targetPath
         $matches = @(Find-UiaRows -Root $Window -AllTypes | Where-Object {
-            try { (Normalize-ComparePath $_.Current.Name) -ieq $targetNorm } catch { $false }
-        })
+                try { (Normalize-ComparePath $_.Current.Name) -ieq $targetNorm } catch { $false }
+            })
         if ($matches.Count -ne 1) {
             Assert-Skip $g 'Exact CleanUp file available in All Files' "Found $($matches.Count) matching UIA row(s) and no native row"
             return
@@ -6982,20 +7022,20 @@ function Test-CleanUpMenuDelete {
     # match previously accepted "Empty Recycle Bin", which can pass without
     # touching the fixture at all.
     $deleteItem = $allMenuItems |
+    Where-Object {
+        $_.MenuName -eq 'Clean Up' -and
+        $_.ItemName -eq 'Delete Permanently' -and
+        $_.IsEnabled
+    } |
+    Select-Object -First 1
+    if (!$deleteItem) {
+        $deleteItem = $allMenuItems |
         Where-Object {
             $_.MenuName -eq 'Clean Up' -and
-            $_.ItemName -eq 'Delete Permanently' -and
+            $_.ItemName -like 'Delete (to Recycle Bin)*' -and
             $_.IsEnabled
         } |
         Select-Object -First 1
-    if (!$deleteItem) {
-        $deleteItem = $allMenuItems |
-            Where-Object {
-                $_.MenuName -eq 'Clean Up' -and
-                $_.ItemName -like 'Delete (to Recycle Bin)*' -and
-                $_.IsEnabled
-            } |
-            Select-Object -First 1
     }
 
     if (!$deleteItem) {
@@ -7042,7 +7082,7 @@ function Test-CleanUpMenuDelete {
     # pass despite proving nothing.
     $deleteDeadline = [System.DateTime]::UtcNow.AddSeconds(5)
     while ((Test-Path -LiteralPath $targetPath) -and
-           [System.DateTime]::UtcNow -lt $deleteDeadline) {
+        [System.DateTime]::UtcNow -lt $deleteDeadline) {
         Start-Sleep -Milliseconds 200
     }
     if (Test-Path -LiteralPath $targetPath) {
@@ -7052,15 +7092,15 @@ function Test-CleanUpMenuDelete {
     Assert-Pass $g "Exact CleanUp file removed: '$targetPath'"
 
     $collateralErrors = @(foreach ($path in $collateralPaths) {
-        if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
-            "$path was deleted"
-        }
-        elseif ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -cne $collateralHashes[$path]) {
-            "$path content changed"
-        }
-    })
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+                "$path was deleted"
+            }
+            elseif ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -cne $collateralHashes[$path]) {
+                "$path content changed"
+            }
+        })
     Assert-That $g 'CleanUp preserves both unselected sibling files and their contents' `
-        ($collateralErrors.Count -eq 0) ($collateralErrors -join '; ')
+    ($collateralErrors.Count -eq 0) ($collateralErrors -join '; ')
     $script:deletedFilePath = $targetPath
 
     Assert-WindowReady $Window
@@ -7103,7 +7143,7 @@ function Test-RefreshAll {
     # Ensure All Files tab is active
     if ($script:tabCtrl) {
         $tabItems = @(Find-UiaAll -Root $script:tabCtrl -Type ([System.Windows.Automation.ControlType]::TabItem))
-        $allTab   = $tabItems | Where-Object { $_.Current.Name -like '*All Files*' } | Select-Object -First 1
+        $allTab = $tabItems | Where-Object { $_.Current.Name -like '*All Files*' } | Select-Object -First 1
         if ($allTab) { Select-TabItem $allTab | Out-Null; Start-Sleep -Milliseconds 300 }
     }
 
@@ -7111,24 +7151,25 @@ function Test-RefreshAll {
     $tb = Find-Toolbar -Window $Window
     $refreshBtn = if ($tb) {
         @(Find-UiaAll -Root $tb -Type ([System.Windows.Automation.ControlType]::Button)) |
-            Where-Object {
-                $_.Current.Name -like '*Refresh*' -and
-                $_.Current.Name -like '*All*' -and
-                $_.Current.Name -notlike '*Selected*'
-            } |
-            Select-Object -First 1
-    } else { $null }
+        Where-Object {
+            $_.Current.Name -like '*Refresh*' -and
+            $_.Current.Name -like '*All*' -and
+            $_.Current.Name -notlike '*Selected*'
+        } |
+        Select-Object -First 1
+    }
+    else { $null }
 
     $mainHwnd = [IntPtr] $Window.Current.NativeWindowHandle
     $refreshMenuItem = $null
     if (!$refreshBtn -or !$refreshBtn.Current.IsEnabled) {
         $refreshMenuItem = @(Get-Win32MenuItems -hwnd $mainHwnd) |
-            Where-Object {
-                $_.MenuName -eq 'File' -and
-                $_.ItemName -eq 'Refresh All' -and
-                $_.IsEnabled
-            } |
-            Select-Object -First 1
+        Where-Object {
+            $_.MenuName -eq 'File' -and
+            $_.ItemName -eq 'Refresh All' -and
+            $_.IsEnabled
+        } |
+        Select-Object -First 1
     }
 
     if ($refreshBtn -and $refreshBtn.Current.IsEnabled) {
@@ -7140,7 +7181,8 @@ function Test-RefreshAll {
     else {
         $reason = if (!$refreshBtn) {
             'Toolbar button is absent and the exact File-menu command is unavailable'
-        } else {
+        }
+        else {
             'Toolbar button is disabled and the exact File-menu command is unavailable'
         }
         Assert-Fail $g 'Exact Refresh All command found and enabled after delete refresh settled' $reason
@@ -7207,8 +7249,8 @@ function Test-RefreshAll {
 
             $sentinelNorm = Normalize-ComparePath $refreshAllSentinel
             $sentinelRows = @($csvRows | Where-Object {
-                try { (Normalize-ComparePath $_.Name) -ieq $sentinelNorm } catch { $false }
-            })
+                    try { (Normalize-ComparePath $_.Name) -ieq $sentinelNorm } catch { $false }
+                })
             if ($sentinelRows.Count -eq 1) {
                 Assert-Pass $g "Refresh All model contains external sentinel exactly once: '$refreshAllSentinel'"
             }
@@ -7221,8 +7263,8 @@ function Test-RefreshAll {
             if ($script:deletedFilePath) {
                 $deletedNorm = Normalize-ComparePath $script:deletedFilePath
                 $deletedRows = @($csvRows | Where-Object {
-                    try { (Normalize-ComparePath $_.Name) -ieq $deletedNorm } catch { $false }
-                })
+                        try { (Normalize-ComparePath $_.Name) -ieq $deletedNorm } catch { $false }
+                    })
                 if ($deletedRows.Count -eq 0) {
                     Assert-Pass $g "Refresh All model excludes deleted file: '$($script:deletedFilePath)'"
                 }
@@ -7243,12 +7285,12 @@ function Test-RefreshAll {
                 (Join-Path $opsScanRoot 'refresh_subdir\baseline.log')
             )
             $requiredErrors = @(foreach ($requiredPath in $requiredPaths) {
-                $requiredNorm = Normalize-ComparePath $requiredPath
-                $occurrences = @($csvRows | Where-Object {
-                    try { (Normalize-ComparePath $_.Name) -ieq $requiredNorm } catch { $false }
-                }).Count
-                if ($occurrences -ne 1) { "$requiredPath ($occurrences rows)" }
-            })
+                    $requiredNorm = Normalize-ComparePath $requiredPath
+                    $occurrences = @($csvRows | Where-Object {
+                            try { (Normalize-ComparePath $_.Name) -ieq $requiredNorm } catch { $false }
+                        }).Count
+                    if ($occurrences -ne 1) { "$requiredPath ($occurrences rows)" }
+                })
             if ($requiredErrors.Count -eq 0) {
                 Assert-Pass $g 'All four stable Refresh All fixtures remain exactly once'
             }
@@ -7354,10 +7396,10 @@ function Find-NativeAllFilesRow {
             }
             if ($isTarget) {
                 [void] $matches.Add([pscustomobject]@{
-                    ListView = [IntPtr] $listView
-                    Index    = $index
-                    Text     = $text
-                })
+                        ListView = [IntPtr] $listView
+                        Index    = $index
+                        Text     = $text
+                    })
             }
         }
     }
@@ -7409,7 +7451,7 @@ function Test-RefreshSelected {
     # Ensure All Files tab is active
     if ($script:tabCtrl) {
         $tabItems = @(Find-UiaAll -Root $script:tabCtrl -Type ([System.Windows.Automation.ControlType]::TabItem))
-        $allTab   = $tabItems | Where-Object { $_.Current.Name -like '*All Files*' } | Select-Object -First 1
+        $allTab = $tabItems | Where-Object { $_.Current.Name -like '*All Files*' } | Select-Object -First 1
         if ($allTab) { Select-TabItem $allTab | Out-Null; Start-Sleep -Milliseconds 300 }
     }
 
@@ -7460,28 +7502,29 @@ function Test-RefreshSelected {
         # unique, visible TreeItem with the fixture's unique leaf name.  In both
         # cases SelectionItemPattern must prove that selection actually changed.
         $exactItems = @($allItems | Where-Object {
-            $candidate = $_.Current.Name
-            try {
-                -not $_.Current.IsOffscreen -and
-                (Test-Path -LiteralPath $candidate -PathType Container) -and
-                (Normalize-ComparePath $candidate) -ieq $targetNorm
-            }
-            catch { $false }
-        })
+                $candidate = $_.Current.Name
+                try {
+                    -not $_.Current.IsOffscreen -and
+                    (Test-Path -LiteralPath $candidate -PathType Container) -and
+                    (Normalize-ComparePath $candidate) -ieq $targetNorm
+                }
+                catch { $false }
+            })
         $leafItems = @($allItems | Where-Object {
-            try {
-                -not $_.Current.IsOffscreen -and
-                $_.Current.ControlType -eq [System.Windows.Automation.ControlType]::TreeItem -and
-                $_.Current.Name -ieq $targetLeaf
-            }
-            catch { $false }
-        })
+                try {
+                    -not $_.Current.IsOffscreen -and
+                    $_.Current.ControlType -eq [System.Windows.Automation.ControlType]::TreeItem -and
+                    $_.Current.Name -ieq $targetLeaf
+                }
+                catch { $false }
+            })
         $candidates = @(if ($exactItems.Count -gt 0) { $exactItems } else { $leafItems })
 
         if ($candidates.Count -ne 1) {
             $reason = if ($candidates.Count -eq 0) {
                 'The directory is absent from both the native All Files rows and verifiable UI Automation rows'
-            } else {
+            }
+            else {
                 "$($candidates.Count) ambiguous UI Automation rows matched the directory"
             }
             Assert-Skip $g 'Exact directory available for Refresh Selected' $reason
@@ -7513,12 +7556,12 @@ function Test-RefreshSelected {
     $allTbBtns = if ($tb2) { @(Find-UiaAll -Root $tb2 -Type ([System.Windows.Automation.ControlType]::Button)) } else { @() }
     # Match "Refresh Selected" but not "Refresh All" (both contain "Refresh")
     $refreshSelBtn = $allTbBtns |
-        Where-Object {
-            $_.Current.Name -like '*Refresh*' -and
-            $_.Current.Name -like '*Selected*' -and
-            $_.Current.Name -notlike '*All*'
-        } |
-        Select-Object -First 1
+    Where-Object {
+        $_.Current.Name -like '*Refresh*' -and
+        $_.Current.Name -like '*Selected*' -and
+        $_.Current.Name -notlike '*All*'
+    } |
+    Select-Object -First 1
 
     if ($refreshSelBtn -and $refreshSelBtn.Current.IsEnabled) {
         Assert-Pass $g "Refresh Selected toolbar button found and enabled: '$($refreshSelBtn.Current.Name)'"
@@ -7540,7 +7583,7 @@ function Test-RefreshSelected {
 
     # Strategy 2: context menu right-click (requires a UIA item reference)
     if (!$refreshTriggered -and $targetItem) {
-        $ctxMenu  = $null
+        $ctxMenu = $null
 
         $cp = Get-ElementClickPoint $targetItem
         if ($cp) {
@@ -7568,18 +7611,18 @@ function Test-RefreshSelected {
         }
 
         if ($ctxMenu) {
-            $menuItems   = @(Find-UiaAll -Root $ctxMenu -Type ([System.Windows.Automation.ControlType]::MenuItem))
+            $menuItems = @(Find-UiaAll -Root $ctxMenu -Type ([System.Windows.Automation.ControlType]::MenuItem))
             if ($Details -and $menuItems.Count -gt 0) {
                 Write-ColoredLine "    Context items: $(($menuItems | ForEach-Object { $_.Current.Name }) -join ', ')" DarkGray
             }
             $refreshItem = $menuItems |
-                Where-Object {
-                    $_.Current.Name -like '*Refresh*' -and
-                    $_.Current.Name -like '*Selected*' -and
-                    $_.Current.Name -notlike '*All*' -and
-                    $_.Current.IsEnabled
-                } |
-                Select-Object -First 1
+            Where-Object {
+                $_.Current.Name -like '*Refresh*' -and
+                $_.Current.Name -like '*Selected*' -and
+                $_.Current.Name -notlike '*All*' -and
+                $_.Current.IsEnabled
+            } |
+            Select-Object -First 1
             if ($refreshItem) {
                 Assert-Pass $g "Refresh Selected found in context menu: '$($refreshItem.Current.Name)'"
                 try {
@@ -7713,8 +7756,8 @@ function Test-RemovedMultiRootRefreshTarget {
         foreach ($listView in [NativeListViewHelper]::GetVisibleListViews($mainHwnd)) {
             $texts = @([NativeListViewHelper]::GetItemTexts($listView))
             $hasSurvivor = @($texts | Where-Object {
-                $_ -and $_.IndexOf($survivorDrive, [System.StringComparison]::OrdinalIgnoreCase) -ge 0
-            }).Count -gt 0
+                    $_ -and $_.IndexOf($survivorDrive, [System.StringComparison]::OrdinalIgnoreCase) -ge 0
+                }).Count -gt 0
             if (!$hasSurvivor) { continue }
 
             for ($index = 0; $index -lt $texts.Count; $index++) {
@@ -7723,10 +7766,10 @@ function Test-RemovedMultiRootRefreshTarget {
                     continue
                 }
                 [void] $targetRows.Add([pscustomobject]@{
-                    ListView = [IntPtr] $listView
-                    Index = $index
-                    Text = $texts[$index]
-                })
+                        ListView = [IntPtr] $listView
+                        Index    = $index
+                        Text     = $texts[$index]
+                    })
             }
         }
         if ($targetRows.Count -ne 1) {
@@ -7753,7 +7796,7 @@ function Test-RemovedMultiRootRefreshTarget {
         }
         Start-Sleep -Milliseconds 300
         $zoomOutBefore = @(Get-Win32MenuItems -hwnd $mainHwnd) |
-            Where-Object { $_.CommandId -eq $zoomOutId } | Select-Object -First 1
+        Where-Object { $_.CommandId -eq $zoomOutId } | Select-Object -First 1
         if (!$zoomOutBefore -or !$zoomOutBefore.IsEnabled) {
             Assert-Fail $g 'Direct branch becomes zoom root' 'Zoom Out did not become enabled'
             return
@@ -7782,7 +7825,7 @@ function Test-RemovedMultiRootRefreshTarget {
         $zoomOut = $zoomItems | Where-Object { $_.CommandId -eq $zoomOutId } | Select-Object -First 1
         $zoomReset = $zoomItems | Where-Object { $_.CommandId -eq $zoomResetId } | Select-Object -First 1
         Assert-That $g 'Zoom falls back to the surviving synthetic root' `
-            ($zoomOut -and $zoomReset -and !$zoomOut.IsEnabled -and !$zoomReset.IsEnabled) `
+        ($zoomOut -and $zoomReset -and !$zoomOut.IsEnabled -and !$zoomReset.IsEnabled) `
             'Zoom Out or Zoom Reset remained enabled after the zoom target was removed'
 
         $verifyCsv = Join-Path $testRoot 'removed-multi-root.csv'
@@ -7800,14 +7843,14 @@ function Test-RemovedMultiRootRefreshTarget {
         $survivorNorm = Normalize-ComparePath "${survivorDrive}\"
         $survivorFileNorm = Normalize-ComparePath "${survivorDrive}\survivor.bin"
         Assert-That $g 'Removed direct branch is absent from the model' `
-            (@($normalizedNames | Where-Object {
-                $_ -ieq $targetNorm -or $_.StartsWith("$targetNorm\", [System.StringComparison]::OrdinalIgnoreCase)
-            }).Count -eq 0) 'The removed drive or one of its children remained in the export'
+        (@($normalizedNames | Where-Object {
+                    $_ -ieq $targetNorm -or $_.StartsWith("$targetNorm\", [System.StringComparison]::OrdinalIgnoreCase)
+                }).Count -eq 0) 'The removed drive or one of its children remained in the export'
         Assert-That $g 'Surviving direct branch remains in the model' `
-            (@($normalizedNames | Where-Object { $_ -ieq $survivorNorm }).Count -eq 1) `
+        (@($normalizedNames | Where-Object { $_ -ieq $survivorNorm }).Count -eq 1) `
             'The surviving drive root was missing or duplicated'
         Assert-That $g 'Surviving branch contents remain in the model' `
-            (@($normalizedNames | Where-Object { $_ -ieq $survivorFileNorm }).Count -eq 1) `
+        (@($normalizedNames | Where-Object { $_ -ieq $survivorFileNorm }).Count -eq 1) `
             'The surviving drive file was missing or duplicated'
     }
     catch {
@@ -7874,7 +7917,7 @@ function Test-RemoveEmptyFoldersReparseSafety {
         try {
             if (Test-Path -LiteralPath $workRoot) { Remove-TestArtifacts -Path $workRoot }
             New-Item -ItemType Directory -Force -Path $scanRoot, $targetLeaf, $swapped, `
-                (Join-Path $ordinaryEmpty 'child') | Out-Null
+            (Join-Path $ordinaryEmpty 'child') | Out-Null
             New-TestFile -Path (Join-Path $scanRoot 'keep.bin') -Size 4096 -Seed 241
             New-TestFile -Path $targetSentinel -Size 4096 -Seed 242
             New-TestFile -Path $swappedSentinel -Size 4096 -Seed 243
@@ -7906,14 +7949,14 @@ function Test-RemoveEmptyFoldersReparseSafety {
         $win = $script:win
 
         Assert-That $g 'Ordinary empty subtree removed with default exclusions' `
-            (-not (Test-Path -LiteralPath $ordinaryEmpty)) 'The control empty directory remained after cleanup'
+        (-not (Test-Path -LiteralPath $ordinaryEmpty)) 'The control empty directory remained after cleanup'
         $excludedJunction = Get-Item -LiteralPath $junction -Force -ErrorAction SilentlyContinue
         $excludedJunctionPreserved = $null -ne $excludedJunction -and
-            ($excludedJunction.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0
+        ($excludedJunction.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0
         Assert-That $g 'Excluded nonempty junction preserved' $excludedJunctionPreserved `
             'Cleanup removed a junction that was excluded from enumeration'
         $excludedTargetPreserved = (Test-Path -LiteralPath $targetLeaf) -and
-            (Test-Path -LiteralPath $targetSentinel)
+        (Test-Path -LiteralPath $targetSentinel)
         Assert-That $g 'Excluded junction target preserved' $excludedTargetPreserved `
             'Cleanup affected the excluded junction target'
         if (!$excludedJunctionPreserved -or !$excludedTargetPreserved) { return }
@@ -7993,14 +8036,14 @@ function Test-RemoveEmptyFoldersReparseSafety {
             'The control empty directory remained after cleanup'
         $junctionItem = Get-Item -LiteralPath $junction -Force -ErrorAction SilentlyContinue
         $junctionPreserved = $null -ne $junctionItem -and
-            ($junctionItem.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0
+        ($junctionItem.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0
         Assert-That $g 'Followed junction preserved' $junctionPreserved `
             'Cleanup removed the followed junction'
         Assert-That $g 'Followed target subtree preserved' (Test-Path -LiteralPath $targetLeaf) `
             'Cleanup traversed the junction and removed target directories'
         $swappedItem = Get-Item -LiteralPath $swapped -Force -ErrorAction SilentlyContinue
         $swappedPreserved = $null -ne $swappedItem -and
-            ($swappedItem.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0
+        ($swappedItem.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0
         Assert-That $g 'Post-scan replacement junction preserved' $swappedPreserved `
             'Cleanup removed a directory that became a junction after scanning'
         Assert-That $g 'Post-scan replacement target preserved' (Test-Path -LiteralPath $swappedSentinel) `
@@ -8041,7 +8084,7 @@ function Test-FileOperations {
         }
         New-OpsTestRoot -Root $opsScanRoot
         $fileCount = @(Get-ChildItem -Recurse -File -LiteralPath $opsScanRoot).Count
-        $dirCount  = @(Get-ChildItem -Recurse -Directory -LiteralPath $opsScanRoot).Count
+        $dirCount = @(Get-ChildItem -Recurse -Directory -LiteralPath $opsScanRoot).Count
         Assert-Pass $g "Ops scan root created: $fileCount file(s) across $dirCount directory/directories"
         Write-ColoredLine "  Ops scan root: $opsScanRoot ($fileCount files)" DarkGray
     }
@@ -8171,29 +8214,33 @@ function Show-AllFilesExpanded {
                     [NativeListViewHelper]::FocusListView($lvs[0]) | Out-Null
                 }
             }
-        } catch {}
+        }
+        catch {}
     }
 
     $deadline = [System.DateTime]::UtcNow.AddSeconds(4)
     while ([System.DateTime]::UtcNow -lt $deadline) {
         $expandables = @(Find-UiaAll -Root $Window -Type ([System.Windows.Automation.ControlType]::TreeItem)) |
-            Where-Object {
-                try {
-                    $ec = $_.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)
-                    $ec -and $ec.Current.ExpandCollapseState -ne [System.Windows.Automation.ExpandCollapseState]::Expanded
-                } catch { $false }
+        Where-Object {
+            try {
+                $ec = $_.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)
+                $ec -and $ec.Current.ExpandCollapseState -ne [System.Windows.Automation.ExpandCollapseState]::Expanded
             }
+            catch { $false }
+        }
         $expList = @($expandables)
         if ($expList.Count -eq 0) { break }
         foreach ($item in $expList) {
             try {
                 $ec = $item.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)
                 $ec.Expand()
-            } catch {}
+            }
+            catch {}
             try {
                 $sp = $item.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern)
                 $sp.Select()
-            } catch {}
+            }
+            catch {}
         }
         Start-Sleep -Milliseconds 200
     }
@@ -8259,8 +8306,8 @@ function Select-TreeFiles {
 
     if ($script:tabCtrl) {
         $allTab = @(Find-UiaAll -Root $script:tabCtrl -Type ([System.Windows.Automation.ControlType]::TabItem)) |
-            Where-Object { $_.Current.Name -like '*All Files*' } |
-            Select-Object -First 1
+        Where-Object { $_.Current.Name -like '*All Files*' } |
+        Select-Object -First 1
         if ($allTab -and -not (Select-TabItem $allTab)) { return $false }
         Start-Sleep -Milliseconds 250
     }
@@ -8285,8 +8332,8 @@ function Select-TreeFiles {
                 $chain = [System.Collections.Generic.List[string]]::new()
                 $current = Split-Path -Parent $path
                 while ($current -and
-                       (Test-PathUnder -Path $current -Root $scanRoot) -and
-                       (Normalize-ComparePath $current) -ine (Normalize-ComparePath $scanRoot)) {
+                    (Test-PathUnder -Path $current -Root $scanRoot) -and
+                    (Normalize-ComparePath $current) -ine (Normalize-ComparePath $scanRoot)) {
                     [void] $chain.Add($current)
                     $current = Split-Path -Parent $current
                 }
@@ -8308,8 +8355,8 @@ function Select-TreeFiles {
             }
 
             $nativeRows = @(foreach ($path in $FullPaths) {
-                Find-NativeAllFilesRow -Window $Window -ScanRoot $scanRoot -TargetPath $path
-            })
+                    Find-NativeAllFilesRow -Window $Window -ScanRoot $scanRoot -TargetPath $path
+                })
             if ($nativeRows.Count -eq $FullPaths.Count -and
                 @($nativeRows | Select-Object -ExpandProperty ListView -Unique).Count -eq 1) {
                 [int[]] $indices = @($nativeRows | ForEach-Object { [int] $_.Index })
@@ -8371,7 +8418,7 @@ function New-FileOpsVerifyRoot {
     # a volume that supports both LZNT1 and WOF, WOF cases must not run over files
     # an earlier LZNT1 case already compressed).
     foreach ($n in @('c_single.bin', 'c_multi_1.bin', 'c_multi_2.bin',
-                     'c_wof.bin', 'c_wof_multi_1.bin', 'c_wof_multi_2.bin', 'c_decompress.bin')) {
+            'c_wof.bin', 'c_wof_multi_1.bin', 'c_wof_multi_2.bin', 'c_decompress.bin')) {
         [System.IO.File]::WriteAllBytes((Join-Path $compDir $n), $compressible)
     }
 
@@ -8437,8 +8484,8 @@ function Invoke-VerifiedFileOperation {
     Wait-OpComplete -Window $Window
     & $Verify $Files
     $changed = @($Files | Where-Object {
-        (Get-FileHash -LiteralPath $_ -Algorithm SHA256).Hash -cne $hashes[$_]
-    })
+            (Get-FileHash -LiteralPath $_ -Algorithm SHA256).Hash -cne $hashes[$_]
+        })
     if ($changed.Count -eq 0) {
         Assert-Pass $Group $ContentName
         return
@@ -8470,9 +8517,9 @@ function Test-ShellCutClipboard {
         }
 
         $explorerItem = @(Find-UiaAll -Root $contextMenu -Type (
-            [System.Windows.Automation.ControlType]::MenuItem)) |
-            Where-Object { $_.Current.Name -ceq 'Windows Explorer Menu' } |
-            Select-Object -First 1
+                [System.Windows.Automation.ControlType]::MenuItem)) |
+        Where-Object { $_.Current.Name -ceq 'Windows Explorer Menu' } |
+        Select-Object -First 1
         if (!$explorerItem) {
             Assert-Fail $g 'Windows Explorer submenu present' 'Context-menu item was not found'
             return
@@ -8497,8 +8544,8 @@ function Test-ShellCutClipboard {
             [System.Windows.Automation.TreeScope]::Descendants,
             [System.Windows.Automation.AndCondition]::new($processCondition, $menuItemCondition))
         $cut = @($allMenuItems) |
-            Where-Object { $_.Current.Name -ceq 'Cut' } |
-            Select-Object -First 1
+        Where-Object { $_.Current.Name -ceq 'Cut' } |
+        Select-Object -First 1
         if (!$cut) {
             Assert-Skip $g 'Windows Explorer Cut verb' `
                 'The host shell did not expose an English Cut item in its context menu'
@@ -8552,11 +8599,11 @@ function Test-ShellCutClipboard {
         $targetNorm = Normalize-ComparePath $target
         $clipboardPaths = @($dropFiles | ForEach-Object { Normalize-ComparePath ([string] $_) })
         Assert-That $g 'Cut places the selected file on CF_HDROP' `
-            ($targetNorm -iin $clipboardPaths) "Clipboard paths: $($clipboardPaths -join ', ')"
+        ($targetNorm -iin $clipboardPaths) "Clipboard paths: $($clipboardPaths -join ', ')"
         Assert-That $g 'Cut marks the clipboard operation as MOVE' `
-            (($dropEffect -band 2) -eq 2) "Preferred DropEffect was $dropEffect instead of DROPEFFECT_MOVE"
+        (($dropEffect -band 2) -eq 2) "Preferred DropEffect was $dropEffect instead of DROPEFFECT_MOVE"
         Assert-That $g 'Cut leaves the source file in place until paste' `
-            (Test-Path -LiteralPath $target -PathType Leaf) 'The shell verb unexpectedly removed the source file'
+        (Test-Path -LiteralPath $target -PathType Leaf) 'The shell verb unexpectedly removed the source file'
     }
     catch {
         Assert-Fail $g 'Windows Explorer Cut clipboard contract' $_.Exception.Message
@@ -8673,7 +8720,7 @@ function Test-CompressionOps {
                 if ($r2 -eq $true) {
                     Wait-OpComplete -Window $Window
                     $stillAttr = Get-FileCompressedAttr -Path $dec
-                    $stillWof  = (Get-FileWofAlgorithm -Path $dec) -ge 0
+                    $stillWof = (Get-FileWofAlgorithm -Path $dec) -ge 0
                     if ($wasCompressed -and -not $stillAttr -and -not $stillWof) {
                         Assert-Pass $g "Compress($rtLeaf)->None round trip: compression set then fully cleared (verified on disk)"
                     }
@@ -8820,7 +8867,7 @@ function Test-DedupOps {
     Write-GroupHeader "File Op: Deduplicate Multiple $Selection (#655)"
     $g = "OpDedup/$Selection"
     $files = @('d_src.bin', 'd_copy.bin', 'e_src.bin', 'e_copy.bin') |
-        ForEach-Object { Join-Path (Join-Path $ScanRoot 'dedup') $_ }
+    ForEach-Object { Join-Path (Join-Path $ScanRoot 'dedup') $_ }
     # Require independent files in two content groups so cross-group linking cannot pass unnoticed.
     $before = @($files | ForEach-Object { Get-FileIdentity -Path $_ })
     $hashes = @($files | ForEach-Object { (Get-FileHash -LiteralPath $_ -Algorithm SHA256).Hash })
@@ -8842,7 +8889,7 @@ function Test-DedupOps {
     Invoke-Win32CommandId -Window $Window -CommandId (Get-ResourceId 'ID_VIEW_DUPLICATE_FILES') | Out-Null
     Start-Sleep -Milliseconds 300
     $listViews = @([NativeListViewHelper]::GetVisibleListViewsIncludingEmpty(
-        [IntPtr] $script:tabCtrl.Current.NativeWindowHandle))
+            [IntPtr] $script:tabCtrl.Current.NativeWindowHandle))
     if ($listViews.Count -ne 1) {
         Assert-Fail $g 'Duplicate list available' "Expected one visible list, found $($listViews.Count)"
         return
@@ -8864,10 +8911,10 @@ function Test-DedupOps {
         $texts = @([NativeListViewHelper]::GetItemTexts($listView))
     }
     $indices = @(for ($i = 0; $i -lt $texts.Count; $i++) {
-        if (($Selection -eq 'Groups' -and $texts[$i] -match '^[0-9a-f]+ \(\.bin\)$') -or
-            ($Selection -eq 'Files' -and $texts[$i] -in $files) -or
-            ($Selection -eq 'Singletons' -and $texts[$i] -in @($files[0], $files[2]))) { $i }
-    })
+            if (($Selection -eq 'Groups' -and $texts[$i] -match '^[0-9a-f]+ \(\.bin\)$') -or
+                ($Selection -eq 'Files' -and $texts[$i] -in $files) -or
+                ($Selection -eq 'Singletons' -and $texts[$i] -in @($files[0], $files[2]))) { $i }
+        })
     $expectedCount = if ($Selection -eq 'Files') { 4 } else { 2 }
     if ($indices.Count -ne $expectedCount -or ![NativeListViewHelper]::SelectItems($listView, [int[]] $indices)) {
         Assert-Fail $g "Select $expectedCount duplicate $Selection together" "Rows: $($texts -join ' | ')"
@@ -8892,18 +8939,18 @@ function Test-DedupOps {
     if ($Selection -eq 'Singletons') {
         foreach ($i in 0..3) {
             Assert-That $g "Singleton selection leaves $(Split-Path -Leaf $files[$i]) unchanged" `
-                ($after[$i].Id -eq $before[$i].Id -and $after[$i].Links -eq 1) `
+            ($after[$i].Id -eq $before[$i].Id -and $after[$i].Links -eq 1) `
                 "File id or link count changed: $($before[$i].Id) -> $($after[$i].Id), $($after[$i].Links) links"
         }
         return
     }
     foreach ($i in @(0, 2)) {
         Assert-That $g "Duplicate pair $($i / 2 + 1) shares a hardlink" `
-            ($after[$i].Id -and $after[$i].Id -eq $after[$i + 1].Id -and $after[$i].Links -ge 2) `
+        ($after[$i].Id -and $after[$i].Id -eq $after[$i + 1].Id -and $after[$i].Links -ge 2) `
             "File ids: $($after[$i].Id), $($after[$i + 1].Id); links: $($after[$i].Links)"
     }
     Assert-That $g 'Different content groups keep distinct file ids' `
-        ($after[0].Id -and $after[2].Id -and $after[0].Id -ne $after[2].Id) `
+    ($after[0].Id -and $after[2].Id -and $after[0].Id -ne $after[2].Id) `
         "Different content groups were linked together: $($after[0].Id), $($after[2].Id)"
 }
 
@@ -8930,11 +8977,11 @@ function Test-FileOpsVerification {
         if (!$win) { return }
 
         foreach ($phase in @(
-            { Test-ShellCutClipboard -Window $script:win -ScanRoot $verifyRoot },
-            { Test-CompressionOps -Window $script:win -ScanRoot $verifyRoot },
-            { Test-SparsifyOps    -Window $script:win -ScanRoot $verifyRoot },
-            { Test-MotwOps        -Window $script:win -ScanRoot $verifyRoot }
-        )) {
+                { Test-ShellCutClipboard -Window $script:win -ScanRoot $verifyRoot },
+                { Test-CompressionOps -Window $script:win -ScanRoot $verifyRoot },
+                { Test-SparsifyOps    -Window $script:win -ScanRoot $verifyRoot },
+                { Test-MotwOps        -Window $script:win -ScanRoot $verifyRoot }
+            )) {
             try { & $phase } catch { Assert-Fail 'OpVerify' 'File-op phase executes' $_.Exception.Message }
             Assert-WindowReady $script:win
         }
@@ -9012,11 +9059,13 @@ function Test-StorageAnalytics {
         if ($recalcBtn) {
             Assert-Pass $g 'Storage Analytics tab present'
             Assert-Pass $g 'Select Storage Analytics tab'
-        } else {
+        }
+        else {
             Assert-Fail $g 'Storage Analytics tab present'
             return
         }
-    } else {
+    }
+    else {
         Assert-Pass $g 'Storage Analytics tab present'
         if (!(Select-TabItem $saTab)) {
             Assert-Fail $g 'Select Storage Analytics tab'
@@ -9042,7 +9091,8 @@ function Test-StorageAnalytics {
                     [Win32MenuHelper]::PostMessage($btnHwnd, $script:BM_CLICK, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null
                     Assert-Pass $g 'Invoke Recalculate button'
                     Start-Sleep -Milliseconds 400
-                } else {
+                }
+                else {
                     Assert-Fail $g 'Invoke Recalculate button' "Error: $_"
                 }
             }
@@ -9128,11 +9178,13 @@ function Test-PermissionsView {
         if ($matchedHeaders.Count -ge 2) {
             Assert-Pass $g 'Permissions tab present'
             Assert-Pass $g 'Select Permissions tab'
-        } else {
+        }
+        else {
             Assert-Fail $g 'Permissions tab present'
             return
         }
-    } else {
+    }
+    else {
         Assert-Pass $g 'Permissions tab present'
         if (!(Select-TabItem $permsTab)) {
             Assert-Fail $g 'Select Permissions tab'
@@ -9148,7 +9200,8 @@ function Test-PermissionsView {
 
     if ($matchedHeaders.Count -ge 2) {
         Assert-Pass $g "Permissions table column headers present ($($matchedHeaders.Count)/$($expectedHeaders.Count))"
-    } else {
+    }
+    else {
         Assert-Fail $g 'Permissions table column headers present' "Found: $($headerNames -join ', ')"
     }
 
@@ -9181,9 +9234,9 @@ function Test-MultiFolderResults {
     $signatures = {
         param([object[]] $Rows)
         @($Rows | ForEach-Object {
-            $row = $_
-            ($columns | ForEach-Object { [string] $row.$_ }) -join [char] 0x1F
-        } | Sort-Object) -join "`n"
+                $row = $_
+                ($columns | ForEach-Object { [string] $row.$_ }) -join [char] 0x1F
+            } | Sort-Object) -join "`n"
     }.GetNewClosure()
 
     foreach ($format in @('csv', 'json')) {
@@ -9191,12 +9244,12 @@ function Test-MultiFolderResults {
             $source = Join-Path $fixture "source.$format"
             [void] (Invoke-WinDirStatCsv -Exe $runnerExe -Csv $source -Root "$child|$second|$first|$first")
             $expected = if ($format -eq 'csv') { @(Read-CsvRows $source) }
-                else { @(Get-Content -LiteralPath $source -Raw | ConvertFrom-Json -DateKind String) }
+            else { @(Get-Content -LiteralPath $source -Raw | ConvertFrom-Json -DateKind String) }
             $folderRoots = @($expected | Where-Object { $_.Name -in @($first, $second) })
             Assert-That $g "$format exports both root folders with metadata" `
-                ($folderRoots.Count -eq 2 -and @($folderRoots | Where-Object {
-                    ([string] $_.Attributes).Contains('?') -or $_.'Last Change' -like '1601-*'
-                }).Count -eq 0) "Found $($folderRoots.Count) root folders"
+            ($folderRoots.Count -eq 2 -and @($folderRoots | Where-Object {
+                        ([string] $_.Attributes).Contains('?') -or $_.'Last Change' -like '1601-*'
+                    }).Count -eq 0) "Found $($folderRoots.Count) root folders"
 
             $win = Start-App -Exe $runnerExe -Arguments (Join-ProcessArguments @('/loadfrom', $source)) `
                 -OptionLines @('ScanForDuplicates=0', 'ProcessHardlinks=1', 'ShowFreeSpace=0', 'ShowUnknown=0')
@@ -9206,7 +9259,7 @@ function Test-MultiFolderResults {
             }
             $roundTrip = Invoke-CsvExportFromMenu -Window $win -OutPath (Join-Path $fixture "$format-loaded.csv")
             Assert-That $g "$format preserves paths, totals and metadata on load" `
-                ($roundTrip -and (& $signatures (Read-CsvRows $roundTrip)) -ceq (& $signatures $expected)) `
+            ($roundTrip -and (& $signatures (Read-CsvRows $roundTrip)) -ceq (& $signatures $expected)) `
                 'Loaded results differ from the exported scan'
 
             [void] (Invoke-Win32CommandId -Window $win -CommandId (Get-ResourceId 'ID_REFRESH_ALL'))
@@ -9216,7 +9269,7 @@ function Test-MultiFolderResults {
             }
             $refreshed = Invoke-CsvExportFromMenu -Window $win -OutPath (Join-Path $fixture "$format-refreshed.csv")
             Assert-That $g "$format Refresh All preserves the selected folders" `
-                ($refreshed -and (& $signatures (Read-CsvRows $refreshed)) -ceq (& $signatures $expected)) `
+            ($refreshed -and (& $signatures (Read-CsvRows $refreshed)) -ceq (& $signatures $expected)) `
                 'Refresh scanned different roots or changed totals'
         }
         catch { Assert-Fail $g "$format round-trip and refresh" $_.Exception.Message }
@@ -9240,8 +9293,8 @@ function Test-LoadResults {
 
     # Ensure clean state
     foreach ($p in @(
-        $jsonPath, $jsonBomPath, $csvPath, $csvBomPath, $duplicateCsvPath, $malformedCsvPath
-    )) {
+            $jsonPath, $jsonBomPath, $csvPath, $csvBomPath, $duplicateCsvPath, $malformedCsvPath
+        )) {
         if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Force }
     }
     if (Test-Path -LiteralPath $duplicateRunRoot) {
@@ -9288,7 +9341,7 @@ function Test-LoadResults {
         }
         New-PortableIni -IniPath ([System.IO.Path]::ChangeExtension($duplicateExe, 'ini'))
         [void] (Invoke-WinDirStatCsv -Exe $duplicateExe -Csv $duplicateCsvPath `
-            -Root $script:scanRoot -Duplicates -WorkingDirectory $duplicateRunRoot)
+                -Root $script:scanRoot -Duplicates -WorkingDirectory $duplicateRunRoot)
         Assert-Pass $g 'Export incompatible duplicate-results CSV'
     }
     catch {
@@ -9304,7 +9357,7 @@ function Test-LoadResults {
         else { $expectedByPath[$path] = $row }
     }
     Assert-That $g 'Source export contains every path exactly once' `
-        ($sourceDuplicatePaths.Count -eq 0) ($sourceDuplicatePaths -join ', ')
+    ($sourceDuplicatePaths.Count -eq 0) ($sourceDuplicatePaths -join ', ')
 
     # 3. Test loading each of the 4 files
     foreach ($testFile in @($jsonPath, $jsonBomPath, $csvPath, $csvBomPath)) {
@@ -9371,13 +9424,13 @@ function Test-LoadResults {
                 }
 
                 $metadataDiffs = @(foreach ($path in $expectedByPath.Keys) {
-                    if (-not $actualByPath.ContainsKey($path)) { continue }
-                    foreach ($column in @('Files', 'Folders', 'Logical Size', 'Physical Size', 'Attributes', 'Last Change', 'WinDirStat Attributes', 'Index')) {
-                        if ($expectedByPath[$path].$column -ne $actualByPath[$path].$column) {
-                            "$path [${column}: '$($expectedByPath[$path].$column)' -> '$($actualByPath[$path].$column)']"
+                        if (-not $actualByPath.ContainsKey($path)) { continue }
+                        foreach ($column in @('Files', 'Folders', 'Logical Size', 'Physical Size', 'Attributes', 'Last Change', 'WinDirStat Attributes', 'Index')) {
+                            if ($expectedByPath[$path].$column -ne $actualByPath[$path].$column) {
+                                "$path [${column}: '$($expectedByPath[$path].$column)' -> '$($actualByPath[$path].$column)']"
+                            }
                         }
-                    }
-                })
+                    })
                 if ($metadataDiffs.Count -eq 0) {
                     Assert-Pass $g "Load $desc preserves exported metadata"
                 }
@@ -9456,11 +9509,11 @@ function Invoke-UiSuite {
         return
     }
 
-    $script:workRoot      = Join-Path $BuildRoot 'ui-nav-test'
-    $script:scanRoot      = Join-Path $script:workRoot 'scan-root'
+    $script:workRoot = Join-Path $BuildRoot 'ui-nav-test'
+    $script:scanRoot = Join-Path $script:workRoot 'scan-root'
     $script:largeScanRoot = Join-Path $script:workRoot 'large-scan-root'
-    $script:opsWorkRoot   = Join-Path $BuildRoot 'file-ops-test'
-    $script:opsScanRoot   = Join-Path $script:opsWorkRoot 'scan-root'
+    $script:opsWorkRoot = Join-Path $BuildRoot 'file-ops-test'
+    $script:opsScanRoot = Join-Path $script:opsWorkRoot 'scan-root'
     $script:opsVerifyRoot = Join-Path $BuildRoot 'file-ops-verify'
     $script:opsVerifyScan = Join-Path $script:opsVerifyRoot 'scan-root'
 
@@ -9488,15 +9541,15 @@ function Invoke-UiSuite {
         catch { Assert-Fail 'UiPhase' 'Application launch executes' $_.Exception.Message }
 
         if ($launchOk -and $script:win) {
-            & $runPhase 'Menu navigation'      { Test-MenuNavigation       -Window $script:win }
-            & $runPhase 'Toolbar'              { Test-Toolbar              -Window $script:win }
-            & $runPhase 'Status bar'           { Test-StatusBar            -Window $script:win }
-            & $runPhase 'Drive select dialog'  { Test-DriveSelectionDialog -Window $script:win }
-            & $runPhase 'About dialog'         { Test-AboutDialog          -Window $script:win }
-            & $runPhase 'Settings dialog'      { Test-SettingsDialog       -Window $script:win }
-            & $runPhase 'Search dialog'        { Test-SearchDialog         -Window $script:win }
-            & $runPhase 'Filtering dialog'     { Test-FilteringDialog      -Window $script:win }
-            & $runPhase 'Window state'         { Test-WindowResize         -Window $script:win }
+            & $runPhase 'Menu navigation' { Test-MenuNavigation       -Window $script:win }
+            & $runPhase 'Toolbar' { Test-Toolbar              -Window $script:win }
+            & $runPhase 'Status bar' { Test-StatusBar            -Window $script:win }
+            & $runPhase 'Drive select dialog' { Test-DriveSelectionDialog -Window $script:win }
+            & $runPhase 'About dialog' { Test-AboutDialog          -Window $script:win }
+            & $runPhase 'Settings dialog' { Test-SettingsDialog       -Window $script:win }
+            & $runPhase 'Search dialog' { Test-SearchDialog         -Window $script:win }
+            & $runPhase 'Filtering dialog' { Test-FilteringDialog      -Window $script:win }
+            & $runPhase 'Window state' { Test-WindowResize         -Window $script:win }
         }
         else {
             Assert-Skip 'UiPhase' 'Pre-scan UI tests' 'Application did not launch'
@@ -9510,13 +9563,13 @@ function Invoke-UiSuite {
         # -- Phase 2: post-scan UI ----------------------------------------------
         & $runPhase 'Scan and views' { Test-ScanAndViews -Exe $ExePath -ScanPath $script:scanRoot }
         if ($script:win) {
-            & $runPhase 'Tree navigation'     { Test-TreeNavigation     -Window $script:win }
+            & $runPhase 'Tree navigation' { Test-TreeNavigation     -Window $script:win }
             & $runPhase 'Duplicate detection' { Test-DuplicateDetection -Window $script:win }
-            & $runPhase 'Search after scan'   { Test-SearchAfterScan    -Window $script:win }
-            & $runPhase 'Context menu'        { Test-ContextMenu        -Window $script:win }
+            & $runPhase 'Search after scan' { Test-SearchAfterScan    -Window $script:win }
+            & $runPhase 'Context menu' { Test-ContextMenu        -Window $script:win }
             & $runPhase 'Keyboard navigation' { Test-KeyboardNavigation -Window $script:win }
             & $runPhase 'Storage analytics view' { Test-StorageAnalytics -Window $script:win }
-            & $runPhase 'Permissions view'       { Test-PermissionsView  -Window $script:win }
+            & $runPhase 'Permissions view' { Test-PermissionsView  -Window $script:win }
         }
         & $runPhase 'Visualization pane and Layout 01' {
             Test-VisualizationPaneLayout -Exe $ExePath -ScanPath $script:scanRoot
@@ -9531,7 +9584,8 @@ function Invoke-UiSuite {
         try {
             $driveName = [System.IO.Path]::GetPathRoot($BuildRoot).TrimEnd('\').TrimEnd(':')
             $freeGb = (Get-PSDrive -Name $driveName -ErrorAction SilentlyContinue).Free / 1GB
-        } catch { $freeGb = $null }
+        }
+        catch { $freeGb = $null }
         if ($null -ne $freeGb -and $freeGb -lt 2) {
             Assert-Skip 'LargeCorpus' 'Large corpus phase' "Insufficient free space ($([math]::Round($freeGb,1)) GB) for $LargeFileCount files"
         }
@@ -9625,9 +9679,9 @@ function Invoke-MtpSuite {
             }
             if (!$dialog -and $mainWindow) {
                 $dialog = @(Find-UiaAll -Root $mainWindow -Type ([System.Windows.Automation.ControlType]::Window) `
-                    -Scope ([System.Windows.Automation.TreeScope]::Descendants)) |
-                    Where-Object { $_.Current.Name -like '*Select*' } |
-                    Select-Object -First 1
+                        -Scope ([System.Windows.Automation.TreeScope]::Descendants)) |
+                Where-Object { $_.Current.Name -like '*Select*' } |
+                Select-Object -First 1
             }
             if (!$dialog -or !$mainWindow) { Start-Sleep -Milliseconds 200 }
         }
@@ -9660,8 +9714,8 @@ function Invoke-MtpSuite {
             return
         }
         $mtpIndices = @(for ($i = 0; $i -lt $driveTexts.Count; $i++) {
-            if ($driveTexts[$i] -notmatch '(?i)(?:\([a-z]:\)|^[a-z]:\\?$)') { $i }
-        })
+                if ($driveTexts[$i] -notmatch '(?i)(?:\([a-z]:\)|^[a-z]:\\?$)') { $i }
+            })
         if ($mtpIndices.Count -eq 0) {
             Assert-Skip $g 'Scan, save, and load MTP results' 'No connected MTP device is exposed in Select Target'
             return
@@ -9721,30 +9775,30 @@ function Invoke-MtpSuite {
 
         $sourceRows = @(Read-CsvRows -Csv $savedCsv)
         $invalidMtpRows = @($sourceRows | Where-Object {
-            try {
-                $attributes = [Convert]::ToUInt32(([string] $_.'WinDirStat Attributes').Replace('0x', ''), 16)
-                return ($attributes -band 2147483648L) -eq 0
-            }
-            catch { return $true }
-        })
+                try {
+                    $attributes = [Convert]::ToUInt32(([string] $_.'WinDirStat Attributes').Replace('0x', ''), 16)
+                    return ($attributes -band 2147483648L) -eq 0
+                }
+                catch { return $true }
+            })
         Assert-That $g 'Every exported row retains the MTP flag' `
-            ($invalidMtpRows.Count -eq 0) "$($invalidMtpRows.Count) row(s) lacked ITF_MTP"
+        ($invalidMtpRows.Count -eq 0) "$($invalidMtpRows.Count) row(s) lacked ITF_MTP"
 
         $rootRows = @($sourceRows | Where-Object {
-            try {
-                $attributes = [Convert]::ToUInt32(([string] $_.'WinDirStat Attributes').Replace('0x', ''), 16)
-                return ($attributes -band [uint32] 0x10000000) -ne 0
-            }
-            catch { return $false }
-        })
+                try {
+                    $attributes = [Convert]::ToUInt32(([string] $_.'WinDirStat Attributes').Replace('0x', ''), 16)
+                    return ($attributes -band [uint32] 0x10000000) -ne 0
+                }
+                catch { return $false }
+            })
         Assert-That $g 'CSV contains one MTP root row' `
-            ($rootRows.Count -eq 1 -and ([string] $rootRows[0].Name).StartsWith(
+        ($rootRows.Count -eq 1 -and ([string] $rootRows[0].Name).StartsWith(
                 'mtp:', [System.StringComparison]::OrdinalIgnoreCase)) `
             "Found $($rootRows.Count) root row(s)"
 
         $nonzeroIndices = @($sourceRows | Where-Object { $_.Index -cne '0x0000000000000000' })
         Assert-That $g 'MTP process-local indices are not serialized' `
-            ($nonzeroIndices.Count -eq 0) "$($nonzeroIndices.Count) row(s) had a nonzero index"
+        ($nonzeroIndices.Count -eq 0) "$($nonzeroIndices.Count) row(s) had a nonzero index"
 
         Stop-App
         $loadArguments = Join-ProcessArguments -Arguments @('/loadfrom', $sourceCsv)
@@ -9761,7 +9815,7 @@ function Invoke-MtpSuite {
         $driveDialog = Find-UiaFirst -Root $win -Type ([System.Windows.Automation.ControlType]::Window) `
             -Scope ([System.Windows.Automation.TreeScope]::Descendants)
         Assert-That $g 'Loading MTP CSV suppresses the target-selection dialog' `
-            (!$driveDialog -or $driveDialog.Current.Name -notlike '*Select*') 'Target-selection dialog opened'
+        (!$driveDialog -or $driveDialog.Current.Name -notlike '*Select*') 'Target-selection dialog opened'
 
         $reExportedCsv = Invoke-CsvExportFromMenu -Window $win -OutPath $roundTripCsv
         if (!$reExportedCsv) {
@@ -9778,9 +9832,9 @@ function Invoke-MtpSuite {
         $getSignatures = {
             param([object[]] $Rows)
             @($Rows | ForEach-Object {
-                $row = $_
-                ($columns | ForEach-Object { [string] $row.$_ }) -join [char] 0x1F
-            } | Sort-Object)
+                    $row = $_
+                    ($columns | ForEach-Object { [string] $row.$_ }) -join [char] 0x1F
+                } | Sort-Object)
         }.GetNewClosure()
         $sourceSignatures = @(& $getSignatures -Rows $sourceRows)
         $roundTripSignatures = @(& $getSignatures -Rows $roundTripRows)
@@ -9806,7 +9860,7 @@ function Invoke-MtpSuite {
 # #############################################################################
 function Invoke-FilteringSuite {
     $workRoot = Join-Path $BuildRoot 'filter-regex-csv-test'
-    $runRoot  = Join-Path $workRoot 'runner'
+    $runRoot = Join-Path $workRoot 'runner'
     $scanRoot = Join-Path $workRoot 'scan-root'
 
     function ConvertTo-CxxRegexLiteralPath {
@@ -9861,7 +9915,7 @@ function Invoke-FilteringSuite {
                 [void] $set.Add((Normalize-ComparePath $item))
             }
         }
-        return ,$set
+        return , $set
     }
 
     function Get-RelativeTestPath {
@@ -9920,19 +9974,19 @@ function Invoke-FilteringSuite {
         )
 
         [pscustomobject] @{
-            Name = $Name
-            UseRegex = $UseRegex
+            Name             = $Name
+            UseRegex         = $UseRegex
             ExpectedBehavior = $ExpectedBehavior
-            IncludeDirs = @($IncludeDirs)
-            ExcludeDirs = @($ExcludeDirs)
-            IncludeFiles = @($IncludeFiles)
-            ExcludeFiles = @($ExcludeFiles)
-            SizeMinimum = $SizeMinimum
-            SizeUnits = $SizeUnits
-            MaxAgeDays = $MaxAgeDays
-            ScanEngine = $ScanEngine
-            ExpectedRows = @($ExpectedRows | ForEach-Object { Normalize-ComparePath $_ } | Sort-Object)
-            AllRows = @()
+            IncludeDirs      = @($IncludeDirs)
+            ExcludeDirs      = @($ExcludeDirs)
+            IncludeFiles     = @($IncludeFiles)
+            ExcludeFiles     = @($ExcludeFiles)
+            SizeMinimum      = $SizeMinimum
+            SizeUnits        = $SizeUnits
+            MaxAgeDays       = $MaxAgeDays
+            ScanEngine       = $ScanEngine
+            ExpectedRows     = @($ExpectedRows | ForEach-Object { Normalize-ComparePath $_ } | Sort-Object)
+            AllRows          = @()
         }
     }
 
@@ -9991,16 +10045,16 @@ function Invoke-FilteringSuite {
         }
 
         $rows = @($allSet | ForEach-Object {
-            $expected = $expectedSet.Contains($_)
-            $actual = $actualSet.Contains($_)
-            [pscustomobject] @{
-                Path = $_
-                RelativePath = Get-RelativeTestPath -Path $_ -Root $Result.ScanRoot
-                Expected = $expected
-                Actual = $actual
-                Verified = $expected -eq $actual
-            }
-        } | Sort-Object RelativePath)
+                $expected = $expectedSet.Contains($_)
+                $actual = $actualSet.Contains($_)
+                [pscustomobject] @{
+                    Path         = $_
+                    RelativePath = Get-RelativeTestPath -Path $_ -Root $Result.ScanRoot
+                    Expected     = $expected
+                    Actual       = $actual
+                    Verified     = $expected -eq $actual
+                }
+            } | Sort-Object RelativePath)
 
         Write-ColoredLine "Path verification table ($($rows.Count) path(s)):" DarkCyan
         Write-ColoredLine "  Should/In CSV: $symbolIn included or present, $symbolOut excluded or absent; Verified: $symbolPass matched, $symbolFail mismatch" DarkGray
@@ -10111,36 +10165,36 @@ function Invoke-FilteringSuite {
         }
 
         $status = if (!$errorText -and
-                     @($missingRows).Count -eq 0 -and
-                     @($unexpectedRows).Count -eq 0 -and
-                     @($duplicateRows).Count -eq 0) { 'PASS' } else { 'FAIL' }
+            @($missingRows).Count -eq 0 -and
+            @($unexpectedRows).Count -eq 0 -and
+            @($duplicateRows).Count -eq 0) { 'PASS' } else { 'FAIL' }
 
         [pscustomobject] @{
-            Name = $Scenario.Name
-            Status = $status
-            CommandLine = $commandLine
-            UseRegex = $Scenario.UseRegex
-            SizeMinimum = $Scenario.SizeMinimum
-            SizeUnits = $Scenario.SizeUnits
-            MaxAgeDays = $Scenario.MaxAgeDays
-            ScanEngine = $Scenario.ScanEngine
-            IncludeDirs = @($Scenario.IncludeDirs)
-            ExcludeDirs = @($Scenario.ExcludeDirs)
-            IncludeFiles = @($Scenario.IncludeFiles)
-            ExcludeFiles = @($Scenario.ExcludeFiles)
+            Name             = $Scenario.Name
+            Status           = $status
+            CommandLine      = $commandLine
+            UseRegex         = $Scenario.UseRegex
+            SizeMinimum      = $Scenario.SizeMinimum
+            SizeUnits        = $Scenario.SizeUnits
+            MaxAgeDays       = $Scenario.MaxAgeDays
+            ScanEngine       = $Scenario.ScanEngine
+            IncludeDirs      = @($Scenario.IncludeDirs)
+            ExcludeDirs      = @($Scenario.ExcludeDirs)
+            IncludeFiles     = @($Scenario.IncludeFiles)
+            ExcludeFiles     = @($Scenario.ExcludeFiles)
             ExpectedBehavior = $Scenario.ExpectedBehavior
-            ExpectedRows = @($Scenario.ExpectedRows)
-            AllRows = @($Scenario.AllRows)
-            ActualRows = @($actualRows)
-            MissingRows = @($missingRows)
-            UnexpectedRows = @($unexpectedRows)
-            DuplicateRows = @($duplicateRows)
-            ExitCode = $exitCode
-            ElapsedSeconds = $elapsedSeconds
-            Error = $errorText
-            ScanRoot = $ScanRoot
-            CsvPath = $scenarioCsv
-            IniPath = $scenarioIni
+            ExpectedRows     = @($Scenario.ExpectedRows)
+            AllRows          = @($Scenario.AllRows)
+            ActualRows       = @($actualRows)
+            MissingRows      = @($missingRows)
+            UnexpectedRows   = @($unexpectedRows)
+            DuplicateRows    = @($duplicateRows)
+            ExitCode         = $exitCode
+            ElapsedSeconds   = $elapsedSeconds
+            Error            = $errorText
+            ScanRoot         = $ScanRoot
+            CsvPath          = $scenarioCsv
+            IniPath          = $scenarioIni
         }
     }
 
@@ -10153,10 +10207,10 @@ function Invoke-FilteringSuite {
         )
         $scenarioWidth = [Math]::Min($scenarioWidth, 62)
         $scenarioValue = ({
-            param($result)
-            if ($result.Name.Length -le $scenarioWidth) { return $result.Name }
-            $result.Name.Substring(0, [Math]::Max(0, $scenarioWidth - 3)) + '...'
-        }).GetNewClosure()
+                param($result)
+                if ($result.Name.Length -le $scenarioWidth) { return $result.Name }
+                $result.Name.Substring(0, [Math]::Max(0, $scenarioWidth - 3)) + '...'
+            }).GetNewClosure()
         $columns = @(
             [pscustomobject] @{ Label = 'Status'; Width = 6; Value = { param($result) $result.Status } }
             [pscustomobject] @{ Label = 'Scenario'; Width = $scenarioWidth; Value = $scenarioValue }
@@ -10166,7 +10220,7 @@ function Invoke-FilteringSuite {
                 Value = {
                     param($result)
                     "$(if ($result.UseRegex) { 'regex' } else { 'glob' })-" +
-                        "$(if ($result.ScanEngine -eq 1) { 'fast' } else { 'basic' })"
+                    "$(if ($result.ScanEngine -eq 1) { 'fast' } else { 'basic' })"
                 }
             }
             [pscustomobject] @{
@@ -10195,15 +10249,15 @@ function Invoke-FilteringSuite {
             "Scan failed before validation completed: $($Result.Error)"
         }
         elseif (@($Result.MissingRows).Count -eq 0 -and
-                @($Result.UnexpectedRows).Count -eq 0 -and
-                @($Result.DuplicateRows).Count -eq 0) {
+            @($Result.UnexpectedRows).Count -eq 0 -and
+            @($Result.DuplicateRows).Count -eq 0) {
             'CSV output matched the expected paths exactly.'
         }
         else {
             'CSV output differed from expectation: {0} missing path(s), {1} unexpected path(s), ' +
-                '{2} duplicated path(s).' -f @($Result.MissingRows).Count,
-                @($Result.UnexpectedRows).Count,
-                @($Result.DuplicateRows).Count
+            '{2} duplicated path(s).' -f @($Result.MissingRows).Count,
+            @($Result.UnexpectedRows).Count,
+            @($Result.DuplicateRows).Count
         }
 
         $filterMode = if ($Result.UseRegex) { 'regex' } else { 'glob/non-regex' }
@@ -10286,8 +10340,8 @@ function Invoke-FilteringSuite {
 
         $candidateDirs = @($AllDirs | Where-Object { (IsIncludedDirectory $_) -and !(IsExcludedPath $_) })
         $candidateFiles = @($AllFiles | Where-Object {
-            $name = [System.IO.Path]::GetFileName($_)
-            (IsIncludedFileDirectory $_) -and
+                $name = [System.IO.Path]::GetFileName($_)
+                (IsIncludedFileDirectory $_) -and
                 !(IsExcludedPath $_) -and
                 (!$IncludeFilePatterns -or $name -like 'include-*.keep' -or $name -eq 'anchor-pass.dat') -and
                 ($includeNames.Count -eq 0 -or $includeNames.Contains($name)) -and
@@ -10295,13 +10349,13 @@ function Invoke-FilteringSuite {
                 ($excludeNames.Count -eq 0 -or !$excludeNames.Contains($name)) -and
                 ($minimumBytes -eq 0 -or [uint64]$FileSizes[$_] -ge $minimumBytes) -and
                 ($null -eq $ageCutoffUtc -or $FileTimes[$_] -ge $ageCutoffUtc)
-        })
+            })
 
         @(@($candidateDirs) + @($candidateFiles) | ForEach-Object { Normalize-ComparePath $_ } | Sort-Object)
     }
 
-    $sourceExe       = [System.IO.Path]::GetFullPath($ExePath)
-    $suiteSucceeded  = $false
+    $sourceExe = [System.IO.Path]::GetFullPath($ExePath)
+    $suiteSucceeded = $false
 
     try {
         if (-not (Test-Path -LiteralPath $sourceExe)) {
@@ -10331,17 +10385,17 @@ function Invoke-FilteringSuite {
         function Scenario([hashtable] $Spec) {
             $expectedSpec = $Spec.ContainsKey('Expected') ? $Spec.Expected : @{}
             $args = @{
-                Name = $Spec.Name
-                UseRegex = $Spec.Regex
+                Name             = $Spec.Name
+                UseRegex         = $Spec.Regex
                 ExpectedBehavior = $Spec.Behavior
-                ExpectedRows = Expected $expectedSpec
+                ExpectedRows     = Expected $expectedSpec
             }
             foreach ($entry in @{
-                IncludeDirs = 'IncludeDirs'; ExcludeDirs = 'ExcludeDirs'
-                IncludeFiles = 'IncludeFiles'; ExcludeFiles = 'ExcludeFiles'
-                SizeMinimum = 'SizeMinimum'; SizeUnits = 'SizeUnits'
-                MaxAgeDays = 'MaxAgeDays'; ScanEngine = 'ScanEngine'
-            }.GetEnumerator()) {
+                    IncludeDirs = 'IncludeDirs'; ExcludeDirs = 'ExcludeDirs'
+                    IncludeFiles = 'IncludeFiles'; ExcludeFiles = 'ExcludeFiles'
+                    SizeMinimum = 'SizeMinimum'; SizeUnits = 'SizeUnits'
+                    MaxAgeDays = 'MaxAgeDays'; ScanEngine = 'ScanEngine'
+                }.GetEnumerator()) {
                 if ($Spec.ContainsKey($entry.Value)) { $args[$entry.Key] = $Spec[$entry.Value] }
             }
             $scenario = New-Scenario @args
@@ -10350,21 +10404,21 @@ function Invoke-FilteringSuite {
         }
 
         $dirRel = [ordered] @{
-            Root = '.'
-            Alpha = 'IncludedAlpha'
-            AlphaNested = 'IncludedAlpha\Nested'
-            AlphaExcluded = 'IncludedAlpha\ExcludedByDir'
+            Root              = '.'
+            Alpha             = 'IncludedAlpha'
+            AlphaNested       = 'IncludedAlpha\Nested'
+            AlphaExcluded     = 'IncludedAlpha\ExcludedByDir'
             AlphaExcludedDeep = 'IncludedAlpha\Nested\ExcludedDeep'
-            Beta = 'EscapedBeta'
-            BetaExcluded = 'EscapedBeta\BetaExcluded'
-            Conflict = 'IncludeConflict'
-            AlphaSibling = 'IncludedAlphaSibling'
-            AlphaSiblingDeep = 'IncludedAlphaSibling\Deep'
-            Special = 'Special.Dir[One]'
-            Outside = 'OutsideSibling'
-            OutsideDeep1 = 'OutsideSibling\Deep1'
-            OutsideDeep2 = 'OutsideSibling\Deep1\Deep2'
-            OutsideDeep3 = 'OutsideSibling\Deep1\Deep2\Deep3'
+            Beta              = 'EscapedBeta'
+            BetaExcluded      = 'EscapedBeta\BetaExcluded'
+            Conflict          = 'IncludeConflict'
+            AlphaSibling      = 'IncludedAlphaSibling'
+            AlphaSiblingDeep  = 'IncludedAlphaSibling\Deep'
+            Special           = 'Special.Dir[One]'
+            Outside           = 'OutsideSibling'
+            OutsideDeep1      = 'OutsideSibling\Deep1'
+            OutsideDeep2      = 'OutsideSibling\Deep1\Deep2'
+            OutsideDeep3      = 'OutsideSibling\Deep1\Deep2\Deep3'
         }
         $D = @{}
         foreach ($dir in $dirRel.GetEnumerator()) {
@@ -10374,33 +10428,33 @@ function Invoke-FilteringSuite {
         $allDirs = @($dirRel.Keys | ForEach-Object { $D[$_] })
 
         $fileRel = [ordered] @{
-            RootKeep = @('include-root.keep', 64)
-            RootTxt = @('root.txt', 64)
-            AlphaKeep = @('IncludedAlpha\include-alpha.keep', 64)
-            AlphaBlocked = @('IncludedAlpha\include-blocked.keep', 64)
-            AlphaSkip = @('IncludedAlpha\alpha.skip', 64)
-            AlphaTxt = @('IncludedAlpha\alpha.txt', 64)
-            AlphaSmall = @('IncludedAlpha\include-too-small.keep', 1)
-            NestedKeep = @('IncludedAlpha\Nested\include-nested.keep', 64)
-            NestedTxt = @('IncludedAlpha\Nested\nested.txt', 64)
-            ExcludedKeep = @('IncludedAlpha\ExcludedByDir\include-excluded.keep', 64)
+            RootKeep         = @('include-root.keep', 64)
+            RootTxt          = @('root.txt', 64)
+            AlphaKeep        = @('IncludedAlpha\include-alpha.keep', 64)
+            AlphaBlocked     = @('IncludedAlpha\include-blocked.keep', 64)
+            AlphaSkip        = @('IncludedAlpha\alpha.skip', 64)
+            AlphaTxt         = @('IncludedAlpha\alpha.txt', 64)
+            AlphaSmall       = @('IncludedAlpha\include-too-small.keep', 1)
+            NestedKeep       = @('IncludedAlpha\Nested\include-nested.keep', 64)
+            NestedTxt        = @('IncludedAlpha\Nested\nested.txt', 64)
+            ExcludedKeep     = @('IncludedAlpha\ExcludedByDir\include-excluded.keep', 64)
             ExcludedDeepKeep = @('IncludedAlpha\Nested\ExcludedDeep\include-excluded-deep.keep', 64)
-            BetaKeep = @('EscapedBeta\include-beta.keep', 64)
-            BetaAnchor = @('EscapedBeta\anchor-pass.dat', 64)
-            BetaTxt = @('EscapedBeta\beta.txt', 64)
+            BetaKeep         = @('EscapedBeta\include-beta.keep', 64)
+            BetaAnchor       = @('EscapedBeta\anchor-pass.dat', 64)
+            BetaTxt          = @('EscapedBeta\beta.txt', 64)
             BetaExcludedKeep = @('EscapedBeta\BetaExcluded\include-beta-excluded.keep', 64)
-            ConflictKeep = @('IncludeConflict\include-conflict.keep', 64)
-            SiblingKeep = @('IncludedAlphaSibling\Deep\include-prefix-sibling.keep', 64)
-            SiblingTxt = @('IncludedAlphaSibling\Deep\prefix-sibling.txt', 64)
-            SpecialKeep = @('Special.Dir[One]\literal-special.keep', 64)
-            SpecialTmp = @('Special.Dir[One]\literal-special.tmp', 64)
-            OutsideKeep = @('OutsideSibling\include-outside.keep', 64)
-            OutsideTxt = @('OutsideSibling\outside.txt', 64)
-            OutsideDeepKeep = @('OutsideSibling\Deep1\Deep2\Deep3\include-outside-deep.keep', 64)
-            UnitExactKiB = @('unit-exact-kib.bin', 1KB)
-            UnitExactMiB = @('unit-exact-mib.bin', 1MB)
-            AgeWithin = @('age-within-seven-days.bin', 64)
-            AgeBeyond = @('age-beyond-seven-days.bin', 64)
+            ConflictKeep     = @('IncludeConflict\include-conflict.keep', 64)
+            SiblingKeep      = @('IncludedAlphaSibling\Deep\include-prefix-sibling.keep', 64)
+            SiblingTxt       = @('IncludedAlphaSibling\Deep\prefix-sibling.txt', 64)
+            SpecialKeep      = @('Special.Dir[One]\literal-special.keep', 64)
+            SpecialTmp       = @('Special.Dir[One]\literal-special.tmp', 64)
+            OutsideKeep      = @('OutsideSibling\include-outside.keep', 64)
+            OutsideTxt       = @('OutsideSibling\outside.txt', 64)
+            OutsideDeepKeep  = @('OutsideSibling\Deep1\Deep2\Deep3\include-outside-deep.keep', 64)
+            UnitExactKiB     = @('unit-exact-kib.bin', 1KB)
+            UnitExactMiB     = @('unit-exact-mib.bin', 1MB)
+            AgeWithin        = @('age-within-seven-days.bin', 64)
+            AgeBeyond        = @('age-beyond-seven-days.bin', 64)
         }
         $F = @{}
         $fileSizes = @{}
@@ -10419,58 +10473,58 @@ function Invoke-FilteringSuite {
         $allFiles = @($fileRel.Keys | ForEach-Object { $F[$_] })
 
         $roots = @{
-            Top = @($D.Alpha, $D.Beta)
-            GlobTop = @($D.Alpha, $D.AlphaSibling, $D.Beta)
-            Alpha = @($D.Alpha)
-            Nested = @($D.AlphaNested)
-            TopAndConflict = @($D.Alpha, $D.Beta, $D.Conflict)
+            Top                = @($D.Alpha, $D.Beta)
+            GlobTop            = @($D.Alpha, $D.AlphaSibling, $D.Beta)
+            Alpha              = @($D.Alpha)
+            Nested             = @($D.AlphaNested)
+            TopAndConflict     = @($D.Alpha, $D.Beta, $D.Conflict)
             GlobTopAndConflict = @($D.Alpha, $D.AlphaSibling, $D.Beta, $D.Conflict)
-            Conflict = @($D.Conflict)
-            Special = @($D.Special)
-            Root = @($D.Root)
-            Excluded = @($D.AlphaExcluded, $D.AlphaExcludedDeep, $D.BetaExcluded, $D.Conflict)
-            AlphaExcluded = @($D.AlphaExcluded)
+            Conflict           = @($D.Conflict)
+            Special            = @($D.Special)
+            Root               = @($D.Root)
+            Excluded           = @($D.AlphaExcluded, $D.AlphaExcludedDeep, $D.BetaExcluded, $D.Conflict)
+            AlphaExcluded      = @($D.AlphaExcluded)
         }
 
         $rx = @{
-            IncludeTop = @((RegexPath $D.Alpha), (RegexPath $D.Beta -DoubleBackslash))
-            IncludeAlpha = @(RegexPath $D.Alpha)
-            IncludeNested = @(RegexPath $D.AlphaNested)
+            IncludeTop           = @((RegexPath $D.Alpha), (RegexPath $D.Beta -DoubleBackslash))
+            IncludeAlpha         = @(RegexPath $D.Alpha)
+            IncludeNested        = @(RegexPath $D.AlphaNested)
             IncludeAlphaTrailing = @(RegexPath $D.Alpha -TrailingSlash)
-            IncludeAlphaLower = @(RegexPath ($D.Alpha.ToLowerInvariant()))
-            IncludeRootTrailing = @(RegexPath $D.Root -TrailingSlash)
-            IncludeSpecial = @(RegexPath $D.Special)
-            IncludeConflict = @(RegexPath $D.Conflict)
-            IncludeFiles = @('^include-.*\.keep$', '^anchor-pass\.dat$')
-            IncludeBlocked = @('^include-blocked\.keep$')
-            IncludeAlphaUpper = @('^INCLUDE-ALPHA\.KEEP$')
-            IncludeSpecialFile = @('^literal-special\.keep$')
-            ExcludeDirs = @((RegexPath $D.AlphaExcluded), (RegexPath $D.AlphaExcludedDeep), (RegexPath $D.BetaExcluded -DoubleBackslash), (RegexPath $D.Conflict))
+            IncludeAlphaLower    = @(RegexPath ($D.Alpha.ToLowerInvariant()))
+            IncludeRootTrailing  = @(RegexPath $D.Root -TrailingSlash)
+            IncludeSpecial       = @(RegexPath $D.Special)
+            IncludeConflict      = @(RegexPath $D.Conflict)
+            IncludeFiles         = @('^include-.*\.keep$', '^anchor-pass\.dat$')
+            IncludeBlocked       = @('^include-blocked\.keep$')
+            IncludeAlphaUpper    = @('^INCLUDE-ALPHA\.KEEP$')
+            IncludeSpecialFile   = @('^literal-special\.keep$')
+            ExcludeDirs          = @((RegexPath $D.AlphaExcluded), (RegexPath $D.AlphaExcludedDeep), (RegexPath $D.BetaExcluded -DoubleBackslash), (RegexPath $D.Conflict))
             ExcludeAlphaTrailing = @(RegexPath $D.AlphaExcluded -TrailingSlash)
-            ExcludeConflict = @(RegexPath $D.Conflict)
-            ExcludeFiles = @('^include-blocked\.keep$', '^.*\.skip$')
-            ExcludeBlocked = @('^include-blocked\.keep$')
+            ExcludeConflict      = @(RegexPath $D.Conflict)
+            ExcludeFiles         = @('^include-blocked\.keep$', '^.*\.skip$')
+            ExcludeBlocked       = @('^include-blocked\.keep$')
         }
         $rx.IncludeTopAndConflict = @($rx.IncludeTop + (RegexPath $D.Conflict))
 
         $glob = @{
-            IncludeTop = @((Join-Path $scanRoot 'Included*'), $D.Beta)
-            IncludeAlpha = @($D.Alpha)
-            IncludeNested = @(Join-Path $D.Alpha 'Nes*')
-            IncludeAlphaTrailing = @("$($D.Alpha)\")
-            IncludeAlphaLower = @(($D.Alpha.ToLowerInvariant()))
-            IncludeRootTrailing = @("$($D.Root)\")
-            IncludeSpecial = @($D.Special)
-            IncludeConflict = @($D.Conflict)
-            IncludeFiles = @('include-*.keep', 'anchor-pass.dat')
-            IncludeBlocked = @('include-blocked.keep')
-            IncludeAlphaUpper = @('INCLUDE-ALPHA.KEEP')
-            IncludeSpecialFile = @('literal-special.keep')
-            ExcludeDirs = @((Join-Path $D.Alpha 'Excluded*'), (Join-Path $D.AlphaNested 'Excluded*'), $D.BetaExcluded, $D.Conflict)
-            ExcludeAlphaTrailing = @("$($D.AlphaExcluded)\")
-            ExcludeConflict = @($D.Conflict)
-            ExcludeFiles = @('include-blocked.keep', '*.skip')
-            ExcludeBlocked = @('include-blocked.keep')
+            IncludeTop              = @((Join-Path $scanRoot 'Included*'), $D.Beta)
+            IncludeAlpha            = @($D.Alpha)
+            IncludeNested           = @(Join-Path $D.Alpha 'Nes*')
+            IncludeAlphaTrailing    = @("$($D.Alpha)\")
+            IncludeAlphaLower       = @(($D.Alpha.ToLowerInvariant()))
+            IncludeRootTrailing     = @("$($D.Root)\")
+            IncludeSpecial          = @($D.Special)
+            IncludeConflict         = @($D.Conflict)
+            IncludeFiles            = @('include-*.keep', 'anchor-pass.dat')
+            IncludeBlocked          = @('include-blocked.keep')
+            IncludeAlphaUpper       = @('INCLUDE-ALPHA.KEEP')
+            IncludeSpecialFile      = @('literal-special.keep')
+            ExcludeDirs             = @((Join-Path $D.Alpha 'Excluded*'), (Join-Path $D.AlphaNested 'Excluded*'), $D.BetaExcluded, $D.Conflict)
+            ExcludeAlphaTrailing    = @("$($D.AlphaExcluded)\")
+            ExcludeConflict         = @($D.Conflict)
+            ExcludeFiles            = @('include-blocked.keep', '*.skip')
+            ExcludeBlocked          = @('include-blocked.keep')
             ConsecutiveStarsNoMatch = @(('*' * 24) + '.not-present')
         }
         $glob.IncludeTopAndConflict = @($glob.IncludeTop + $D.Conflict)
@@ -10530,7 +10584,7 @@ function Invoke-FilteringSuite {
             }
             else {
                 $detail = if ($result.Error) { $result.Error }
-                          else { "$(@($result.MissingRows).Count) missing, $(@($result.UnexpectedRows).Count) unexpected, $(@($result.DuplicateRows).Count) duplicated path(s)" }
+                else { "$(@($result.MissingRows).Count) missing, $(@($result.UnexpectedRows).Count) unexpected, $(@($result.DuplicateRows).Count) duplicated path(s)" }
                 Assert-Fail $result.Name 'CSV output matches expected paths' $detail
             }
         }
@@ -10579,54 +10633,54 @@ function Invoke-FilteringSuite {
 # SETTINGS SUITE  (non-visual settings load/clamping; auto-builds instrumented exe)
 # #############################################################################
 function Invoke-SettingsSuite {
-    $repoRoot          = $RepoRoot
-    $workRoot          = Join-Path $BuildRoot 'nonvisual-settings-test'
-    $sourceRoot        = Join-Path $workRoot 'source'
-    $runRoot           = Join-Path $workRoot 'runner'
-    $scanRoot          = Join-Path $workRoot 'scan-root'
-    $dupeRoot          = Join-Path $workRoot 'dupe-root'
+    $repoRoot = $RepoRoot
+    $workRoot = Join-Path $BuildRoot 'nonvisual-settings-test'
+    $sourceRoot = Join-Path $workRoot 'source'
+    $runRoot = Join-Path $workRoot 'runner'
+    $scanRoot = Join-Path $workRoot 'scan-root'
+    $dupeRoot = Join-Path $workRoot 'dupe-root'
     $platformShortName = switch ($Platform) { 'Win32' { 'x86' } 'x64' { 'x64' } 'ARM64' { 'arm64' } }
-    $targetName        = "WinDirStat_$($platformShortName)_settingstest"
+    $targetName = "WinDirStat_$($platformShortName)_settingstest"
 
-function Find-MSBuild {
-    $cmd = Get-Command msbuild.exe -ErrorAction SilentlyContinue
-    if ($cmd) { return $cmd.Source }
+    function Find-MSBuild {
+        $cmd = Get-Command msbuild.exe -ErrorAction SilentlyContinue
+        if ($cmd) { return $cmd.Source }
 
-    $candidates = @('C:\Program Files\Microsoft Visual Studio', 'C:\Program Files (x86)\Microsoft Visual Studio')
+        $candidates = @('C:\Program Files\Microsoft Visual Studio', 'C:\Program Files (x86)\Microsoft Visual Studio')
 
-    foreach ($root in $candidates) {
-        if (!(Test-Path -LiteralPath $root)) { continue }
-        $match = Get-ChildItem -LiteralPath $root -Recurse -Filter MSBuild.exe -ErrorAction SilentlyContinue |
+        foreach ($root in $candidates) {
+            if (!(Test-Path -LiteralPath $root)) { continue }
+            $match = Get-ChildItem -LiteralPath $root -Recurse -Filter MSBuild.exe -ErrorAction SilentlyContinue |
             Where-Object { $_.FullName -like '*\MSBuild\Current\Bin\MSBuild.exe' } |
             Select-Object -First 1
-        if ($match) { return $match.FullName }
+            if ($match) { return $match.FullName }
+        }
+
+        throw 'MSBuild.exe was not found. Pass -SettingsExePath <path-to-settingstest-WinDirStat.exe> to test an existing settings-test build.'
     }
 
-    throw 'MSBuild.exe was not found. Pass -SettingsExePath <path-to-settingstest-WinDirStat.exe> to test an existing settings-test build.'
-}
-
-function Remove-TestBuildArtifacts {
-    Clear-TestAttributes -Path $workRoot
-    if (Test-Path -LiteralPath $workRoot) {
-        Remove-Item -LiteralPath $workRoot -Recurse -Force
-    }
-}
-
-function Copy-SourceTreeForBuild {
-    param(
-        [Parameter(Mandatory)] [string] $Source, [Parameter(Mandatory)] [string] $Destination
-    )
-
-    if (Test-Path -LiteralPath $Destination) {
-        Remove-Item -LiteralPath $Destination -Recurse -Force
-    }
-    New-Item -ItemType Directory -Force -Path $Destination | Out-Null
-
-    $excludedRoots = @('.git', '.vs', 'publish', 'build', 'intermediate') | ForEach-Object {
-        [System.IO.Path]::GetFullPath((Join-Path $Source $_)).TrimEnd('\')
+    function Remove-TestBuildArtifacts {
+        Clear-TestAttributes -Path $workRoot
+        if (Test-Path -LiteralPath $workRoot) {
+            Remove-Item -LiteralPath $workRoot -Recurse -Force
+        }
     }
 
-    Get-ChildItem -LiteralPath $Source -Force -Recurse -File |
+    function Copy-SourceTreeForBuild {
+        param(
+            [Parameter(Mandatory)] [string] $Source, [Parameter(Mandatory)] [string] $Destination
+        )
+
+        if (Test-Path -LiteralPath $Destination) {
+            Remove-Item -LiteralPath $Destination -Recurse -Force
+        }
+        New-Item -ItemType Directory -Force -Path $Destination | Out-Null
+
+        $excludedRoots = @('.git', '.vs', 'publish', 'build', 'intermediate') | ForEach-Object {
+            [System.IO.Path]::GetFullPath((Join-Path $Source $_)).TrimEnd('\')
+        }
+
+        Get-ChildItem -LiteralPath $Source -Force -Recurse -File |
         Where-Object {
             $full = [System.IO.Path]::GetFullPath($_.FullName)
             foreach ($excluded in $excludedRoots) {
@@ -10643,47 +10697,47 @@ function Copy-SourceTreeForBuild {
             New-Item -ItemType Directory -Force -Path (Split-Path -Parent $target) | Out-Null
             Copy-Item -LiteralPath $_.FullName -Destination $target -Force
         }
-}
+    }
 
-function Add-SettingsTestHarness {
-    param([Parameter(Mandatory)] [string] $Source)
+    function Add-SettingsTestHarness {
+        param([Parameter(Mandatory)] [string] $Source)
 
-    $appPath = Join-Path $Source 'windirstat\WinDirStat.cpp'
-    $text = [System.IO.File]::ReadAllText($appPath)
-    $dumpFields = @(
-        'AutomaticallyResizeColumns', 'AutoMapDrivesWhenElevated', 'ExcludeJunctions', 'ExcludeSymbolicLinksDirectory', 'ExcludeVolumeMountPoints', 'ExcludeHiddenDirectory', 'ExcludeProtectedDirectory', 'ExcludeSymbolicLinksFile'
-        'ExcludeHiddenFile', 'ExcludeProtectedFile', 'FilteringUseRegex', 'FollowVolumeMountPoints', 'UseSizeSuffixes', 'ListFullRowSelection', 'ListGrid', 'ListStripes', 'PacmanAnimation', 'ScanForDuplicates'
-        'SampleLargeFiles', 'SearchWholePhrase', 'SearchCase', 'SearchRegex', 'SearchMaxResults',
-        'ShowDeletePermanentlyWarning', 'ShowDeleteToRecycleBinWarning', 'ShowElevationPrompt',
-        'ShowEmptyRecycleBinPrompt', 'ShowCreateHardlinkPrompt', 'ShowRemoveMotwPrompt',
-        'ShowDisableHibernatePrompt', 'ShowRemoveShadowCopiesPrompt', 'ShowDismCleanupPrompt',
-        'ShowDismResetPrompt', 'ShowSetDatesPrompt', 'ShowRemoveEmptyFoldersPrompt',
-        'ShowMicrosoftProgress', 'ShowFileTypes', 'ShowFreeSpace', 'ShowStatusBar'
-        'ShowTimeSpent', 'ShowToolBar', 'ToolBarSizePercent', 'ShowVisualization', 'ShowUnknown'
-        'SkipDupeDetectionCloudLinks', 'ShowDupeDetectionCloudLinksWarning', 'AutoElevate', 'TreeMapGrid'
-        'TreeMapShowExtensions', 'TreeMapUseLogical', 'UseAbsolutePercentages', 'UseBackupRestore', 'UseDrawTextCache', 'UseFastScanEngine', 'UseWindowsLocaleSetting', 'ProcessHardlinks', 'ConfigPage'
-        'LanguageId', 'FileHashAlgorithm', 'ProcessPriority', 'LargeFileCount', 'MinimizeViewThreshold', 'ScanningThreads', 'SelectDrivesRadio', 'SizeProportionIndent', 'FileTreeColorCount', 'UserDefinedCleanupCount'
-        'FilteringSizeMinimum', 'FilteringSizeUnits', 'FilteringSizeComparison', 'FilteringMaxAgeDays',
-        'FilteringMaxAgeComparison', 'TreeMapAmbientLightPercent', 'TreeMapBrightness',
-        'TreeMapFolderFramesDrawThreshold', 'TreeMapHeightFactor', 'TreeMapLightSourceX'
-        'TreeMapLightSourceY', 'TreeMapScaleFactor', 'TreeMapStyle', 'GraphPaneStyle', 'TreeMapMaxDepth', 'DarkMode', 'FontSizePercent', 'FolderHistoryCount', 'DriveListColumnOrder', 'DriveListColumnWidths'
-        'DriveListColumnVisibility', 'DupeViewColumnOrder', 'DupeViewColumnWidths', 'DupeViewColumnVisibility', 'FileTreeColumnOrder', 'FileTreeColumnWidths', 'FileTreeColumnVisibility', 'ExtViewColumnOrder'
-        'ExtViewColumnWidths', 'ExtViewColumnVisibility', 'SearchViewColumnOrder', 'SearchViewColumnWidths', 'SearchViewColumnVisibility', 'TopViewColumnOrder', 'TopViewColumnWidths', 'TopViewColumnVisibility'
-        'WatcherColumnOrder', 'WatcherColumnWidths', 'WatcherColumnVisibility', 'PermsViewColumnVisibility', 'SelectDrivesDrives', 'SelectDrivesFolder', 'FilteringExcludeDirs', 'FilteringExcludeFiles'
-        'FilteringIncludeDirs', 'FilteringIncludeFiles', 'PermsExcludeRegex', 'SearchTerm'
-    )
-    $cleanupFields = @('Title', 'CommandLine', 'Enabled', 'VirginTitle', 'WorksForDrives', 'WorksForDirectories',
-        'WorksForFiles', 'WorksForUncPaths', 'RecurseIntoSubdirectories', 'AskForConfirmation', 'ShowConsoleWindow',
-        'WaitForCompletion', 'RefreshPolicy')
-    $dumpCode = ($dumpFields | ForEach-Object {
-        '        Field(out, first, "{0}", COptions::{0}.Obj());' -f $_
-    }) -join [Environment]::NewLine
-    $cleanupCode = ($cleanupFields | ForEach-Object {
-        '            Field(out, first, "{0}", udc.{0}.Obj());' -f $_
-    }) -join [Environment]::NewLine
+        $appPath = Join-Path $Source 'windirstat\WinDirStat.cpp'
+        $text = [System.IO.File]::ReadAllText($appPath)
+        $dumpFields = @(
+            'AutomaticallyResizeColumns', 'AutoMapDrivesWhenElevated', 'ExcludeJunctions', 'ExcludeSymbolicLinksDirectory', 'ExcludeVolumeMountPoints', 'ExcludeHiddenDirectory', 'ExcludeProtectedDirectory', 'ExcludeSymbolicLinksFile'
+            'ExcludeHiddenFile', 'ExcludeProtectedFile', 'FilteringUseRegex', 'FollowVolumeMountPoints', 'UseSizeSuffixes', 'ListFullRowSelection', 'ListGrid', 'ListStripes', 'PacmanAnimation', 'ScanForDuplicates'
+            'SampleLargeFiles', 'SearchWholePhrase', 'SearchCase', 'SearchRegex', 'SearchMaxResults',
+            'ShowDeletePermanentlyWarning', 'ShowDeleteToRecycleBinWarning', 'ShowElevationPrompt',
+            'ShowEmptyRecycleBinPrompt', 'ShowCreateHardlinkPrompt', 'ShowRemoveMotwPrompt',
+            'ShowDisableHibernatePrompt', 'ShowRemoveShadowCopiesPrompt', 'ShowDismCleanupPrompt',
+            'ShowDismResetPrompt', 'ShowSetDatesPrompt', 'ShowRemoveEmptyFoldersPrompt',
+            'ShowMicrosoftProgress', 'ShowFileTypes', 'ShowFreeSpace', 'ShowStatusBar'
+            'ShowTimeSpent', 'ShowToolBar', 'ToolBarSizePercent', 'ShowVisualization', 'ShowUnknown'
+            'SkipDupeDetectionCloudLinks', 'ShowDupeDetectionCloudLinksWarning', 'AutoElevate', 'TreeMapGrid'
+            'TreeMapShowExtensions', 'TreeMapUseLogical', 'UseAbsolutePercentages', 'UseBackupRestore', 'UseDrawTextCache', 'UseFastScanEngine', 'UseWindowsLocaleSetting', 'ProcessHardlinks', 'ConfigPage'
+            'LanguageId', 'FileHashAlgorithm', 'ProcessPriority', 'LargeFileCount', 'MinimizeViewThreshold', 'ScanningThreads', 'SelectDrivesRadio', 'SizeProportionIndent', 'FileTreeColorCount', 'UserDefinedCleanupCount'
+            'FilteringSizeMinimum', 'FilteringSizeUnits', 'FilteringSizeComparison', 'FilteringMaxAgeDays',
+            'FilteringMaxAgeComparison', 'TreeMapAmbientLightPercent', 'TreeMapBrightness',
+            'TreeMapFolderFramesDrawThreshold', 'TreeMapHeightFactor', 'TreeMapLightSourceX'
+            'TreeMapLightSourceY', 'TreeMapScaleFactor', 'TreeMapStyle', 'GraphPaneStyle', 'TreeMapMaxDepth', 'DarkMode', 'FontSizePercent', 'FolderHistoryCount', 'DriveListColumnOrder', 'DriveListColumnWidths'
+            'DriveListColumnVisibility', 'DupeViewColumnOrder', 'DupeViewColumnWidths', 'DupeViewColumnVisibility', 'FileTreeColumnOrder', 'FileTreeColumnWidths', 'FileTreeColumnVisibility', 'ExtViewColumnOrder'
+            'ExtViewColumnWidths', 'ExtViewColumnVisibility', 'SearchViewColumnOrder', 'SearchViewColumnWidths', 'SearchViewColumnVisibility', 'TopViewColumnOrder', 'TopViewColumnWidths', 'TopViewColumnVisibility'
+            'WatcherColumnOrder', 'WatcherColumnWidths', 'WatcherColumnVisibility', 'PermsViewColumnVisibility', 'SelectDrivesDrives', 'SelectDrivesFolder', 'FilteringExcludeDirs', 'FilteringExcludeFiles'
+            'FilteringIncludeDirs', 'FilteringIncludeFiles', 'PermsExcludeRegex', 'SearchTerm'
+        )
+        $cleanupFields = @('Title', 'CommandLine', 'Enabled', 'VirginTitle', 'WorksForDrives', 'WorksForDirectories',
+            'WorksForFiles', 'WorksForUncPaths', 'RecurseIntoSubdirectories', 'AskForConfirmation', 'ShowConsoleWindow',
+            'WaitForCompletion', 'RefreshPolicy')
+        $dumpCode = ($dumpFields | ForEach-Object {
+                '        Field(out, first, "{0}", COptions::{0}.Obj());' -f $_
+            }) -join [Environment]::NewLine
+        $cleanupCode = ($cleanupFields | ForEach-Object {
+                '            Field(out, first, "{0}", udc.{0}.Obj());' -f $_
+            }) -join [Environment]::NewLine
 
-    $includeMarker = '#include "CsvLoader.h"'
-    $includeReplacement = @'
+        $includeMarker = '#include "CsvLoader.h"'
+        $includeReplacement = @'
 #include "CsvLoader.h"
 #ifdef WDS_SETTINGS_TEST
 #include "FileSearchControl.h"
@@ -10692,10 +10746,10 @@ function Add-SettingsTestHarness {
 #include <type_traits>
 #endif
 '@
-    if (!$text.Contains($includeMarker)) { throw "Could not locate include marker in $appPath" }
-    $text = $text.Replace($includeMarker, $includeReplacement)
+        if (!$text.Contains($includeMarker)) { throw "Could not locate include marker in $appPath" }
+        $text = $text.Replace($includeMarker, $includeReplacement)
 
-    $helper = @'
+        $helper = @'
 #ifdef WDS_SETTINGS_TEST
 namespace WdsSettingsTest
 {
@@ -11123,1311 +11177,1311 @@ namespace WdsSettingsTest
 #endif
 
 '@
-    $helper = $helper.Replace('{{DUMP_FIELDS}}', $dumpCode).Replace('{{CLEANUP_FIELDS}}', $cleanupCode)
+        $helper = $helper.Replace('{{DUMP_FIELDS}}', $dumpCode).Replace('{{CLEANUP_FIELDS}}', $cleanupCode)
 
-    $initMarker = 'bool CDirStatApp::InitInstance()'
-    if (!$text.Contains($initMarker)) { throw "Could not locate InitInstance marker in $appPath" }
-    $text = $text.Replace($initMarker, "$helper$initMarker")
+        $initMarker = 'bool CDirStatApp::InitInstance()'
+        if (!$text.Contains($initMarker)) { throw "Could not locate InitInstance marker in $appPath" }
+        $text = $text.Replace($initMarker, "$helper$initMarker")
 
-    $loadMarker = '    COptions::LoadAppSettings();'
-    $loadReplacement = @'
+        $loadMarker = '    COptions::LoadAppSettings();'
+        $loadReplacement = @'
     COptions::LoadAppSettings();
 #ifdef WDS_SETTINGS_TEST
     WdsSettingsTest::TryRun();
 #endif
 '@
-    if (!$text.Contains($loadMarker)) { throw "Could not locate LoadAppSettings marker in $appPath" }
-    $text = $text.Replace($loadMarker, $loadReplacement)
+        if (!$text.Contains($loadMarker)) { throw "Could not locate LoadAppSettings marker in $appPath" }
+        $text = $text.Replace($loadMarker, $loadReplacement)
 
-    [System.IO.File]::WriteAllText($appPath, $text, [System.Text.UTF8Encoding]::new($false))
-}
-
-function Build-SettingsTestExecutable {
-    $msbuild = Find-MSBuild
-    $solution = Join-Path $sourceRoot 'windirstat.sln'
-    $buildArgs = @(
-        $solution, '/m:1', '/v:minimal', '/p:Configuration=Release', "/p:Platform=$Platform", "/p:TargetName=$targetName",
-        '/p:ExternalCompilerOptions=/DWDS_SETTINGS_TEST'
-    )
-
-    Write-ColoredLine "Building $targetName from isolated source copy..." Cyan
-    $buildOutput = @(& $msbuild @buildArgs 2>&1)
-    $buildExitCode = $LASTEXITCODE
-    if ($buildExitCode -ne 0) {
-        $buildOutput | ForEach-Object { Write-Host $_ -ForegroundColor Yellow }
-        throw "MSBuild failed with exit code $buildExitCode."
+        [System.IO.File]::WriteAllText($appPath, $text, [System.Text.UTF8Encoding]::new($false))
     }
 
-    $builtExe = Join-Path $sourceRoot "build\$targetName.exe"
-    if (!(Test-Path -LiteralPath $builtExe)) {
-        throw "Build succeeded but did not create expected executable: $builtExe"
-    }
-
-    Write-ColoredLine "Build complete: $builtExe" Green
-    return $builtExe
-}
-
-function Invoke-SettingsDump {
-    param(
-        [Parameter(Mandatory)] [string] $Exe,
-        [Parameter(Mandatory)] [System.Collections.Specialized.OrderedDictionary] $Sections,
-        [Parameter(Mandatory)] [string] $Name,
-        [switch] $ItemProbe,
-        [switch] $Save,
-        [switch] $MutateCleanups
-    )
-
-    $safeName = $Name -replace '[^A-Za-z0-9_.-]', '_'
-    $scenarioRoot = Join-Path $workRoot $safeName
-    New-Item -ItemType Directory -Force -Path $scenarioRoot | Out-Null
-    $scenarioIni = Join-Path $scenarioRoot 'WinDirStat.ini'
-    $runnerIni = Join-Path $runRoot 'WinDirStat.ini'
-    $jsonPath = Join-Path $scenarioRoot 'settings.json'
-
-    Write-PortableIni -Path $scenarioIni -Sections $Sections
-    Copy-Item -LiteralPath $scenarioIni -Destination $runnerIni -Force
-    if (Test-Path -LiteralPath $jsonPath) { Remove-Item -LiteralPath $jsonPath -Force }
-
-    $arguments = @('/wds-settings-dump', $jsonPath)
-    if ($ItemProbe) { $arguments += '/wds-settings-item-probe' }
-    if ($Save) { $arguments += '/wds-settings-save' }
-    if ($MutateCleanups) { $arguments += '/wds-settings-mutate-cleanups' }
-    $run = Invoke-ProcessWithTimeout -FileName $Exe -Arguments $arguments -WorkingDirectory $runRoot
-    if ($run.ExitCode -ne 0) { throw "Settings dump exited with code $($run.ExitCode). StdErr: $($run.StdErr)" }
-    if (!(Test-Path -LiteralPath $jsonPath)) { throw "Settings dump did not create JSON output: $jsonPath" }
-
-    [pscustomobject] @{
-        Dump = Get-Content -LiteralPath $jsonPath -Raw -Encoding UTF8 | ConvertFrom-Json
-        CommandLine = $run.CommandLine; ExitCode = $run.ExitCode; ElapsedSeconds = $run.ElapsedSeconds
-        IniPath = $scenarioIni; RunnerIniPath = $runnerIni; JsonPath = $jsonPath
-    }
-}
-
-function Invoke-SettingsReload {
-    param([pscustomobject] $Context, [string] $Exe, [pscustomobject] $First)
-
-    $jsonPath = $First.JsonPath -replace '\.json$', '-roundtrip.json'
-    if (Test-Path -LiteralPath $jsonPath) { Remove-Item -LiteralPath $jsonPath -Force }
-    $run = Invoke-ProcessWithTimeout -FileName $Exe -Arguments @('/wds-settings-dump', $jsonPath) `
-        -WorkingDirectory $runRoot
-    Assert-Equal $Context 'Reload exits successfully' $run.ExitCode 0
-    if (!(Test-Path -LiteralPath $jsonPath)) { throw "Settings reload did not create JSON output: $jsonPath" }
-    [pscustomobject] @{
-        Dump = Get-Content -LiteralPath $jsonPath -Raw -Encoding UTF8 | ConvertFrom-Json
-        CommandLine = $run.CommandLine
-        ElapsedSeconds = $First.ElapsedSeconds + $run.ElapsedSeconds
-    }
-}
-
-function Get-DefinedSettingNames {
-    $text = @('Options.h', 'Options.cpp' | ForEach-Object {
-        $path = Join-Path $repoRoot "windirstat\$_"
-        if (Test-Path -LiteralPath $path) { Get-Content -LiteralPath $path -Raw }
-    }) -join [Environment]::NewLine
-    $patterns = @(
-        'Setting<[^;\r\n]+>\s+COptions::(?<name>[A-Za-z0-9_]+)\s*[\(\[\{]',
-        '(?:inline\s+)?static(?:\s+inline)?\s+Setting<[^;\r\n]+>\s+(?<name>[A-Za-z0-9_]+)\s*[;=\{\[]'
-    )
-    @($patterns | ForEach-Object {
-        [regex]::Matches($text, $_) | ForEach-Object { $_.Groups['name'].Value }
-    } | Sort-Object -Unique)
-}
-
-$filteringSettings = @(
-    'FilteringUseRegex',
-    'FilteringSizeMinimum',
-    'FilteringSizeUnits',
-    'FilteringSizeComparison',
-    'FilteringExcludeDirs',
-    'FilteringExcludeFiles',
-    'FilteringMaxAgeComparison',
-    'FilteringIncludeDirs',
-    'FilteringIncludeFiles'
-)
-
-$visualSettings = @(
-    'AboutWindowRect', 'ConfigPage', 'DarkMode', 'DriveSelectWindowRect', 'FileTreeColors', 'FileTreeColorCount',
-    'GroupUnregisteredTypes', 'LayoutPermutation', 'LayoutTopology', 'ListFullRowSelection',
-    'ListGrid', 'ListStripes', 'MainSplitterPos', 'MainWindowPlacement', 'MinimizeViewThreshold', 'PacmanAnimation',
-    'PermsColor', 'PermsColorAccount', 'PermsColorLevel', 'SearchWindowRect', 'ShowFileTypes', 'ShowStatusBar',
-    'ShowTimeSpent', 'ShowToolBar', 'SizeProportionIndent', 'SubSplitterPos',
-    'TreeMapAmbientLightPercent', 'TreeMapBrightness', 'TreeMapContrastLabels', 'TreeMapFolderFramesDrawThreshold',
-    'TreeMapGrid', 'TreeMapGridColor', 'TreeMapHeightFactor', 'TreeMapHighlightColor', 'GraphPaneStyle',
-    'TreeMapLightSourceX', 'TreeMapLightSourceY', 'TreeMapMaxDepth', 'TreeMapSaturation', 'TreeMapScaleFactor',
-    'TreeMapShowExtensions', 'TreeMapShowFolderFrames', 'TreeMapStyle', 'TreeMapUseLogical',
-    'UseAbsolutePercentages', 'WatcherAutoScroll'
-    foreach ($view in @('DriveList', 'DupeView', 'ExtView', 'PermsView', 'SearchView', 'TopView', 'Watcher')) {
-        foreach ($property in @('Order', 'Widths', 'Visibility')) { "${view}Column$property" }
-    }
-    'FileTreeColumnOrder'
-    'FileTreeColumnWidths'
-)
-
-$noSettingValue = [object]::new()
-
-function New-SettingCase {
-    param(
-        [Parameter(Mandatory, Position = 0)] [string[]] $Name, [string] $Section = 'Options', [string] $Entry,
-        [AllowNull()] [object] $Default = $noSettingValue, [AllowNull()] [object] $ExplicitInput = $noSettingValue,
-        [AllowNull()] [object] $ExplicitExpected = $noSettingValue, [string] $ExplicitName,
-        [AllowNull()] [object] $Minimum = $noSettingValue, [AllowNull()] [object] $Maximum = $noSettingValue,
-        [AllowNull()] [object] $HighInput = $noSettingValue, [int] $BoundsOrder, [switch] $Array
-    )
-
-    foreach ($settingName in $Name) {
-        [pscustomobject] @{
-            Name = $settingName; Section = $Section; Entry = $Entry ? $Entry : $settingName
-            Default = $Default; ExplicitInput = $ExplicitInput; ExplicitExpected = $ExplicitExpected
-            ExplicitName = $ExplicitName ? $ExplicitName : $settingName
-            Minimum = $Minimum; Maximum = $Maximum; HighInput = $HighInput
-            BoundsOrder = $BoundsOrder; Array = $Array.IsPresent
-        }
-    }
-}
-
-function Test-SettingCaseHasValue {
-    param([AllowNull()] [object] $Value)
-    -not [object]::ReferenceEquals($Value, $noSettingValue)
-}
-
-function Set-IniValues {
-    param([System.Collections.Specialized.OrderedDictionary] $Sections, [object[]] $Values)
-    for ($i = 0; $i -lt $Values.Count; $i += 3) {
-        Set-IniValue $Sections $Values[$i] $Values[$i + 1] $Values[$i + 2]
-    }
-}
-
-function Assert-EqualCases {
-    param([pscustomobject] $Context, [object[]] $Cases)
-    for ($i = 0; $i -lt $Cases.Count; $i += 3) {
-        Assert-Equal $Context $Cases[$i] $Cases[$i + 1] $Cases[$i + 2]
-    }
-}
-
-function Assert-BooleanCases {
-    param([pscustomobject] $Context, [object[]] $Cases)
-    for ($i = 0; $i -lt $Cases.Count; $i += 3) {
-        if ($Cases[$i + 2]) { Assert-True $Context $Cases[$i] $Cases[$i + 1] }
-        else { Assert-False $Context $Cases[$i] $Cases[$i + 1] }
-    }
-}
-
-function Set-SettingCaseInputs {
-    param([System.Collections.Specialized.OrderedDictionary] $Sections, [object[]] $Cases)
-    foreach ($case in $Cases) {
-        if (Test-SettingCaseHasValue $case.ExplicitInput) {
-            Set-IniValue $Sections $case.Section $case.Entry $case.ExplicitInput
-        }
-    }
-}
-
-function Assert-SettingCases {
-    param(
-        [pscustomobject] $Context, [pscustomobject] $Settings, [object[]] $Cases,
-        [ValidateSet('Default', 'ExplicitExpected', 'Minimum', 'Maximum')] [string] $ExpectedProperty
-    )
-
-    $suffix = @{ Default = ''; ExplicitExpected = ''; Minimum = ' minimum'; Maximum = ' maximum' }[$ExpectedProperty]
-    foreach ($case in $Cases) {
-        $expected = $case.$ExpectedProperty
-        if (!(Test-SettingCaseHasValue $expected)) { continue }
-        $name = if ($ExpectedProperty -eq 'ExplicitExpected') { $case.ExplicitName } else { "$($case.Name)$suffix" }
-        $actual = $Settings.($case.Name)
-        if ($case.Array) {
-            Assert-ArrayEqual $Context $name @($actual) @($expected)
-        }
-        else {
-            Assert-Equal $Context $name $actual $expected
-        }
-    }
-}
-
-function Invoke-SettingsBounds {
-    param([pscustomobject] $Context, [ValidateSet('Low', 'High')] [string] $Mode)
-
-    $expectedProperty = if ($Mode -eq 'Low') { 'Minimum' } else { 'Maximum' }
-    $cases = @($settingCases | Where-Object { Test-SettingCaseHasValue $_.$expectedProperty } | Sort-Object BoundsOrder)
-    $sections = New-BaseIniSections
-    foreach ($case in $cases) {
-        $input = if ($Mode -eq 'Low') {
-            $script:SettingsLowOutOfRangeValue
-        }
-        elseif (Test-SettingCaseHasValue $case.HighInput) {
-            $case.HighInput
-        }
-        else {
-            $script:SettingsHighOutOfRangeValue
-        }
-        Set-IniValue $sections $case.Section $case.Entry $input
-    }
-
-    $dump = Invoke-SettingsDump -Exe $testExe -Sections $sections -Name "Bounds_Clamp${Mode}Values"
-    Assert-SettingCases $Context $dump.Dump $cases $expectedProperty
-    $dump
-}
-
-function Invoke-SettingsProbeCases {
-    param([pscustomobject] $Context, [object[]] $Cases)
-    $elapsed = 0.0
-    $lastDump = $null
-    foreach ($case in $Cases) {
-        $sections = New-BaseIniSections
-        Set-IniValues $sections $case.Values
-        $lastDump = Invoke-SettingsDump -Exe $testExe -Sections $sections -Name $case.Name
-        $elapsed += $lastDump.ElapsedSeconds
-        for ($i = 0; $i -lt $case.Expected.Count; $i += 3) {
-            $actual = $lastDump.Dump
-            foreach ($property in $case.Expected[$i + 1] -split '\.') { $actual = $actual.$property }
-            Assert-Equal $Context $case.Expected[$i] $actual $case.Expected[$i + 2]
-        }
-    }
-
-    [pscustomobject] @{ CommandLine = $lastDump.CommandLine; ElapsedSeconds = [math]::Round($elapsed, 3) }
-}
-
-function Assert-SettingsJsonShape {
-    param(
-        [pscustomobject] $Context, [object[]] $Items, [string[]] $RequiredProperties,
-        [string] $PropertiesName, [string] $TimestampName, [string[]] $IntegralFields, [string] $IntegralNameFormat
-    )
-
-    if ($RequiredProperties.Count) {
-        $missingProperties = @(foreach ($item in $Items) {
-            foreach ($property in $RequiredProperties) {
-                if ($null -eq $item.PSObject.Properties[$property]) { "$($item.Name): $property" }
-            }
-        })
-        Assert-True $Context $PropertiesName ($missingProperties.Count -eq 0)
-    }
-    if (!$TimestampName) { return }
-
-    $badTimestamps = @($Items | Where-Object {
-        $value = $_.'Last Change'
-        if ($null -eq $value) { return $true }
-        if ($value -is [datetime]) { return $value.Kind -ne [DateTimeKind]::Utc }
-        if ($value -isnot [string]) { return $true }
-        $value -notmatch '^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)?$'
-    })
-    Assert-True $Context $TimestampName ($badTimestamps.Count -eq 0)
-
-    $integralTypes = @([System.TypeCode]::Byte, [System.TypeCode]::SByte, [System.TypeCode]::Int16,
-        [System.TypeCode]::UInt16,
-        [System.TypeCode]::Int32, [System.TypeCode]::UInt32, [System.TypeCode]::Int64, [System.TypeCode]::UInt64
-    )
-    foreach ($field in $IntegralFields) {
-        $invalid = @($Items | Where-Object {
-            $value = $_.$field
-            $null -eq $value -or [System.Type]::GetTypeCode($value.GetType()) -notin $integralTypes
-        })
-        Assert-True $Context ($IntegralNameFormat -f $field) ($invalid.Count -eq 0)
-    }
-}
-
-$settingCases = @(
-    New-SettingCase AutomaticallyResizeColumns -ExplicitInput 0
-    New-SettingCase @('AutoMapDrivesWhenElevated', 'ExcludeJunctions', 'ExcludeSymbolicLinksDirectory', 'ExcludeVolumeMountPoints') -Default $true -ExplicitInput 0 -ExplicitExpected $false
-    New-SettingCase @('ExcludeHiddenDirectory', 'ExcludeProtectedDirectory') -Default $false -ExplicitInput 1 -ExplicitExpected $true
-    New-SettingCase ExcludeSymbolicLinksFile -Default $true -ExplicitInput 0 -ExplicitExpected $false
-    New-SettingCase @('ExcludeHiddenFile', 'ExcludeProtectedFile', 'FollowVolumeMountPoints') -Default $false -ExplicitInput 1 -ExplicitExpected $true
-    New-SettingCase UseSizeSuffixes -ExplicitInput 0
-    New-SettingCase ScanForDuplicates -Section DupeView -Default $false -ExplicitInput 1 -ExplicitExpected $true
-    New-SettingCase SampleLargeFiles -Default $false -ExplicitInput 1 -ExplicitExpected $true
-    New-SettingCase SearchMaxResults -Section SearchView -Default $script:SettingsDefaultSearchMaxResults -ExplicitInput 321 -ExplicitExpected 321 -Minimum $script:SettingsMinSearchMaxResults -Maximum $script:SettingsMaxSearchResults -HighInput $script:SettingsSearchHighOutOfRangeValue -BoundsOrder 9
-    New-SettingCase @(
-        'ShowDeletePermanentlyWarning', 'ShowDeleteToRecycleBinWarning', 'ShowElevationPrompt'
-    ) -Default $true -ExplicitInput 0 -ExplicitExpected $false
-    New-SettingCase @(
-        'ShowEmptyRecycleBinPrompt', 'ShowCreateHardlinkPrompt', 'ShowRemoveMotwPrompt',
-        'ShowDisableHibernatePrompt', 'ShowRemoveShadowCopiesPrompt', 'ShowDismCleanupPrompt',
-        'ShowDismResetPrompt', 'ShowSetDatesPrompt', 'ShowRemoveEmptyFoldersPrompt'
-    ) -Default $true -ExplicitInput 0 -ExplicitExpected $false
-    New-SettingCase ShowMicrosoftProgress -Default $false -ExplicitInput 1 -ExplicitExpected $true
-    New-SettingCase ShowVisualization -Section TreeMapView -Default $true `
-        -ExplicitInput 0 -ExplicitExpected $false
-    New-SettingCase FileTreeColumnVisibility -Section FileTreeView -Entry ColumnVisibility -Default @(1, 1, 1, 1, 1, 0, 1, 0, 1, 0, 0) -ExplicitInput '1,1,0,1,1,0,1,0,1,0,0' -ExplicitExpected @(1, 1, 0, 1, 1, 0, 1, 0, 1, 0, 0) -ExplicitName 'File-tree column visibility' -Array
-    New-SettingCase @('ShowFreeSpace', 'ShowUnknown') -ExplicitInput 1 -ExplicitExpected $true
-    New-SettingCase @('SkipDupeDetectionCloudLinks', 'ShowDupeDetectionCloudLinksWarning') -Default $true -ExplicitInput 0 -ExplicitExpected $false
-    New-SettingCase AutoElevate -Default $false -ExplicitInput 1 -ExplicitExpected $true
-    New-SettingCase UseAbsolutePercentages -Section FileTreeView -Default $true -ExplicitInput 0 -ExplicitExpected $false
-    New-SettingCase @('UseBackupRestore', 'UseDrawTextCache', 'UseFastScanEngine') -Default $true -ExplicitInput 0 -ExplicitExpected $false
-    New-SettingCase TreeMapStyle -Section TreeMapView -Default 0 -ExplicitInput 1 -ExplicitExpected 1 -Minimum 0 -Maximum $script:SettingsMaxTreeMapStyle -BoundsOrder 11
-    New-SettingCase GraphPaneStyle -Section TreeMapView -Default 0 -ExplicitInput 3 -ExplicitExpected 3 -Minimum 0 -Maximum $script:SettingsMaxGraphPaneStyle -BoundsOrder 12
-    New-SettingCase TreeMapMaxDepth -Section TreeMapView -Default $script:SettingsDefaultTreeMapMaxDepth -ExplicitInput 9 -ExplicitExpected 9 -Minimum $script:SettingsMinTreeMapMaxDepth -Maximum $script:SettingsMaxTreeMapMaxDepth -BoundsOrder 13
-    New-SettingCase @('UseWindowsLocaleSetting', 'ProcessHardlinks') -Default $true -ExplicitInput 0 -ExplicitExpected $false
-    New-SettingCase FileHashAlgorithm -Default $script:HashAlgorithm.XXHASH -ExplicitInput $script:HashAlgorithm.SHA256 -ExplicitExpected $script:HashAlgorithm.SHA256 -Minimum $script:SettingsMinHashAlgorithm -Maximum $script:SettingsMaxHashAlgorithm -BoundsOrder 1
-    New-SettingCase ProcessPriority -Default 1 -ExplicitInput 2 -ExplicitExpected 2 -Minimum 0 -Maximum 2 -BoundsOrder 2
-    New-SettingCase UserDefinedCleanupCount -Section Cleanups -Entry Count -Default 0 -ExplicitInput 12 -ExplicitExpected 12
-    New-SettingCase FilteringSizeComparison -Default 0 -ExplicitInput 1 -ExplicitExpected 1 -Minimum 0 -Maximum 1
-    New-SettingCase FilteringMaxAgeDays -Default 0 -ExplicitInput 14 -ExplicitExpected 14
-    New-SettingCase FilteringMaxAgeComparison -Default 1 -ExplicitInput 0 -ExplicitExpected 0 -Minimum 0 -Maximum 1
-    New-SettingCase LargeFileCount -Default 50 -ExplicitInput 123 -ExplicitExpected 123 -Minimum $script:SettingsMinLargeFileCount -Maximum $script:SettingsMaxBoundedCount -BoundsOrder 3
-    New-SettingCase MinimizeViewThreshold -ExplicitInput 42 -ExplicitExpected 42 -Minimum $script:SettingsMinMinimizeViewThreshold -Maximum $script:SettingsMaxBoundedCount -BoundsOrder 4
-    New-SettingCase PermsExcludeRegex -Section PermissionsView -Entry ExcludeRegex -Default '' -ExplicitInput '^BUILTIN\\Users$' -ExplicitExpected '^BUILTIN\\Users$'
-    New-SettingCase ScanningThreads -Default 4 -ExplicitInput 7 -ExplicitExpected 7 -Minimum $script:SettingsMinScanningThreads -Maximum $script:SettingsMaxScanningThreads -BoundsOrder 5
-    New-SettingCase DarkMode -Minimum $script:SettingsMinDarkMode -Maximum $script:SettingsMaxDarkMode -BoundsOrder 6
-    New-SettingCase FontSizePercent -Default 0 -ExplicitInput 150 -ExplicitExpected 150 -Minimum $script:SettingsMinFontSizePercent -Maximum $script:SettingsMaxFontSizePercent -BoundsOrder 14
-    New-SettingCase ToolBarSizePercent -Default 0 -ExplicitInput 150 -ExplicitExpected 150 `
-        -Minimum $script:SettingsMinToolBarSizePercent -Maximum $script:SettingsMaxToolBarSizePercent -BoundsOrder 15
-    New-SettingCase TreeMapFolderFramesDrawThreshold -Section TreeMapView -Default $script:SettingsDefaultTreeMapFolderFramesDrawThreshold -ExplicitInput 17 -ExplicitExpected 17 -Minimum $script:SettingsMinTreeMapFolderFramesDrawThreshold -Maximum $script:SettingsMaxTreeMapFolderFramesDrawThreshold -BoundsOrder 10
-    New-SettingCase SelectDrivesRadio -Section DriveSelect -Default 0 -ExplicitInput 2 -ExplicitExpected 2 -Minimum $script:SettingsMinSelectDrivesRadio -Maximum $script:SettingsMaxSelectDrivesRadio -BoundsOrder 7
-    New-SettingCase FolderHistoryCount -Section DriveSelect -Default 10 -ExplicitInput 3 -ExplicitExpected 3 -Minimum $script:SettingsMinFolderHistoryCount -Maximum $script:SettingsMaxFolderHistoryCount -BoundsOrder 8
-    New-SettingCase SelectDrivesDrives -Section DriveSelect -ExplicitInput 'C:\|D:\' -ExplicitExpected @('C:\', 'D:\') -Array
-    New-SettingCase SelectDrivesFolder -Section DriveSelect -ExplicitInput 'C:\Alpha|\\server\share\Beta' -ExplicitExpected @('C:\Alpha', '\\server\share\Beta') -Array
-    New-SettingCase @('SearchWholePhrase', 'SearchRegex', 'SearchCase') -Section SearchView -ExplicitInput 1 -ExplicitExpected $true
-    New-SettingCase SearchTerm -Section SearchView -ExplicitInput "alpha${recordSeparator}beta" -ExplicitExpected "alpha`r`nbeta" -ExplicitName 'SearchTerm record separator decoding'
-)
-
-function Prepare-ScanTrees {
-    if (Test-Path -LiteralPath $scanRoot) {
-        Clear-TestAttributes -Path $scanRoot
-        Remove-Item -LiteralPath $scanRoot -Recurse -Force
-    }
-    if (Test-Path -LiteralPath $dupeRoot) {
-        Remove-Item -LiteralPath $dupeRoot -Recurse -Force
-    }
-    New-Item -ItemType Directory -Force -Path $scanRoot, $dupeRoot | Out-Null
-
-    New-TestFile -Path (Join-Path $scanRoot 'visible.txt') -Size 64
-    New-TestFile -Path (Join-Path $scanRoot 'hidden-file.txt') -Size 64
-    New-TestFile -Path (Join-Path $scanRoot 'protected-file.txt') -Size 64
-
-    $hiddenDir = Join-Path $scanRoot 'hidden-dir'
-    $protectedDir = Join-Path $scanRoot 'protected-dir'
-    New-Item -ItemType Directory -Force -Path $hiddenDir, $protectedDir | Out-Null
-    New-TestFile -Path (Join-Path $hiddenDir 'inside-hidden.txt') -Size 64
-    New-TestFile -Path (Join-Path $protectedDir 'inside-protected.txt') -Size 64
-
-    Add-FileAttributes -Path (Join-Path $scanRoot 'hidden-file.txt') -Attributes ([System.IO.FileAttributes]::Hidden)
-    Add-FileAttributes -Path (Join-Path $scanRoot 'protected-file.txt') -Attributes ([System.IO.FileAttributes]::Hidden -bor [System.IO.FileAttributes]::System)
-    Add-FileAttributes -Path $hiddenDir -Attributes ([System.IO.FileAttributes]::Hidden)
-    Add-FileAttributes -Path $protectedDir -Attributes ([System.IO.FileAttributes]::Hidden -bor [System.IO.FileAttributes]::System)
-
-    $dupeBytes = [byte[]]::new(2 * 1024 * 1024)
-    for ($i = 0; $i -lt $dupeBytes.Length; $i++) {
-        $dupeBytes[$i] = [byte] (($i % 251) + 1)
-    }
-    [System.IO.File]::WriteAllBytes((Join-Path $dupeRoot 'duplicate-a.bin'), $dupeBytes)
-    [System.IO.File]::WriteAllBytes((Join-Path $dupeRoot 'duplicate-b.bin'), $dupeBytes)
-    New-TestFile -Path (Join-Path $dupeRoot 'unique.bin') -Size (2 * 1024 * 1024) -Seed 83
-
-    $linkInfo = [ordered] @{
-        Created = $false
-        FileLink = Join-Path $scanRoot 'file-link.bin'
-        DirectoryLink = Join-Path $scanRoot 'dir-link'
-        LinkedChild = Join-Path $scanRoot 'dir-link\target-child.txt'
-    }
-
-    $targetDir = Join-Path $scanRoot 'link-target'
-    New-Item -ItemType Directory -Force -Path $targetDir | Out-Null
-    New-TestFile -Path (Join-Path $scanRoot 'file-link-target.bin') -Size 64 -Seed 99
-    New-TestFile -Path (Join-Path $targetDir 'target-child.txt') -Size 64 -Seed 101
-    try {
-        New-Item -ItemType SymbolicLink -Path $linkInfo.FileLink -Target (Join-Path $scanRoot 'file-link-target.bin') -ErrorAction Stop | Out-Null
-        New-Item -ItemType SymbolicLink -Path $linkInfo.DirectoryLink -Target $targetDir -ErrorAction Stop | Out-Null
-        $linkInfo.Created = $true
-    }
-    catch {
-        $linkInfo.Created = $false
-        $linkInfo.Error = $_.Exception.Message
-    }
-
-    [pscustomobject] $linkInfo
-}
-
-$sourceExe = $ExePath
-$suiteSucceeded = $false
-
-try {
-    if (Test-Path -LiteralPath $workRoot) {
-        Remove-TestBuildArtifacts
-    }
-    New-Item -ItemType Directory -Force -Path $workRoot, $runRoot | Out-Null
-
-    # Auto-build the instrumented (/DWDS_SETTINGS_TEST) binary when possible.
-    # If a prebuilt one was supplied, use it; if MSBuild is unavailable, skip the
-    # whole suite rather than fail (no opt-in switch required).
-    if ($SettingsExePath) {
-        $sourceExe = [System.IO.Path]::GetFullPath($SettingsExePath)
-        if (-not (Test-Path -LiteralPath $sourceExe)) {
-            Assert-Skip 'Settings' 'Instrumented settings-test exe' "Supplied -SettingsExePath not found: $sourceExe"
-            return
-        }
-        Write-ColoredLine "Using prebuilt settings-test exe: $sourceExe" Cyan
-    }
-    else {
-        $msbuild = $null
-        try { $msbuild = Find-MSBuild } catch { $msbuild = $null }
-        if (-not $msbuild) {
-            Assert-Skip 'Settings' 'Instrumented settings-test build' 'MSBuild not found; pass -SettingsExePath to test a prebuilt settings-test binary'
-            return
-        }
-        Write-ColoredLine "Copying isolated source tree to: $sourceRoot" Cyan
-        Copy-SourceTreeForBuild -Source $repoRoot -Destination $sourceRoot
-        Add-SettingsTestHarness -Source $sourceRoot
-        $sourceExe = Build-SettingsTestExecutable
-    }
-
-    if (-not (Test-Path -LiteralPath $sourceExe)) {
-        throw "WinDirStat settings-test executable was not found: $sourceExe"
-    }
-
-    $testExe = Join-Path $runRoot 'WinDirStat.exe'
-    Copy-Item -LiteralPath $sourceExe -Destination $testExe -Force
-
-    $linkInfo = Prepare-ScanTrees
-    if ($linkInfo.Created) {
-        Write-ColoredLine 'Prepared symbolic link scan fixtures.' DarkGray
-    }
-    else {
-        Write-ColoredLine "Symbolic link fixtures unavailable; symlink behavior will be reported as a warning. $($linkInfo.Error)" Yellow
-    }
-
-    $results = [System.Collections.Generic.List[pscustomobject]]::new()
-
-    [void] $results.Add((Invoke-Scenario -Name 'Inventory_NonVisualSettingsClassified' -Behavior 'Every persisted setting in the Options files should either be covered here, covered by the filtering suite, or deliberately classified as visual/UI state.' -Body {
-        param($ctx)
-
-        $defined = @(Get-DefinedSettingNames)
-        $classified = @($filteringSettings + $visualSettings + $settingCases.Name + 'LanguageId' |
-            Sort-Object -Unique)
-        $unclassified = @($defined | Where-Object { $_ -notin $classified })
-        $staleClassifications = @($classified | Where-Object { $_ -notin $defined })
-
-        Assert-SetEqual -Context $ctx -Name 'Options files unclassified settings' -Actual $unclassified -Expected @()
-        foreach ($stale in $staleClassifications) {
-            Add-Warning -Context $ctx -Message "Classification '$stale' no longer appears in the Options files."
-        }
-    }))
-
-    [void] $results.Add((Invoke-Scenario -Name 'Defaults_LoadAndDerivedBehavior' -Behavior 'Default non-visual settings should load with expected values, no custom cleanups, and default reparse following restrictions.' -Body {
-        param($ctx)
-
-        $sections = [ordered] @{}
-        $dump = Invoke-SettingsDump -Exe $testExe -Sections $sections -Name 'Defaults_LoadAndDerivedBehavior'
-        $s = $dump.Dump
-
-        Assert-SettingCases $ctx $s $settingCases Default
-        Assert-True $ctx 'LanguageId is available' ([int] $s.LanguageId -in @($s.LanguageList))
-        Assert-EqualCases $ctx @(
-            'Reparse none follows', $s.ReparseFollowing.None, $true; 'Reparse mount default blocked', $s.ReparseFollowing.MountPoint, $false; 'Reparse symlink default blocked', $s.ReparseFollowing.SymbolicLink, $false; 'Reparse junction default blocked', $s.ReparseFollowing.Junction, $false; 'Reparse other default follows', $s.ReparseFollowing.OtherReparsePoint, $true; 'UserDefinedCleanups count', @($s.UserDefinedCleanups).Count, 0
+    function Build-SettingsTestExecutable {
+        $msbuild = Find-MSBuild
+        $solution = Join-Path $sourceRoot 'windirstat.sln'
+        $buildArgs = @(
+            $solution, '/m:1', '/v:minimal', '/p:Configuration=Release', "/p:Platform=$Platform", "/p:TargetName=$targetName",
+            '/p:ExternalCompilerOptions=/DWDS_SETTINGS_TEST'
         )
 
-        $dump
-    }))
-
-    [void] $results.Add((Invoke-Scenario -Name 'ExplicitValues_LoadExactly' -Behavior 'Every non-visual setting with a stable direct representation should load from portable INI, including strings, vectors, and cleanup definitions.' -Body {
-        param($ctx)
-
-        $sections = New-BaseIniSections
-        Set-SettingCaseInputs $sections $settingCases
-        $sections['Cleanups\UserDefinedCleanup00'] = [ordered] @{
-            Title = 'Custom cleanup'
-            CommandLine = "echo %p${recordSeparator}echo %sn"
-            Enable = 1
-            VirginTitle = 0
-            WorksForDrives = 1
-            WorksForDirectories = 1
-            WorksForFiles = 1
-            WorksForUncPaths = 1
-            RecurseIntoSubdirectories = 1
-            AskForConfirmation = 1
-            ShowConsoleWindow = 1
-            WaitForCompletion = 1
-            RefreshPolicy = 2
-        }
-        $sections['Cleanups\UserDefinedCleanup01'] = [ordered] @{
-            Title = ''
-            VirginTitle = 1
-        }
-        $sections['Cleanups\UserDefinedCleanup11'] = [ordered] @{
-            Title = 'Cleanup beyond accelerator range'
-            Enable = 1
-            VirginTitle = 0
-        }
-        $sections['Cleanups\UserDefinedCleanup99'] = [ordered] @{
-            Title = 'Stale cleanup outside count'
-            Enable = 1
-            VirginTitle = 0
+        Write-ColoredLine "Building $targetName from isolated source copy..." Cyan
+        $buildOutput = @(& $msbuild @buildArgs 2>&1)
+        $buildExitCode = $LASTEXITCODE
+        if ($buildExitCode -ne 0) {
+            $buildOutput | ForEach-Object { Write-Host $_ -ForegroundColor Yellow }
+            throw "MSBuild failed with exit code $buildExitCode."
         }
 
-        $dump = Invoke-SettingsDump -Exe $testExe -Sections $sections -Name 'ExplicitValues_LoadExactly'
-        $s = $dump.Dump
-
-        Assert-SettingCases $ctx $s $settingCases ExplicitExpected
-        Assert-EqualCases $ctx @(
-            'Cleanup 00 title', $s.UserDefinedCleanups[0].Title, 'Custom cleanup'; 'Cleanup 00 command line', $s.UserDefinedCleanups[0].CommandLine, "echo %p`r`necho %sn"; 'Cleanup 00 enabled', $s.UserDefinedCleanups[0].Enabled, $true; 'Cleanup 00 works for drives', $s.UserDefinedCleanups[0].WorksForDrives, $true
-            'Cleanup 00 works for directories', $s.UserDefinedCleanups[0].WorksForDirectories, $true; 'Cleanup 00 works for files', $s.UserDefinedCleanups[0].WorksForFiles, $true; 'Cleanup 00 works for UNC paths', $s.UserDefinedCleanups[0].WorksForUncPaths, $true; 'Cleanup 00 recurse', $s.UserDefinedCleanups[0].RecurseIntoSubdirectories, $true
-            'Cleanup 00 ask', $s.UserDefinedCleanups[0].AskForConfirmation, $true; 'Cleanup 00 console', $s.UserDefinedCleanups[0].ShowConsoleWindow, $true; 'Cleanup 00 wait', $s.UserDefinedCleanups[0].WaitForCompletion, $true; 'Cleanup 00 refresh policy', $s.UserDefinedCleanups[0].RefreshPolicy, 2
-        )
-        Assert-True $ctx 'Cleanup 01 virgin title localized' (![string]::IsNullOrWhiteSpace($s.UserDefinedCleanups[1].Title))
-        Assert-EqualCases $ctx @(
-            'Arbitrary cleanup count', @($s.UserDefinedCleanups).Count, 12
-            'Cleanup 11 title', $s.UserDefinedCleanups[11].Title, 'Cleanup beyond accelerator range'
-            'Cleanup 11 enabled', $s.UserDefinedCleanups[11].Enabled, $true
-        )
-        Assert-EqualCases $ctx @(
-            'Reparse mount allowed', $s.ReparseFollowing.MountPoint, $true; 'Reparse symlink allowed', $s.ReparseFollowing.SymbolicLink, $true; 'Reparse junction allowed', $s.ReparseFollowing.Junction, $true
-        )
-
-        $dump
-    }))
-
-    [void] $results.Add((Invoke-Scenario -Name 'LegacyCleanups_MigrateWithoutCount' `
-        -Behavior 'Configured cleanup slots from releases before Cleanups\Count should load and acquire a count.' `
-        -Body {
-        param($ctx)
-
-        $sections = New-BaseIniSections
-        $sections['Cleanups\UserDefinedCleanup03'] = [ordered] @{
-            Title = 'Legacy configured cleanup'
-            CommandLine = 'cmd /c echo legacy'
-            Enable = 1
-            VirginTitle = 0
-            WorksForFiles = 1
-            RefreshPolicy = 1
-        }
-        $sections['Cleanups\UserDefinedCleanup05'] = [ordered] @{
-            Title = 'Legacy custom-title-only cleanup'
-            VirginTitle = 0
-        }
-        $sections['Cleanups\UserDefinedCleanup09'] = [ordered] @{
-            Title = 'Legacy trailing default cleanup'
-            VirginTitle = 1
+        $builtExe = Join-Path $sourceRoot "build\$targetName.exe"
+        if (!(Test-Path -LiteralPath $builtExe)) {
+            throw "Build succeeded but did not create expected executable: $builtExe"
         }
 
-        $first = Invoke-SettingsDump -Exe $testExe -Sections $sections `
-            -Name 'LegacyCleanups_MigrateWithoutCount' -Save
-        Assert-EqualCases $ctx @(
-            'Migration retains slots through the last configured cleanup',
-                @($first.Dump.UserDefinedCleanups).Count, 6
-            'Migration records the inferred cleanup count', $first.Dump.UserDefinedCleanupCount, 6
-            'Migration preserves the configured title',
-                $first.Dump.UserDefinedCleanups[3].Title, 'Legacy configured cleanup'
-            'Migration preserves the configured command',
-                $first.Dump.UserDefinedCleanups[3].CommandLine, 'cmd /c echo legacy'
-            'Migration preserves the configured refresh policy',
-                $first.Dump.UserDefinedCleanups[3].RefreshPolicy, 1
-            'Migration preserves a custom-title-only cleanup',
-                $first.Dump.UserDefinedCleanups[5].Title, 'Legacy custom-title-only cleanup'
-        )
-        Assert-True $ctx 'Migration preserves the enabled state' $first.Dump.UserDefinedCleanups[3].Enabled
-        Assert-True $ctx 'Migration preserves file applicability' $first.Dump.UserDefinedCleanups[3].WorksForFiles
-        $savedLines = [System.IO.File]::ReadAllLines($first.RunnerIniPath)
-        Assert-True $ctx 'Migration persists the inferred cleanup count' ($savedLines -ccontains 'Count=6')
+        Write-ColoredLine "Build complete: $builtExe" Green
+        return $builtExe
+    }
 
-        $roundTrip = Invoke-SettingsReload $ctx $testExe $first
-        Assert-Equal $ctx 'Reload uses the migrated cleanup count' @($roundTrip.Dump.UserDefinedCleanups).Count 6
-        Assert-Equal $ctx 'Reload preserves the migrated cleanup' `
-            $roundTrip.Dump.UserDefinedCleanups[3].Title 'Legacy configured cleanup'
-        Assert-Equal $ctx 'Reload preserves the custom-title-only cleanup' `
-            $roundTrip.Dump.UserDefinedCleanups[5].Title 'Legacy custom-title-only cleanup'
-
-        $roundTrip
-    }))
-
-    [void] $results.Add((Invoke-Scenario -Name 'DynamicCleanups_ExplicitZeroIgnoresLegacySlots' `
-        -Behavior 'An explicit zero count should remain authoritative when obsolete fixed cleanup sections remain.' `
-        -Body {
-        param($ctx)
-
-        $sections = New-BaseIniSections
-        Set-IniValue $sections 'Cleanups' 'Count' 0
-        Set-IniValue $sections 'Cleanups\UserDefinedCleanup00' 'CommandLine' 'cmd /c echo stale'
-        $dump = Invoke-SettingsDump -Exe $testExe -Sections $sections `
-            -Name 'DynamicCleanups_ExplicitZeroIgnoresLegacySlots'
-        Assert-Equal $ctx 'Explicit zero cleanup count remains empty' @($dump.Dump.UserDefinedCleanups).Count 0
-
-        $dump
-    }))
-
-    [void] $results.Add((Invoke-Scenario -Name 'DynamicCleanups_SaveRoundTrip' `
-        -Behavior 'A cleanup added beyond the accelerator range should persist after rebuilding the dynamic setting collection.' `
-        -Body {
-        param($ctx)
-
-        $sections = New-BaseIniSections
-        Set-IniValue $sections 'Cleanups' 'Count' 12
-        $first = Invoke-SettingsDump -Exe $testExe -Sections $sections `
-            -Name 'DynamicCleanups_SaveRoundTrip' -MutateCleanups -Save
-        Assert-Equal $ctx 'Mutation grows cleanup collection beyond twelve' `
-            (@($first.Dump.UserDefinedCleanups).Count) 13
-        Assert-Equal $ctx 'Mutation creates cleanup beyond accelerator range' `
-            $first.Dump.UserDefinedCleanups[12].Title 'Saved cleanup beyond accelerator range'
-
-        $roundTrip = Invoke-SettingsReload $ctx $testExe $first
-        Assert-Equal $ctx 'Reload preserves dynamic cleanup count' `
-            (@($roundTrip.Dump.UserDefinedCleanups).Count) 13
-        Assert-Equal $ctx 'Reload preserves cleanup beyond accelerator range' `
-            $roundTrip.Dump.UserDefinedCleanups[12].Title 'Saved cleanup beyond accelerator range'
-        Assert-True $ctx 'Reload preserves cleanup enabled state' $roundTrip.Dump.UserDefinedCleanups[12].Enabled
-
-        $roundTrip
-    }))
-
-    [void] $results.Add((Invoke-Scenario -Name 'Portable_LongMultilineFilteringRoundTrip' `
-        -Behavior 'Issue #253: portable settings must round-trip a multiline directory exclusion list longer than 8K.' `
-        -Body {
-        param($ctx)
-
-        $paths = @(0..511 | ForEach-Object { 'C:\Excluded\Directory-{0:D4}' -f $_ })
-        $expected = $paths -join "`r`n"
-        $persisted = $paths -join $recordSeparator
-        Assert-True $ctx 'Portable exclusion fixture exceeds the former 8K buffer' ($persisted.Length -gt 8192)
-
-        $sections = New-BaseIniSections
-        Set-IniValue $sections 'DriveSelect' 'FilteringExcludeDirs' $persisted
-        $first = Invoke-SettingsDump -Exe $testExe -Sections $sections `
-            -Name 'Portable_LongMultilineFilteringRoundTrip' -Save
-        Assert-True $ctx 'Initial long multiline exclusion load is exact' `
-            ($first.Dump.FilteringExcludeDirs -ceq $expected)
-
-        $savedLines = [System.IO.File]::ReadAllLines($first.RunnerIniPath)
-        $savedLine = $savedLines |
-            Where-Object { $_.StartsWith('FilteringExcludeDirs=', [StringComparison]::Ordinal) } |
-            Select-Object -First 1
-        Assert-True $ctx 'Portable INI stores all exclusion lines on one record' `
-            ($savedLine -ceq "FilteringExcludeDirs=$persisted")
-        Assert-True $ctx 'Portable INI contains no orphaned exclusion lines' (
-            @($savedLines | Where-Object { $paths -ccontains $_ }).Count -eq 0)
-
-        $roundTrip = Invoke-SettingsReload $ctx $testExe $first
-        Assert-True $ctx 'Reload preserves every long exclusion line exactly' `
-            ($roundTrip.Dump.FilteringExcludeDirs -ceq $expected)
-
-        $roundTrip
-    }))
-
-    [void] $results.Add((Invoke-Scenario -Name 'GraphPaneStyle_IgnoresLegacySettings' `
-        -Behavior 'Former graph-selection flags and out-of-range treemap values should have no migration behavior.' `
-        -Body {
-        param($ctx)
-
-        Invoke-SettingsProbeCases $ctx @(
-            @{ Name = 'LegacyFlameGraph'; Values = @('Options', 'UseFlameGraph', 1, 'TreeMapView', 'TreeMapStyle', 1); Expected = @('Legacy flame flag ignored', 'GraphPaneStyle', 0, 'Independent treemap style preserved', 'TreeMapStyle', 1) }
-            @{ Name = 'LegacySunburst'; Values = @('Options', 'UseFlameGraph', 1, 'Options', 'UseSunburst', 1); Expected = @('Legacy graph flags ignored', 'GraphPaneStyle', 0) }
-            @{ Name = 'OutOfRangeTreemapStyle'; Values = @('TreeMapView', 'TreeMapStyle', 5); Expected = @('Combined graph value ignored', 'GraphPaneStyle', 0, 'Out-of-range treemap style clamps normally', 'TreeMapStyle', $script:SettingsMaxTreeMapStyle) }
-        )
-    }))
-
-    [void] $results.Add((Invoke-Scenario -Name 'Bounds_ClampLowValues' -Behavior 'Out-of-range low numeric settings should clamp to their declared minimums instead of poisoning runtime state.' -Body {
-        param($ctx)
-
-        Invoke-SettingsBounds $ctx Low
-    }))
-
-    [void] $results.Add((Invoke-Scenario -Name 'Bounds_ClampHighValues' -Behavior 'Out-of-range high numeric settings should clamp to their declared maximums.' -Body {
-        param($ctx)
-
-        Invoke-SettingsBounds $ctx High
-    }))
-
-    [void] $results.Add((Invoke-Scenario -Name 'TextScale_NormalizesReservedValues' `
-        -Behavior ('Nonzero font and toolbar sizes below 100 should normalize to the minimum explicit ' +
-            'percentage.') -Body {
-        param($ctx)
-
-        Invoke-SettingsProbeCases $ctx @(
-            @{ Name = 'ReservedFontSize'; Values = @('Options', 'FontSizePercent', 50); Expected = @('Font size', 'FontSizePercent', 100) }
-            @{ Name = 'ReservedToolBarSize'; Values = @('Options', 'ToolBarSizePercent', 50); Expected = @('Toolbar size', 'ToolBarSizePercent', 100) }
-        )
-    }))
-
-    [void] $results.Add((Invoke-Scenario -Name 'Item_PercentageModesAndPausedTime' `
-        -Behavior ('Issues #227/#381/#455/#654: percentages and proportion sorting honor display modes; elapsed ' +
-            'time excludes suspension.') `
-        -Body {
-        param($ctx)
-
-        $dump = Invoke-SettingsDump -Exe $testExe -Sections (New-BaseIniSections) `
-            -Name 'Item_PercentageModesAndPausedTime' -ItemProbe
-        $probe = $dump.Dump.ItemProbe
-
-        Assert-EqualCases $ctx @(
-            'Physical relative fraction', $probe.PhysicalRelativeBasisPoints, 2500
-            'Physical absolute fraction', $probe.PhysicalAbsoluteBasisPoints, 1000
-            'Physical treemap size', $probe.PhysicalTreeMapSize, 100
-            'Physical read-job order without Pacman', $probe.PhysicalReadJobOrder, -1
-            'Physical size order with Pacman', $probe.PhysicalSizeProportionOrder, 1
-            'Logical relative fraction', $probe.LogicalRelativeBasisPoints, 5000
-            'Logical absolute fraction', $probe.LogicalAbsoluteBasisPoints, 2500
-            'Logical treemap size', $probe.LogicalTreeMapSize, 500
-            'Logical size order with Pacman', $probe.LogicalSizeProportionOrder, -1
-            'Logical read-job order without Pacman', $probe.LogicalReadJobOrder, 1
-        )
-        Assert-BooleanCases $ctx @(
-            'Drive names remain valid after updates', $probe.DriveNameUpdates, $true
-            'Destroyed controls release visible state', $probe.ViewStatesCleared, $true
-            'Destroying one control preserves another', $probe.OtherControlPreserved, $true
-            'Visibility survives concurrent animation updates', $probe.ConcurrentVisualUpdates, $true
-            'Maximum-length item name preserved', $probe.LongItemNameMatches, $true
-            'Empty item name preserved', $probe.EmptyItemNameMatches, $true
-            'Hardlink snapshot name preserved', $probe.LinkedItemNameMatches, $true
-            'Directory trailing slash trimmed', $probe.TrailingSlashTrimmed, $true
-            'Oversized item name rejected', $probe.OversizedNameRejected, $true
-            'Physical relative percentage text', $probe.PhysicalRelativeTextMatches, $true
-            'Physical absolute percentage text', $probe.PhysicalAbsoluteTextMatches, $true
-            'Logical relative percentage text', $probe.LogicalRelativeTextMatches, $true
-            'Logical absolute percentage text', $probe.LogicalAbsoluteTextMatches, $true
+    function Invoke-SettingsDump {
+        param(
+            [Parameter(Mandatory)] [string] $Exe,
+            [Parameter(Mandatory)] [System.Collections.Specialized.OrderedDictionary] $Sections,
+            [Parameter(Mandatory)] [string] $Name,
+            [switch] $ItemProbe,
+            [switch] $Save,
+            [switch] $MutateCleanups
         )
 
-        Assert-Equal $ctx 'Paused clock remains frozen' `
-            ([long] $probe.PausedAfter) ([long] $probe.PausedBefore)
-        $resumeDelta = [long] $probe.ResumedTicks - [long] $probe.PausedAfter
-        Assert-True $ctx 'Resuming preserves elapsed time' ($resumeDelta -ge 0 -and $resumeDelta -le 1)
-        Assert-Equal $ctx 'Completed time excludes paused interval' `
-            ([long] $probe.CompletedTicks) ([long] $probe.ResumedTicks)
+        $safeName = $Name -replace '[^A-Za-z0-9_.-]', '_'
+        $scenarioRoot = Join-Path $workRoot $safeName
+        New-Item -ItemType Directory -Force -Path $scenarioRoot | Out-Null
+        $scenarioIni = Join-Path $scenarioRoot 'WinDirStat.ini'
+        $runnerIni = Join-Path $runRoot 'WinDirStat.ini'
+        $jsonPath = Join-Path $scenarioRoot 'settings.json'
 
-        $dump
-    }))
+        Write-PortableIni -Path $scenarioIni -Sections $Sections
+        Copy-Item -LiteralPath $scenarioIni -Destination $runnerIni -Force
+        if (Test-Path -LiteralPath $jsonPath) { Remove-Item -LiteralPath $jsonPath -Force }
 
-    [void] $results.Add((Invoke-Scenario -Name 'Locale_UsesConfiguredLanguageWhenRequested' `
-        -Behavior ('Formatting and runtime resource lookup should honor configured Dutch and Norwegian locales, ' +
-            'while the Windows-locale option should retain its sentinel.') -Body {
-        param($ctx)
-
-        Invoke-SettingsProbeCases $ctx @(
-            @{ Name = 'Locale_ConfiguredLanguage'; Values = @('Options', 'LanguageId', 7, 'Options', 'UseWindowsLocaleSetting', 0); Expected = @('Configured locale LCID', 'LocaleForFormatting', 7, 'Configured language id', 'LanguageId', 7) }
-            @{ Name = 'Locale_WindowsDefault'; Values = @('Options', 'LanguageId', 7, 'Options', 'UseWindowsLocaleSetting', 1); Expected = @('Windows locale sentinel', 'LocaleForFormatting', $script:WindowsLocaleUserDefaultLcid) }
-            @{ Name = 'Locale_DutchUtf8'; Values = @('Options', 'LanguageId', 19, 'Options', 'UseWindowsLocaleSetting', 0); Expected = @('Dutch locale LCID', 'LocaleForFormatting', 19, 'Dutch language id', 'LanguageId', 19, 'Dutch UTF-8 resource', 'DuplicateScanLabel', 'Scannen op duplicaatbestanden (beïnvloedt de prestaties)') }
-            @{ Name = 'Locale_NorwegianBokmal'; Values = @('Options', 'LanguageId', 31764, 'Options', 'UseWindowsLocaleSetting', 0); Expected = @('Norwegian locale LCID', 'LocaleForFormatting', 31764, 'Norwegian language id', 'LanguageId', 31764, 'Norwegian runtime resource', 'DuplicateScanLabel', 'Sammenlign filer for duplikater (påvirker ytelsen)') }
-        )
-    }))
-
-    [void] $results.Add((Invoke-Scenario -Name 'Localization_SourceIntegrity' `
-        -Behavior ('Packaged languages must be strict UTF-8, match English keys/placeholders, and carry ' +
-            'unique MSI culture metadata.') -Body {
-        param($ctx)
-
-        $languageRoot = Join-Path $repoRoot 'windirstat\res\langs'
-        $languageFiles = @(Get-ChildItem -LiteralPath $languageRoot -Filter 'lang_*.txt' | Sort-Object Name)
-        $strictUtf8 = [System.Text.UTF8Encoding]::new($false, $true)
-        $maps = @{}
-        $decodeErrors = [System.Collections.Generic.List[string]]::new()
-        $duplicateErrors = [System.Collections.Generic.List[string]]::new()
-
-        foreach ($file in $languageFiles) {
-            try {
-                $text = $strictUtf8.GetString([System.IO.File]::ReadAllBytes($file.FullName)).TrimStart(
-                    [char] 0xFEFF)
-            }
-            catch {
-                [void] $decodeErrors.Add("$($file.Name): $($_.Exception.Message)")
-                continue
-            }
-
-            $entries = @{}
-            foreach ($line in $text -split "`r?`n") {
-                if ($line -notmatch '^([^#;=][^=]*)=(.*)$') { continue }
-                $key = $Matches[1].Trim()
-                if ($entries.ContainsKey($key)) {
-                    [void] $duplicateErrors.Add("$($file.Name): $key")
-                    continue
-                }
-                $entries[$key] = $Matches[2]
-            }
-            $maps[$file.Name] = $entries
-        }
-
-        Assert-True $ctx 'All language files decode as strict UTF-8' ($decodeErrors.Count -eq 0)
-        Assert-True $ctx 'Language files contain no duplicate resource keys' ($duplicateErrors.Count -eq 0)
-
-        $contractErrors = [System.Collections.Generic.List[string]]::new()
-        $placeholderErrors = [System.Collections.Generic.List[string]]::new()
-        $english = $maps['lang_en.txt']
-        $requiredKeys = @($english.Keys | Where-Object { $_ -cne 'IDS_sITEMS_SELECTED' })
-        foreach ($file in $languageFiles) {
-            if (!$maps.ContainsKey($file.Name)) { continue }
-            $entries = $maps[$file.Name]
-            $missing = @($requiredKeys | Where-Object { !$entries.ContainsKey($_) })
-            $extra = @($entries.Keys | Where-Object { !$english.ContainsKey($_) })
-            if ($missing.Count -gt 0 -or $extra.Count -gt 0) {
-                [void] $contractErrors.Add(
-                    "$($file.Name): missing=$($missing -join ','), extra=$($extra -join ',')")
-            }
-            foreach ($key in $requiredKeys) {
-                if (!$entries.ContainsKey($key)) { continue }
-                $englishCount = [regex]::Matches($english[$key], '\{[^{}]*\}').Count
-                $translatedCount = [regex]::Matches($entries[$key], '\{[^{}]*\}').Count
-                if ($englishCount -ne $translatedCount) {
-                    [void] $placeholderErrors.Add(
-                        "$($file.Name):$key expected=$englishCount actual=$translatedCount")
-                }
-            }
-        }
-        Assert-True $ctx 'Translations retain the English resource-key contract' ($contractErrors.Count -eq 0)
-        Assert-True $ctx 'Translations retain every formatting placeholder' ($placeholderErrors.Count -eq 0)
-
-        $cultureValues = @($maps.Values | ForEach-Object { $_['MSI_CULTURE'] })
-        $lcidValues = @($maps.Values | ForEach-Object { $_['MSI_LCID'] })
-        $validMetadata = $cultureValues.Count -eq $languageFiles.Count -and
-            @($cultureValues | Where-Object { [string]::IsNullOrWhiteSpace($_) }).Count -eq 0 -and
-            @($cultureValues | Select-Object -Unique).Count -eq $languageFiles.Count -and
-            @($lcidValues | Where-Object { $_ -notmatch '^\d+$' }).Count -eq 0 -and
-            @($lcidValues | Select-Object -Unique).Count -eq $languageFiles.Count
-        Assert-True $ctx 'Each language has unique MSI culture and LCID metadata' $validMetadata
-        Assert-Equal $ctx 'Dutch encoding regression text' `
-            $maps['lang_nl.txt']['IDS_DUPLICATES_SCAN'] `
-            'Scannen op duplicaatbestanden (beïnvloedt de prestaties)'
-        Assert-True $ctx 'Norwegian Bokmål resource uses lang_nb.txt' (
-            $maps.ContainsKey('lang_nb.txt') -and $maps['lang_nb.txt']['MSI_LCID'] -eq '1044')
-
-        [pscustomobject] @{ CommandLine = "Inspect $languageRoot"; ElapsedSeconds = 0 }
-    }))
-
-    [void] $results.Add((Invoke-Scenario -Name 'Localization_InstallerGeneration' `
-        -Behavior 'Issue #534: GenerateOnly should emit valid WiX localization for every packaged language.' `
-        -Body {
-        param($ctx)
-
-        $fixtureRoot = Join-Path $workRoot 'msi-generation'
-        $fixtureScriptRoot = Join-Path $fixtureRoot 'setup\msi'
-        $fixtureLanguageRoot = Join-Path $fixtureRoot 'windirstat\res\langs'
-        New-Item -ItemType Directory -Force -Path $fixtureScriptRoot, $fixtureLanguageRoot | Out-Null
-        Copy-Item -LiteralPath (Join-Path $repoRoot 'setup\msi\make-multilingual.ps1') `
-            -Destination $fixtureScriptRoot
-        Copy-Item -Path (Join-Path $repoRoot 'windirstat\res\langs\lang_*.txt') `
-            -Destination $fixtureLanguageRoot
-
-        $generator = Join-Path $fixtureScriptRoot 'make-multilingual.ps1'
-        $run = Invoke-ProcessWithTimeout -FileName ([Environment]::ProcessPath) `
-            -Arguments @('-NoProfile', '-File', $generator, '-GenerateOnly') -WorkingDirectory $fixtureScriptRoot
-        Assert-Equal $ctx 'GenerateOnly exits successfully' $run.ExitCode 0
-
-        $expected = @(Get-ChildItem -LiteralPath $fixtureLanguageRoot -Filter 'lang_*.txt' |
-            ForEach-Object { "WinDirStat_$($_.BaseName.Substring(5).ToLowerInvariant()).wxl" })
-        $wxlRoot = Join-Path $fixtureScriptRoot 'temp_wxl'
-        $actualFiles = @(Get-ChildItem -LiteralPath $wxlRoot -Filter '*.wxl')
-        Assert-SetEqual -Context $ctx -Name 'GenerateOnly emits one WXL per language' `
-            -Actual @($actualFiles.Name) -Expected $expected
-
-        $xmlErrors = @(foreach ($file in $actualFiles) {
-            try { [void] ([xml] [System.IO.File]::ReadAllText($file.FullName)) }
-            catch { "$($file.Name): $($_.Exception.Message)" }
-        })
-        Assert-True $ctx 'Generated WXL files are valid XML' ($xmlErrors.Count -eq 0)
-
-        [xml] $norwegianWxl = [System.IO.File]::ReadAllText((Join-Path $wxlRoot 'WinDirStat_nb.wxl'))
-        Assert-Equal $ctx 'Norwegian installer culture is emitted as Bokmål' `
-            $norwegianWxl.WixLocalization.Culture 'nb-NO'
-
-        [pscustomobject] @{ CommandLine = $run.CommandLine; ElapsedSeconds = $run.ElapsedSeconds }
-    }))
-
-    [void] $results.Add((Invoke-Scenario -Name 'FinderBasic_RemoteBufferContract' `
-        -Behavior 'Issue #631: UNC and mapped-drive enumeration must use the older-redirector-safe 64 KiB buffer.' `
-        -Body {
-        param($ctx)
-
-        $finderPath = Join-Path $repoRoot 'windirstat\FinderBasic.cpp'
-        $finderSource = [System.IO.File]::ReadAllText($finderPath)
-        $remoteBufferPattern = 'REMOTE_BUFFER_SIZE\s*=\s*static_cast<ULONG>\(64\s*\*\s*(?:1024|wds::Ki)\)'
-        Assert-True $ctx 'Remote directory buffer remains 64 KiB' `
-            ($finderSource -match $remoteBufferPattern)
-        Assert-True $ctx 'UNC paths classify as remote volumes' `
-            ($finderSource.Contains('m_context->IsRemoteVolume = m_isUncPath ||'))
-        Assert-True $ctx 'Mapped DRIVE_REMOTE paths classify as remote volumes' `
-            ($finderSource.Contains('GetDriveType(m_base.substr(0, 3).c_str()) == DRIVE_REMOTE'))
-        Assert-True $ctx 'Directory queries select the remote buffer contract' (
-            ([regex]::Matches(
-                $finderSource,
-                'm_context->IsRemoteVolume\s*\?\s*REMOTE_BUFFER_SIZE\s*:\s*LOCAL_BUFFER_SIZE'
-            )).Count -ge 2)
-
-        [pscustomobject] @{ CommandLine = "Inspect $finderPath"; ElapsedSeconds = 0 }
-    }))
-
-    [void] $results.Add((Invoke-Scenario -Name 'SearchSettings_DriveProbeMatching' -Behavior 'Search term, regex mode, case sensitivity, and whole-phrase settings should combine into the same probe matching behavior the app uses for searches.' -Body {
-        param($ctx)
-
-        Invoke-SettingsProbeCases $ctx @(
-            @{ Name = 'SearchSettings_GlobWholeCaseInsensitive'; Values = @('SearchView', 'SearchTerm', '*.LOG', 'SearchView', 'SearchRegex', 0, 'SearchView', 'SearchCase', 0, 'SearchView', 'SearchWholePhrase', 1); Expected = @('Glob lower match', 'SearchProbeMatches.LowerLog', $true, 'Glob upper match', 'SearchProbeMatches.UpperLog', $true, 'Glob notes no match', 'SearchProbeMatches.NotesTxt', $false) }
-            @{ Name = 'SearchSettings_RegexWholeCaseSensitive'; Values = @('SearchView', 'SearchTerm', '^Alpha\.LOG$', 'SearchView', 'SearchRegex', 1, 'SearchView', 'SearchCase', 1, 'SearchView', 'SearchWholePhrase', 1); Expected = @('Regex lower no match', 'SearchProbeMatches.LowerLog', $false, 'Regex upper match', 'SearchProbeMatches.UpperLog', $true) }
-            @{ Name = 'SearchSettings_Partial'; Values = @('SearchView', 'SearchTerm', 'target', 'SearchView', 'SearchRegex', 0, 'SearchView', 'SearchCase', 0, 'SearchView', 'SearchWholePhrase', 0); Expected = @('Partial search match', 'SearchProbeMatches.TargetSubstring', $true) }
-        )
-    }))
-
-    [void] $results.Add((Invoke-Scenario -Name 'Csv_AttributeExclusionSettings' -Behavior 'Hidden and protected file/directory exclusion settings should remove the correct paths from a real non-interactive scan.' -Body {
-        param($ctx)
-
-        $allExpected = @(
-            '', 'visible.txt', 'hidden-file.txt', 'protected-file.txt', 'hidden-dir', 'hidden-dir\inside-hidden.txt',
-            'protected-dir', 'protected-dir\inside-protected.txt', 'link-target', 'link-target\target-child.txt',
-            'file-link-target.bin'
-        ) | ForEach-Object { Normalize-ComparePath (Join-Path $scanRoot $_) }
-
-        $sections = New-BaseIniSections
-        $csv = Join-Path $workRoot 'attributes-all.csv'
-        Write-PortableIni -Path (Join-Path $runRoot 'WinDirStat.ini') -Sections $sections
-        $allRun = Invoke-WinDirStatCsv -Exe $testExe -Csv $csv -Root $scanRoot
-        $allPaths = @(Read-CsvPaths -Csv $csv | Where-Object {
-            Test-PathUnder -Path $_ -Root $scanRoot
-        })
-        foreach ($path in $allExpected) {
-            Assert-True $ctx "All attributes present: $path" ($path -in $allPaths)
-        }
-
-        Set-IniValues $sections @(
-            'Options', 'ExcludeHiddenFile', 1; 'Options', 'ExcludeProtectedFile', 1
-            'Options', 'ExcludeHiddenDirectory', 1; 'Options', 'ExcludeProtectedDirectory', 1
-        )
-        $csv = Join-Path $workRoot 'attributes-excluded.csv'
-        Write-PortableIni -Path (Join-Path $runRoot 'WinDirStat.ini') -Sections $sections
-        $excludedRun = Invoke-WinDirStatCsv -Exe $testExe -Csv $csv -Root $scanRoot
-        $excludedPaths = @(Read-CsvPaths -Csv $csv)
-        Assert-BooleanCases $ctx @(
-            'Visible file remains', ((Normalize-ComparePath (Join-Path $scanRoot 'visible.txt')) -in $excludedPaths), $true; 'Hidden file omitted', ((Normalize-ComparePath (Join-Path $scanRoot 'hidden-file.txt')) -in $excludedPaths), $false; 'Protected file omitted', ((Normalize-ComparePath (Join-Path $scanRoot 'protected-file.txt')) -in $excludedPaths), $false
-            'Hidden dir omitted', ((Normalize-ComparePath (Join-Path $scanRoot 'hidden-dir')) -in $excludedPaths), $false; 'Protected dir omitted', ((Normalize-ComparePath (Join-Path $scanRoot 'protected-dir')) -in $excludedPaths), $false
-        )
+        $arguments = @('/wds-settings-dump', $jsonPath)
+        if ($ItemProbe) { $arguments += '/wds-settings-item-probe' }
+        if ($Save) { $arguments += '/wds-settings-save' }
+        if ($MutateCleanups) { $arguments += '/wds-settings-mutate-cleanups' }
+        $run = Invoke-ProcessWithTimeout -FileName $Exe -Arguments $arguments -WorkingDirectory $runRoot
+        if ($run.ExitCode -ne 0) { throw "Settings dump exited with code $($run.ExitCode). StdErr: $($run.StdErr)" }
+        if (!(Test-Path -LiteralPath $jsonPath)) { throw "Settings dump did not create JSON output: $jsonPath" }
 
         [pscustomobject] @{
-            CommandLine = $excludedRun.CommandLine
-            ElapsedSeconds = [math]::Round($allRun.ElapsedSeconds + $excludedRun.ElapsedSeconds, 3)
+            Dump = Get-Content -LiteralPath $jsonPath -Raw -Encoding UTF8 | ConvertFrom-Json
+            CommandLine = $run.CommandLine; ExitCode = $run.ExitCode; ElapsedSeconds = $run.ElapsedSeconds
+            IniPath = $scenarioIni; RunnerIniPath = $runnerIni; JsonPath = $jsonPath
         }
-    }))
+    }
 
-    [void] $results.Add((Invoke-Scenario -Name 'Csv_SymbolicLinkSettings' -Behavior 'Directory symlink following and file symlink exclusion should be enforced in a real scan when symbolic links are available.' -Body {
-        param($ctx)
+    function Invoke-SettingsReload {
+        param([pscustomobject] $Context, [string] $Exe, [pscustomobject] $First)
 
-        if (!$linkInfo.Created) {
-            Add-Warning -Context $ctx -Message "Symbolic link fixtures could not be created on this machine: $($linkInfo.Error)"
-            return
-        }
-
-        $sections = New-BaseIniSections
-        Set-IniValues $sections @(
-            'Options', 'ExcludeSymbolicLinksDirectory', 0; 'Options', 'ExcludeSymbolicLinksFile', 0
-            'Options', 'ExcludeJunctions', 1; 'Options', 'ExcludeVolumeMountPoints', 1
-        )
-        $csv = Join-Path $workRoot 'symlinks-follow.csv'
-        Write-PortableIni -Path (Join-Path $runRoot 'WinDirStat.ini') -Sections $sections
-        $followRun = Invoke-WinDirStatCsv -Exe $testExe -Csv $csv -Root $scanRoot
-        $followPaths = @(Read-CsvPaths -Csv $csv)
-        Assert-BooleanCases $ctx @('File symlink included when allowed', ((Normalize-ComparePath $linkInfo.FileLink) -in $followPaths), $true; 'Directory symlink child included when following allowed', ((Normalize-ComparePath $linkInfo.LinkedChild) -in $followPaths), $true)
-
-        Set-IniValues $sections @('Options', 'ExcludeSymbolicLinksDirectory', 1; 'Options', 'ExcludeSymbolicLinksFile', 1)
-        $csv = Join-Path $workRoot 'symlinks-excluded.csv'
-        Write-PortableIni -Path (Join-Path $runRoot 'WinDirStat.ini') -Sections $sections
-        $excludeRun = Invoke-WinDirStatCsv -Exe $testExe -Csv $csv -Root $scanRoot
-        $excludePaths = @(Read-CsvPaths -Csv $csv)
-        Assert-BooleanCases $ctx @('File symlink omitted when excluded', ((Normalize-ComparePath $linkInfo.FileLink) -in $excludePaths), $false; 'Directory symlink node still visible', ((Normalize-ComparePath $linkInfo.DirectoryLink) -in $excludePaths), $true; 'Directory symlink child omitted when not following', ((Normalize-ComparePath $linkInfo.LinkedChild) -in $excludePaths), $false)
-
+        $jsonPath = $First.JsonPath -replace '\.json$', '-roundtrip.json'
+        if (Test-Path -LiteralPath $jsonPath) { Remove-Item -LiteralPath $jsonPath -Force }
+        $run = Invoke-ProcessWithTimeout -FileName $Exe -Arguments @('/wds-settings-dump', $jsonPath) `
+            -WorkingDirectory $runRoot
+        Assert-Equal $Context 'Reload exits successfully' $run.ExitCode 0
+        if (!(Test-Path -LiteralPath $jsonPath)) { throw "Settings reload did not create JSON output: $jsonPath" }
         [pscustomobject] @{
-            CommandLine = $excludeRun.CommandLine
-            ElapsedSeconds = [math]::Round($followRun.ElapsedSeconds + $excludeRun.ElapsedSeconds, 3)
+            Dump           = Get-Content -LiteralPath $jsonPath -Raw -Encoding UTF8 | ConvertFrom-Json
+            CommandLine    = $run.CommandLine
+            ElapsedSeconds = $First.ElapsedSeconds + $run.ElapsedSeconds
         }
-    }))
+    }
 
-    [void] $results.Add((Invoke-Scenario -Name 'Csv_OwnerColumnSetting' -Behavior 'ColumnVisibility should add the Owner column to the non-interactive CSV export when enabled and remove it when disabled.' -Body {
-        param($ctx)
-
-        $sections = New-BaseIniSections
-        Set-IniValue $sections 'FileTreeView' 'ColumnVisibility' '1,1,1,1,1,0,1,0,1,0,0'
-        $csv = Join-Path $workRoot 'owner-off.csv'
-        Write-PortableIni -Path (Join-Path $runRoot 'WinDirStat.ini') -Sections $sections
-        $offRun = Invoke-WinDirStatCsv -Exe $testExe -Csv $csv -Root $scanRoot
-        $offHeaders = @((Read-CsvRows -Csv $csv)[0].PSObject.Properties.Name)
-        Assert-False $ctx 'Owner header absent when disabled' ('Owner' -in $offHeaders)
-
-        Set-IniValue $sections 'FileTreeView' 'ColumnVisibility' '1,1,1,1,1,0,1,0,1,0,1'
-        $csv = Join-Path $workRoot 'owner-on.csv'
-        Write-PortableIni -Path (Join-Path $runRoot 'WinDirStat.ini') -Sections $sections
-        $onRun = Invoke-WinDirStatCsv -Exe $testExe -Csv $csv -Root $scanRoot
-        $onHeaders = @((Read-CsvRows -Csv $csv)[0].PSObject.Properties.Name)
-        Assert-True $ctx 'Owner header present when enabled' ('Owner' -in $onHeaders)
-
-        [pscustomobject] @{
-            CommandLine = $onRun.CommandLine
-            ElapsedSeconds = [math]::Round($offRun.ElapsedSeconds + $onRun.ElapsedSeconds, 3)
-        }
-    }))
-
-    [void] $results.Add((Invoke-Scenario -Name 'Duplicates_FileHashAlgorithm' -Behavior 'Each duplicate hash algorithm setting should produce hashes with the expected width in non-interactive duplicate CSV output.' -Body {
-        param($ctx)
-
-        $referenceFile = Join-Path $dupeRoot 'duplicate-a.bin'
-        $expectations = @(
-            @{ Algorithm = $script:HashAlgorithm.MD5;    Name = 'MD5';    ExpectedPrefix = (Get-FileHash -LiteralPath $referenceFile -Algorithm 'MD5').Hash.Substring(0, $script:DuplicateHashPrefixHexChars).ToLowerInvariant() }
-            @{ Algorithm = $script:HashAlgorithm.SHA1;   Name = 'SHA1';   ExpectedPrefix = (Get-FileHash -LiteralPath $referenceFile -Algorithm 'SHA1').Hash.Substring(0, $script:DuplicateHashPrefixHexChars).ToLowerInvariant() }
-            @{ Algorithm = $script:HashAlgorithm.SHA256; Name = 'SHA256'; ExpectedPrefix = (Get-FileHash -LiteralPath $referenceFile -Algorithm 'SHA256').Hash.Substring(0, $script:DuplicateHashPrefixHexChars).ToLowerInvariant() }
-            @{ Algorithm = $script:HashAlgorithm.SHA384; Name = 'SHA384'; ExpectedPrefix = (Get-FileHash -LiteralPath $referenceFile -Algorithm 'SHA384').Hash.Substring(0, $script:DuplicateHashPrefixHexChars).ToLowerInvariant() }
-            @{ Algorithm = $script:HashAlgorithm.SHA512; Name = 'SHA512'; ExpectedPrefix = (Get-FileHash -LiteralPath $referenceFile -Algorithm 'SHA512').Hash.Substring(0, $script:DuplicateHashPrefixHexChars).ToLowerInvariant() }
-            @{ Algorithm = $script:HashAlgorithm.XXHASH; Name = 'xxHash';  ExpectedPrefix = $null }
+    function Get-DefinedSettingNames {
+        $text = @('Options.h', 'Options.cpp' | ForEach-Object {
+                $path = Join-Path $repoRoot "windirstat\$_"
+                if (Test-Path -LiteralPath $path) { Get-Content -LiteralPath $path -Raw }
+            }) -join [Environment]::NewLine
+        $patterns = @(
+            'Setting<[^;\r\n]+>\s+COptions::(?<name>[A-Za-z0-9_]+)\s*[\(\[\{]',
+            '(?:inline\s+)?static(?:\s+inline)?\s+Setting<[^;\r\n]+>\s+(?<name>[A-Za-z0-9_]+)\s*[;=\{\[]'
         )
+        @($patterns | ForEach-Object {
+                [regex]::Matches($text, $_) | ForEach-Object { $_.Groups['name'].Value }
+            } | Sort-Object -Unique)
+    }
+
+    $filteringSettings = @(
+        'FilteringUseRegex',
+        'FilteringSizeMinimum',
+        'FilteringSizeUnits',
+        'FilteringSizeComparison',
+        'FilteringExcludeDirs',
+        'FilteringExcludeFiles',
+        'FilteringMaxAgeComparison',
+        'FilteringIncludeDirs',
+        'FilteringIncludeFiles'
+    )
+
+    $visualSettings = @(
+        'AboutWindowRect', 'ConfigPage', 'DarkMode', 'DriveSelectWindowRect', 'FileTreeColors', 'FileTreeColorCount',
+        'GroupUnregisteredTypes', 'LayoutPermutation', 'LayoutTopology', 'ListFullRowSelection',
+        'ListGrid', 'ListStripes', 'MainSplitterPos', 'MainWindowPlacement', 'MinimizeViewThreshold', 'PacmanAnimation',
+        'PermsColor', 'PermsColorAccount', 'PermsColorLevel', 'SearchWindowRect', 'ShowFileTypes', 'ShowStatusBar',
+        'ShowTimeSpent', 'ShowToolBar', 'SizeProportionIndent', 'SubSplitterPos',
+        'TreeMapAmbientLightPercent', 'TreeMapBrightness', 'TreeMapContrastLabels', 'TreeMapFolderFramesDrawThreshold',
+        'TreeMapGrid', 'TreeMapGridColor', 'TreeMapHeightFactor', 'TreeMapHighlightColor', 'GraphPaneStyle',
+        'TreeMapLightSourceX', 'TreeMapLightSourceY', 'TreeMapMaxDepth', 'TreeMapSaturation', 'TreeMapScaleFactor',
+        'TreeMapShowExtensions', 'TreeMapShowFolderFrames', 'TreeMapStyle', 'TreeMapUseLogical',
+        'UseAbsolutePercentages', 'WatcherAutoScroll'
+        foreach ($view in @('DriveList', 'DupeView', 'ExtView', 'PermsView', 'SearchView', 'TopView', 'Watcher')) {
+            foreach ($property in @('Order', 'Widths', 'Visibility')) { "${view}Column$property" }
+        }
+        'FileTreeColumnOrder'
+        'FileTreeColumnWidths'
+    )
+
+    $noSettingValue = [object]::new()
+
+    function New-SettingCase {
+        param(
+            [Parameter(Mandatory, Position = 0)] [string[]] $Name, [string] $Section = 'Options', [string] $Entry,
+            [AllowNull()] [object] $Default = $noSettingValue, [AllowNull()] [object] $ExplicitInput = $noSettingValue,
+            [AllowNull()] [object] $ExplicitExpected = $noSettingValue, [string] $ExplicitName,
+            [AllowNull()] [object] $Minimum = $noSettingValue, [AllowNull()] [object] $Maximum = $noSettingValue,
+            [AllowNull()] [object] $HighInput = $noSettingValue, [int] $BoundsOrder, [switch] $Array
+        )
+
+        foreach ($settingName in $Name) {
+            [pscustomobject] @{
+                Name = $settingName; Section = $Section; Entry = $Entry ? $Entry : $settingName
+                Default = $Default; ExplicitInput = $ExplicitInput; ExplicitExpected = $ExplicitExpected
+                ExplicitName = $ExplicitName ? $ExplicitName : $settingName
+                Minimum = $Minimum; Maximum = $Maximum; HighInput = $HighInput
+                BoundsOrder = $BoundsOrder; Array = $Array.IsPresent
+            }
+        }
+    }
+
+    function Test-SettingCaseHasValue {
+        param([AllowNull()] [object] $Value)
+        -not [object]::ReferenceEquals($Value, $noSettingValue)
+    }
+
+    function Set-IniValues {
+        param([System.Collections.Specialized.OrderedDictionary] $Sections, [object[]] $Values)
+        for ($i = 0; $i -lt $Values.Count; $i += 3) {
+            Set-IniValue $Sections $Values[$i] $Values[$i + 1] $Values[$i + 2]
+        }
+    }
+
+    function Assert-EqualCases {
+        param([pscustomobject] $Context, [object[]] $Cases)
+        for ($i = 0; $i -lt $Cases.Count; $i += 3) {
+            Assert-Equal $Context $Cases[$i] $Cases[$i + 1] $Cases[$i + 2]
+        }
+    }
+
+    function Assert-BooleanCases {
+        param([pscustomobject] $Context, [object[]] $Cases)
+        for ($i = 0; $i -lt $Cases.Count; $i += 3) {
+            if ($Cases[$i + 2]) { Assert-True $Context $Cases[$i] $Cases[$i + 1] }
+            else { Assert-False $Context $Cases[$i] $Cases[$i + 1] }
+        }
+    }
+
+    function Set-SettingCaseInputs {
+        param([System.Collections.Specialized.OrderedDictionary] $Sections, [object[]] $Cases)
+        foreach ($case in $Cases) {
+            if (Test-SettingCaseHasValue $case.ExplicitInput) {
+                Set-IniValue $Sections $case.Section $case.Entry $case.ExplicitInput
+            }
+        }
+    }
+
+    function Assert-SettingCases {
+        param(
+            [pscustomobject] $Context, [pscustomobject] $Settings, [object[]] $Cases,
+            [ValidateSet('Default', 'ExplicitExpected', 'Minimum', 'Maximum')] [string] $ExpectedProperty
+        )
+
+        $suffix = @{ Default = ''; ExplicitExpected = ''; Minimum = ' minimum'; Maximum = ' maximum' }[$ExpectedProperty]
+        foreach ($case in $Cases) {
+            $expected = $case.$ExpectedProperty
+            if (!(Test-SettingCaseHasValue $expected)) { continue }
+            $name = if ($ExpectedProperty -eq 'ExplicitExpected') { $case.ExplicitName } else { "$($case.Name)$suffix" }
+            $actual = $Settings.($case.Name)
+            if ($case.Array) {
+                Assert-ArrayEqual $Context $name @($actual) @($expected)
+            }
+            else {
+                Assert-Equal $Context $name $actual $expected
+            }
+        }
+    }
+
+    function Invoke-SettingsBounds {
+        param([pscustomobject] $Context, [ValidateSet('Low', 'High')] [string] $Mode)
+
+        $expectedProperty = if ($Mode -eq 'Low') { 'Minimum' } else { 'Maximum' }
+        $cases = @($settingCases | Where-Object { Test-SettingCaseHasValue $_.$expectedProperty } | Sort-Object BoundsOrder)
+        $sections = New-BaseIniSections
+        foreach ($case in $cases) {
+            $input = if ($Mode -eq 'Low') {
+                $script:SettingsLowOutOfRangeValue
+            }
+            elseif (Test-SettingCaseHasValue $case.HighInput) {
+                $case.HighInput
+            }
+            else {
+                $script:SettingsHighOutOfRangeValue
+            }
+            Set-IniValue $sections $case.Section $case.Entry $input
+        }
+
+        $dump = Invoke-SettingsDump -Exe $testExe -Sections $sections -Name "Bounds_Clamp${Mode}Values"
+        Assert-SettingCases $Context $dump.Dump $cases $expectedProperty
+        $dump
+    }
+
+    function Invoke-SettingsProbeCases {
+        param([pscustomobject] $Context, [object[]] $Cases)
         $elapsed = 0.0
-        $lastCommand = ''
-
-        foreach ($expectation in $expectations) {
+        $lastDump = $null
+        foreach ($case in $Cases) {
             $sections = New-BaseIniSections
-            Set-IniValues $sections @('Options', 'FileHashAlgorithm', $expectation.Algorithm; 'Options', 'UseFastScanEngine', 0; 'DupeView', 'ScanForDuplicates', 1)
-            $csv = Join-Path $workRoot "dupes-$($expectation.Name).csv"
-            Write-PortableIni -Path (Join-Path $runRoot 'WinDirStat.ini') -Sections $sections
-            $run = Invoke-WinDirStatCsv -Exe $testExe -Csv $csv -Root $dupeRoot -Duplicates
-            $elapsed += $run.ElapsedSeconds
-            $lastCommand = $run.CommandLine
-            $rows = @(Read-CsvRows -Csv $csv)
-            Assert-Equal $ctx "$($expectation.Name) duplicate row count" $rows.Count 2
-            $expectedLength = if ($expectation.Name -eq 'xxHash') { $script:XxHashPrefixHexChars } else { $script:DuplicateHashPrefixHexChars }
-            foreach ($row in $rows) {
-                Assert-Equal $ctx "$($expectation.Name) hash prefix length for $($row.Name)" $row.'Hash Prefix'.Length $expectedLength
-                Assert-True $ctx "$($expectation.Name) hash prefix is lowercase hex for $($row.Name)" ($row.'Hash Prefix' -cmatch "^[0-9a-f]{$expectedLength}$")
-                if ($expectation.ExpectedPrefix) {
-                    Assert-Equal $ctx "$($expectation.Name) hash prefix for $($row.Name)" $row.'Hash Prefix'.ToLowerInvariant() $expectation.ExpectedPrefix
-                }
+            Set-IniValues $sections $case.Values
+            $lastDump = Invoke-SettingsDump -Exe $testExe -Sections $sections -Name $case.Name
+            $elapsed += $lastDump.ElapsedSeconds
+            for ($i = 0; $i -lt $case.Expected.Count; $i += 3) {
+                $actual = $lastDump.Dump
+                foreach ($property in $case.Expected[$i + 1] -split '\.') { $actual = $actual.$property }
+                Assert-Equal $Context $case.Expected[$i] $actual $case.Expected[$i + 2]
             }
         }
 
-        [pscustomobject] @{
-            CommandLine = $lastCommand
-            ElapsedSeconds = [math]::Round($elapsed, 3)
-        }
-    }))
+        [pscustomobject] @{ CommandLine = $lastDump.CommandLine; ElapsedSeconds = [math]::Round($elapsed, 3) }
+    }
 
-    [void] $results.Add((Invoke-Scenario -Name 'Duplicates_SampledLargeFiles' `
-        -Behavior 'Sampling accepts changes between samples and fully hashes files up to 64 MiB.' -Body {
-        param($ctx)
-
-        $sampleRoot = Join-Path $workRoot 'sampled-dupes'
-        New-Item -ItemType Directory -Force -Path $sampleRoot | Out-Null
-        $largeSize = 65MB + 7
-        $sampleSpan = $largeSize - 1MB
-        $sampleHashes = @{}
-        $fixtures = @(
-            @{ Name = 'large-a.bin'; Size = $largeSize; Change = -1 }
-            @{ Name = 'large-b.bin'; Size = $largeSize; Change = -1 }
-            @{ Name = 'large-gap.bin'; Size = $largeSize; Change = 2MB }
-            @{ Name = 'large-prefix-a.bin'; Size = $largeSize; Change = 4KB }
-            @{ Name = 'large-prefix-b.bin'; Size = $largeSize; Change = 4KB }
-            @{ Name = 'large-second.bin'; Size = $largeSize; Change = [math]::Floor($sampleSpan / 3) }
-            @{ Name = 'large-third.bin'; Size = $largeSize; Change = [math]::Floor(2 * $sampleSpan / 3) }
-            @{ Name = 'large-last.bin'; Size = $largeSize; Change = $largeSize - 1 }
-            @{ Name = 'boundary-a.bin'; Size = 64MB; Change = -1 }
-            @{ Name = 'boundary-b.bin'; Size = 64MB; Change = 2MB }
-            @{ Name = 'boundary-c.bin'; Size = 64MB; Change = -1 }
+    function Assert-SettingsJsonShape {
+        param(
+            [pscustomobject] $Context, [object[]] $Items, [string[]] $RequiredProperties,
+            [string] $PropertiesName, [string] $TimestampName, [string[]] $IntegralFields, [string] $IntegralNameFormat
         )
-        foreach ($fixture in $fixtures) {
-            $stream = [System.IO.File]::Create((Join-Path $sampleRoot $fixture.Name))
-            try {
-                $stream.SetLength($fixture.Size)
-                if ($fixture.Change -ge 0) {
-                    $stream.Position = $fixture.Change
-                    $stream.WriteByte(1)
-                }
-                if ($fixture.Size -gt 64MB) {
-                    $samples = [byte[]]::new(4MB)
-                    for ($block = 0; $block -lt 4; $block++) {
-                        $stream.Position = [math]::Floor(($fixture.Size - 1MB) * $block / 3)
-                        $stream.ReadExactly($samples, $block * 1MB, 1MB)
+
+        if ($RequiredProperties.Count) {
+            $missingProperties = @(foreach ($item in $Items) {
+                    foreach ($property in $RequiredProperties) {
+                        if ($null -eq $item.PSObject.Properties[$property]) { "$($item.Name): $property" }
                     }
-                    $digest = [System.Security.Cryptography.SHA256]::HashData($samples)
-                    $sampleHashes[$fixture.Name] = [Convert]::ToHexString($digest).ToLowerInvariant().Substring(
-                        0, $script:DuplicateHashPrefixHexChars)
-                }
-            }
-            finally { $stream.Dispose() }
+                })
+            Assert-True $Context $PropertiesName ($missingProperties.Count -eq 0)
+        }
+        if (!$TimestampName) { return }
+
+        $badTimestamps = @($Items | Where-Object {
+                $value = $_.'Last Change'
+                if ($null -eq $value) { return $true }
+                if ($value -is [datetime]) { return $value.Kind -ne [DateTimeKind]::Utc }
+                if ($value -isnot [string]) { return $true }
+                $value -notmatch '^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)?$'
+            })
+        Assert-True $Context $TimestampName ($badTimestamps.Count -eq 0)
+
+        $integralTypes = @([System.TypeCode]::Byte, [System.TypeCode]::SByte, [System.TypeCode]::Int16,
+            [System.TypeCode]::UInt16,
+            [System.TypeCode]::Int32, [System.TypeCode]::UInt32, [System.TypeCode]::Int64, [System.TypeCode]::UInt64
+        )
+        foreach ($field in $IntegralFields) {
+            $invalid = @($Items | Where-Object {
+                    $value = $_.$field
+                    $null -eq $value -or [System.Type]::GetTypeCode($value.GetType()) -notin $integralTypes
+                })
+            Assert-True $Context ($IntegralNameFormat -f $field) ($invalid.Count -eq 0)
+        }
+    }
+
+    $settingCases = @(
+        New-SettingCase AutomaticallyResizeColumns -ExplicitInput 0
+        New-SettingCase @('AutoMapDrivesWhenElevated', 'ExcludeJunctions', 'ExcludeSymbolicLinksDirectory', 'ExcludeVolumeMountPoints') -Default $true -ExplicitInput 0 -ExplicitExpected $false
+        New-SettingCase @('ExcludeHiddenDirectory', 'ExcludeProtectedDirectory') -Default $false -ExplicitInput 1 -ExplicitExpected $true
+        New-SettingCase ExcludeSymbolicLinksFile -Default $true -ExplicitInput 0 -ExplicitExpected $false
+        New-SettingCase @('ExcludeHiddenFile', 'ExcludeProtectedFile', 'FollowVolumeMountPoints') -Default $false -ExplicitInput 1 -ExplicitExpected $true
+        New-SettingCase UseSizeSuffixes -ExplicitInput 0
+        New-SettingCase ScanForDuplicates -Section DupeView -Default $false -ExplicitInput 1 -ExplicitExpected $true
+        New-SettingCase SampleLargeFiles -Default $false -ExplicitInput 1 -ExplicitExpected $true
+        New-SettingCase SearchMaxResults -Section SearchView -Default $script:SettingsDefaultSearchMaxResults -ExplicitInput 321 -ExplicitExpected 321 -Minimum $script:SettingsMinSearchMaxResults -Maximum $script:SettingsMaxSearchResults -HighInput $script:SettingsSearchHighOutOfRangeValue -BoundsOrder 9
+        New-SettingCase @(
+            'ShowDeletePermanentlyWarning', 'ShowDeleteToRecycleBinWarning', 'ShowElevationPrompt'
+        ) -Default $true -ExplicitInput 0 -ExplicitExpected $false
+        New-SettingCase @(
+            'ShowEmptyRecycleBinPrompt', 'ShowCreateHardlinkPrompt', 'ShowRemoveMotwPrompt',
+            'ShowDisableHibernatePrompt', 'ShowRemoveShadowCopiesPrompt', 'ShowDismCleanupPrompt',
+            'ShowDismResetPrompt', 'ShowSetDatesPrompt', 'ShowRemoveEmptyFoldersPrompt'
+        ) -Default $true -ExplicitInput 0 -ExplicitExpected $false
+        New-SettingCase ShowMicrosoftProgress -Default $false -ExplicitInput 1 -ExplicitExpected $true
+        New-SettingCase ShowVisualization -Section TreeMapView -Default $true `
+            -ExplicitInput 0 -ExplicitExpected $false
+        New-SettingCase FileTreeColumnVisibility -Section FileTreeView -Entry ColumnVisibility -Default @(1, 1, 1, 1, 1, 0, 1, 0, 1, 0, 0) -ExplicitInput '1,1,0,1,1,0,1,0,1,0,0' -ExplicitExpected @(1, 1, 0, 1, 1, 0, 1, 0, 1, 0, 0) -ExplicitName 'File-tree column visibility' -Array
+        New-SettingCase @('ShowFreeSpace', 'ShowUnknown') -ExplicitInput 1 -ExplicitExpected $true
+        New-SettingCase @('SkipDupeDetectionCloudLinks', 'ShowDupeDetectionCloudLinksWarning') -Default $true -ExplicitInput 0 -ExplicitExpected $false
+        New-SettingCase AutoElevate -Default $false -ExplicitInput 1 -ExplicitExpected $true
+        New-SettingCase UseAbsolutePercentages -Section FileTreeView -Default $true -ExplicitInput 0 -ExplicitExpected $false
+        New-SettingCase @('UseBackupRestore', 'UseDrawTextCache', 'UseFastScanEngine') -Default $true -ExplicitInput 0 -ExplicitExpected $false
+        New-SettingCase TreeMapStyle -Section TreeMapView -Default 0 -ExplicitInput 1 -ExplicitExpected 1 -Minimum 0 -Maximum $script:SettingsMaxTreeMapStyle -BoundsOrder 11
+        New-SettingCase GraphPaneStyle -Section TreeMapView -Default 0 -ExplicitInput 3 -ExplicitExpected 3 -Minimum 0 -Maximum $script:SettingsMaxGraphPaneStyle -BoundsOrder 12
+        New-SettingCase TreeMapMaxDepth -Section TreeMapView -Default $script:SettingsDefaultTreeMapMaxDepth -ExplicitInput 9 -ExplicitExpected 9 -Minimum $script:SettingsMinTreeMapMaxDepth -Maximum $script:SettingsMaxTreeMapMaxDepth -BoundsOrder 13
+        New-SettingCase @('UseWindowsLocaleSetting', 'ProcessHardlinks') -Default $true -ExplicitInput 0 -ExplicitExpected $false
+        New-SettingCase FileHashAlgorithm -Default $script:HashAlgorithm.XXHASH -ExplicitInput $script:HashAlgorithm.SHA256 -ExplicitExpected $script:HashAlgorithm.SHA256 -Minimum $script:SettingsMinHashAlgorithm -Maximum $script:SettingsMaxHashAlgorithm -BoundsOrder 1
+        New-SettingCase ProcessPriority -Default 1 -ExplicitInput 2 -ExplicitExpected 2 -Minimum 0 -Maximum 2 -BoundsOrder 2
+        New-SettingCase UserDefinedCleanupCount -Section Cleanups -Entry Count -Default 0 -ExplicitInput 12 -ExplicitExpected 12
+        New-SettingCase FilteringSizeComparison -Default 0 -ExplicitInput 1 -ExplicitExpected 1 -Minimum 0 -Maximum 1
+        New-SettingCase FilteringMaxAgeDays -Default 0 -ExplicitInput 14 -ExplicitExpected 14
+        New-SettingCase FilteringMaxAgeComparison -Default 1 -ExplicitInput 0 -ExplicitExpected 0 -Minimum 0 -Maximum 1
+        New-SettingCase LargeFileCount -Default 50 -ExplicitInput 123 -ExplicitExpected 123 -Minimum $script:SettingsMinLargeFileCount -Maximum $script:SettingsMaxBoundedCount -BoundsOrder 3
+        New-SettingCase MinimizeViewThreshold -ExplicitInput 42 -ExplicitExpected 42 -Minimum $script:SettingsMinMinimizeViewThreshold -Maximum $script:SettingsMaxBoundedCount -BoundsOrder 4
+        New-SettingCase PermsExcludeRegex -Section PermissionsView -Entry ExcludeRegex -Default '' -ExplicitInput '^BUILTIN\\Users$' -ExplicitExpected '^BUILTIN\\Users$'
+        New-SettingCase ScanningThreads -Default 4 -ExplicitInput 7 -ExplicitExpected 7 -Minimum $script:SettingsMinScanningThreads -Maximum $script:SettingsMaxScanningThreads -BoundsOrder 5
+        New-SettingCase DarkMode -Minimum $script:SettingsMinDarkMode -Maximum $script:SettingsMaxDarkMode -BoundsOrder 6
+        New-SettingCase FontSizePercent -Default 0 -ExplicitInput 150 -ExplicitExpected 150 -Minimum $script:SettingsMinFontSizePercent -Maximum $script:SettingsMaxFontSizePercent -BoundsOrder 14
+        New-SettingCase ToolBarSizePercent -Default 0 -ExplicitInput 150 -ExplicitExpected 150 `
+            -Minimum $script:SettingsMinToolBarSizePercent -Maximum $script:SettingsMaxToolBarSizePercent -BoundsOrder 15
+        New-SettingCase TreeMapFolderFramesDrawThreshold -Section TreeMapView -Default $script:SettingsDefaultTreeMapFolderFramesDrawThreshold -ExplicitInput 17 -ExplicitExpected 17 -Minimum $script:SettingsMinTreeMapFolderFramesDrawThreshold -Maximum $script:SettingsMaxTreeMapFolderFramesDrawThreshold -BoundsOrder 10
+        New-SettingCase SelectDrivesRadio -Section DriveSelect -Default 0 -ExplicitInput 2 -ExplicitExpected 2 -Minimum $script:SettingsMinSelectDrivesRadio -Maximum $script:SettingsMaxSelectDrivesRadio -BoundsOrder 7
+        New-SettingCase FolderHistoryCount -Section DriveSelect -Default 10 -ExplicitInput 3 -ExplicitExpected 3 -Minimum $script:SettingsMinFolderHistoryCount -Maximum $script:SettingsMaxFolderHistoryCount -BoundsOrder 8
+        New-SettingCase SelectDrivesDrives -Section DriveSelect -ExplicitInput 'C:\|D:\' -ExplicitExpected @('C:\', 'D:\') -Array
+        New-SettingCase SelectDrivesFolder -Section DriveSelect -ExplicitInput 'C:\Alpha|\\server\share\Beta' -ExplicitExpected @('C:\Alpha', '\\server\share\Beta') -Array
+        New-SettingCase @('SearchWholePhrase', 'SearchRegex', 'SearchCase') -Section SearchView -ExplicitInput 1 -ExplicitExpected $true
+        New-SettingCase SearchTerm -Section SearchView -ExplicitInput "alpha${recordSeparator}beta" -ExplicitExpected "alpha`r`nbeta" -ExplicitName 'SearchTerm record separator decoding'
+    )
+
+    function Prepare-ScanTrees {
+        if (Test-Path -LiteralPath $scanRoot) {
+            Clear-TestAttributes -Path $scanRoot
+            Remove-Item -LiteralPath $scanRoot -Recurse -Force
+        }
+        if (Test-Path -LiteralPath $dupeRoot) {
+            Remove-Item -LiteralPath $dupeRoot -Recurse -Force
+        }
+        New-Item -ItemType Directory -Force -Path $scanRoot, $dupeRoot | Out-Null
+
+        New-TestFile -Path (Join-Path $scanRoot 'visible.txt') -Size 64
+        New-TestFile -Path (Join-Path $scanRoot 'hidden-file.txt') -Size 64
+        New-TestFile -Path (Join-Path $scanRoot 'protected-file.txt') -Size 64
+
+        $hiddenDir = Join-Path $scanRoot 'hidden-dir'
+        $protectedDir = Join-Path $scanRoot 'protected-dir'
+        New-Item -ItemType Directory -Force -Path $hiddenDir, $protectedDir | Out-Null
+        New-TestFile -Path (Join-Path $hiddenDir 'inside-hidden.txt') -Size 64
+        New-TestFile -Path (Join-Path $protectedDir 'inside-protected.txt') -Size 64
+
+        Add-FileAttributes -Path (Join-Path $scanRoot 'hidden-file.txt') -Attributes ([System.IO.FileAttributes]::Hidden)
+        Add-FileAttributes -Path (Join-Path $scanRoot 'protected-file.txt') -Attributes ([System.IO.FileAttributes]::Hidden -bor [System.IO.FileAttributes]::System)
+        Add-FileAttributes -Path $hiddenDir -Attributes ([System.IO.FileAttributes]::Hidden)
+        Add-FileAttributes -Path $protectedDir -Attributes ([System.IO.FileAttributes]::Hidden -bor [System.IO.FileAttributes]::System)
+
+        $dupeBytes = [byte[]]::new(2 * 1024 * 1024)
+        for ($i = 0; $i -lt $dupeBytes.Length; $i++) {
+            $dupeBytes[$i] = [byte] (($i % 251) + 1)
+        }
+        [System.IO.File]::WriteAllBytes((Join-Path $dupeRoot 'duplicate-a.bin'), $dupeBytes)
+        [System.IO.File]::WriteAllBytes((Join-Path $dupeRoot 'duplicate-b.bin'), $dupeBytes)
+        New-TestFile -Path (Join-Path $dupeRoot 'unique.bin') -Size (2 * 1024 * 1024) -Seed 83
+
+        $linkInfo = [ordered] @{
+            Created       = $false
+            FileLink      = Join-Path $scanRoot 'file-link.bin'
+            DirectoryLink = Join-Path $scanRoot 'dir-link'
+            LinkedChild   = Join-Path $scanRoot 'dir-link\target-child.txt'
         }
 
-        $elapsed = 0.0
-        $lastCommand = ''
-        foreach ($algorithm in @('SHA256', 'XXHASH')) {
-            foreach ($mode in @('default', 'sampled')) {
-                $sampled = $mode -eq 'sampled'
-                $sections = New-BaseIniSections
-                Set-IniValues $sections @(
-                    'Options', 'FileHashAlgorithm', $script:HashAlgorithm[$algorithm]
-                    'DupeView', 'ScanForDuplicates', 1
-                )
-                if ($sampled) { Set-IniValue $sections 'Options' 'SampleLargeFiles' 1 }
-                $expected = @(
-                    'large-a.bin', 'large-b.bin', 'large-prefix-a.bin', 'large-prefix-b.bin'
-                    'boundary-a.bin', 'boundary-c.bin'
-                )
-                if ($sampled) { $expected += 'large-gap.bin' }
-                foreach ($format in @('csv', 'json')) {
-                    $outputPath = Join-Path $workRoot "sampled-$algorithm-$mode.$format"
+        $targetDir = Join-Path $scanRoot 'link-target'
+        New-Item -ItemType Directory -Force -Path $targetDir | Out-Null
+        New-TestFile -Path (Join-Path $scanRoot 'file-link-target.bin') -Size 64 -Seed 99
+        New-TestFile -Path (Join-Path $targetDir 'target-child.txt') -Size 64 -Seed 101
+        try {
+            New-Item -ItemType SymbolicLink -Path $linkInfo.FileLink -Target (Join-Path $scanRoot 'file-link-target.bin') -ErrorAction Stop | Out-Null
+            New-Item -ItemType SymbolicLink -Path $linkInfo.DirectoryLink -Target $targetDir -ErrorAction Stop | Out-Null
+            $linkInfo.Created = $true
+        }
+        catch {
+            $linkInfo.Created = $false
+            $linkInfo.Error = $_.Exception.Message
+        }
+
+        [pscustomobject] $linkInfo
+    }
+
+    $sourceExe = $ExePath
+    $suiteSucceeded = $false
+
+    try {
+        if (Test-Path -LiteralPath $workRoot) {
+            Remove-TestBuildArtifacts
+        }
+        New-Item -ItemType Directory -Force -Path $workRoot, $runRoot | Out-Null
+
+        # Auto-build the instrumented (/DWDS_SETTINGS_TEST) binary when possible.
+        # If a prebuilt one was supplied, use it; if MSBuild is unavailable, skip the
+        # whole suite rather than fail (no opt-in switch required).
+        if ($SettingsExePath) {
+            $sourceExe = [System.IO.Path]::GetFullPath($SettingsExePath)
+            if (-not (Test-Path -LiteralPath $sourceExe)) {
+                Assert-Skip 'Settings' 'Instrumented settings-test exe' "Supplied -SettingsExePath not found: $sourceExe"
+                return
+            }
+            Write-ColoredLine "Using prebuilt settings-test exe: $sourceExe" Cyan
+        }
+        else {
+            $msbuild = $null
+            try { $msbuild = Find-MSBuild } catch { $msbuild = $null }
+            if (-not $msbuild) {
+                Assert-Skip 'Settings' 'Instrumented settings-test build' 'MSBuild not found; pass -SettingsExePath to test a prebuilt settings-test binary'
+                return
+            }
+            Write-ColoredLine "Copying isolated source tree to: $sourceRoot" Cyan
+            Copy-SourceTreeForBuild -Source $repoRoot -Destination $sourceRoot
+            Add-SettingsTestHarness -Source $sourceRoot
+            $sourceExe = Build-SettingsTestExecutable
+        }
+
+        if (-not (Test-Path -LiteralPath $sourceExe)) {
+            throw "WinDirStat settings-test executable was not found: $sourceExe"
+        }
+
+        $testExe = Join-Path $runRoot 'WinDirStat.exe'
+        Copy-Item -LiteralPath $sourceExe -Destination $testExe -Force
+
+        $linkInfo = Prepare-ScanTrees
+        if ($linkInfo.Created) {
+            Write-ColoredLine 'Prepared symbolic link scan fixtures.' DarkGray
+        }
+        else {
+            Write-ColoredLine "Symbolic link fixtures unavailable; symlink behavior will be reported as a warning. $($linkInfo.Error)" Yellow
+        }
+
+        $results = [System.Collections.Generic.List[pscustomobject]]::new()
+
+        [void] $results.Add((Invoke-Scenario -Name 'Inventory_NonVisualSettingsClassified' -Behavior 'Every persisted setting in the Options files should either be covered here, covered by the filtering suite, or deliberately classified as visual/UI state.' -Body {
+                    param($ctx)
+
+                    $defined = @(Get-DefinedSettingNames)
+                    $classified = @($filteringSettings + $visualSettings + $settingCases.Name + 'LanguageId' |
+                        Sort-Object -Unique)
+                    $unclassified = @($defined | Where-Object { $_ -notin $classified })
+                    $staleClassifications = @($classified | Where-Object { $_ -notin $defined })
+
+                    Assert-SetEqual -Context $ctx -Name 'Options files unclassified settings' -Actual $unclassified -Expected @()
+                    foreach ($stale in $staleClassifications) {
+                        Add-Warning -Context $ctx -Message "Classification '$stale' no longer appears in the Options files."
+                    }
+                }))
+
+        [void] $results.Add((Invoke-Scenario -Name 'Defaults_LoadAndDerivedBehavior' -Behavior 'Default non-visual settings should load with expected values, no custom cleanups, and default reparse following restrictions.' -Body {
+                    param($ctx)
+
+                    $sections = [ordered] @{}
+                    $dump = Invoke-SettingsDump -Exe $testExe -Sections $sections -Name 'Defaults_LoadAndDerivedBehavior'
+                    $s = $dump.Dump
+
+                    Assert-SettingCases $ctx $s $settingCases Default
+                    Assert-True $ctx 'LanguageId is available' ([int] $s.LanguageId -in @($s.LanguageList))
+                    Assert-EqualCases $ctx @(
+                        'Reparse none follows', $s.ReparseFollowing.None, $true; 'Reparse mount default blocked', $s.ReparseFollowing.MountPoint, $false; 'Reparse symlink default blocked', $s.ReparseFollowing.SymbolicLink, $false; 'Reparse junction default blocked', $s.ReparseFollowing.Junction, $false; 'Reparse other default follows', $s.ReparseFollowing.OtherReparsePoint, $true; 'UserDefinedCleanups count', @($s.UserDefinedCleanups).Count, 0
+                    )
+
+                    $dump
+                }))
+
+        [void] $results.Add((Invoke-Scenario -Name 'ExplicitValues_LoadExactly' -Behavior 'Every non-visual setting with a stable direct representation should load from portable INI, including strings, vectors, and cleanup definitions.' -Body {
+                    param($ctx)
+
+                    $sections = New-BaseIniSections
+                    Set-SettingCaseInputs $sections $settingCases
+                    $sections['Cleanups\UserDefinedCleanup00'] = [ordered] @{
+                        Title                     = 'Custom cleanup'
+                        CommandLine               = "echo %p${recordSeparator}echo %sn"
+                        Enable                    = 1
+                        VirginTitle               = 0
+                        WorksForDrives            = 1
+                        WorksForDirectories       = 1
+                        WorksForFiles             = 1
+                        WorksForUncPaths          = 1
+                        RecurseIntoSubdirectories = 1
+                        AskForConfirmation        = 1
+                        ShowConsoleWindow         = 1
+                        WaitForCompletion         = 1
+                        RefreshPolicy             = 2
+                    }
+                    $sections['Cleanups\UserDefinedCleanup01'] = [ordered] @{
+                        Title       = ''
+                        VirginTitle = 1
+                    }
+                    $sections['Cleanups\UserDefinedCleanup11'] = [ordered] @{
+                        Title       = 'Cleanup beyond accelerator range'
+                        Enable      = 1
+                        VirginTitle = 0
+                    }
+                    $sections['Cleanups\UserDefinedCleanup99'] = [ordered] @{
+                        Title       = 'Stale cleanup outside count'
+                        Enable      = 1
+                        VirginTitle = 0
+                    }
+
+                    $dump = Invoke-SettingsDump -Exe $testExe -Sections $sections -Name 'ExplicitValues_LoadExactly'
+                    $s = $dump.Dump
+
+                    Assert-SettingCases $ctx $s $settingCases ExplicitExpected
+                    Assert-EqualCases $ctx @(
+                        'Cleanup 00 title', $s.UserDefinedCleanups[0].Title, 'Custom cleanup'; 'Cleanup 00 command line', $s.UserDefinedCleanups[0].CommandLine, "echo %p`r`necho %sn"; 'Cleanup 00 enabled', $s.UserDefinedCleanups[0].Enabled, $true; 'Cleanup 00 works for drives', $s.UserDefinedCleanups[0].WorksForDrives, $true
+                        'Cleanup 00 works for directories', $s.UserDefinedCleanups[0].WorksForDirectories, $true; 'Cleanup 00 works for files', $s.UserDefinedCleanups[0].WorksForFiles, $true; 'Cleanup 00 works for UNC paths', $s.UserDefinedCleanups[0].WorksForUncPaths, $true; 'Cleanup 00 recurse', $s.UserDefinedCleanups[0].RecurseIntoSubdirectories, $true
+                        'Cleanup 00 ask', $s.UserDefinedCleanups[0].AskForConfirmation, $true; 'Cleanup 00 console', $s.UserDefinedCleanups[0].ShowConsoleWindow, $true; 'Cleanup 00 wait', $s.UserDefinedCleanups[0].WaitForCompletion, $true; 'Cleanup 00 refresh policy', $s.UserDefinedCleanups[0].RefreshPolicy, 2
+                    )
+                    Assert-True $ctx 'Cleanup 01 virgin title localized' (![string]::IsNullOrWhiteSpace($s.UserDefinedCleanups[1].Title))
+                    Assert-EqualCases $ctx @(
+                        'Arbitrary cleanup count', @($s.UserDefinedCleanups).Count, 12
+                        'Cleanup 11 title', $s.UserDefinedCleanups[11].Title, 'Cleanup beyond accelerator range'
+                        'Cleanup 11 enabled', $s.UserDefinedCleanups[11].Enabled, $true
+                    )
+                    Assert-EqualCases $ctx @(
+                        'Reparse mount allowed', $s.ReparseFollowing.MountPoint, $true; 'Reparse symlink allowed', $s.ReparseFollowing.SymbolicLink, $true; 'Reparse junction allowed', $s.ReparseFollowing.Junction, $true
+                    )
+
+                    $dump
+                }))
+
+        [void] $results.Add((Invoke-Scenario -Name 'LegacyCleanups_MigrateWithoutCount' `
+                    -Behavior 'Configured cleanup slots from releases before Cleanups\Count should load and acquire a count.' `
+                    -Body {
+                    param($ctx)
+
+                    $sections = New-BaseIniSections
+                    $sections['Cleanups\UserDefinedCleanup03'] = [ordered] @{
+                        Title         = 'Legacy configured cleanup'
+                        CommandLine   = 'cmd /c echo legacy'
+                        Enable        = 1
+                        VirginTitle   = 0
+                        WorksForFiles = 1
+                        RefreshPolicy = 1
+                    }
+                    $sections['Cleanups\UserDefinedCleanup05'] = [ordered] @{
+                        Title       = 'Legacy custom-title-only cleanup'
+                        VirginTitle = 0
+                    }
+                    $sections['Cleanups\UserDefinedCleanup09'] = [ordered] @{
+                        Title       = 'Legacy trailing default cleanup'
+                        VirginTitle = 1
+                    }
+
+                    $first = Invoke-SettingsDump -Exe $testExe -Sections $sections `
+                        -Name 'LegacyCleanups_MigrateWithoutCount' -Save
+                    Assert-EqualCases $ctx @(
+                        'Migration retains slots through the last configured cleanup',
+                        @($first.Dump.UserDefinedCleanups).Count, 6
+                        'Migration records the inferred cleanup count', $first.Dump.UserDefinedCleanupCount, 6
+                        'Migration preserves the configured title',
+                        $first.Dump.UserDefinedCleanups[3].Title, 'Legacy configured cleanup'
+                        'Migration preserves the configured command',
+                        $first.Dump.UserDefinedCleanups[3].CommandLine, 'cmd /c echo legacy'
+                        'Migration preserves the configured refresh policy',
+                        $first.Dump.UserDefinedCleanups[3].RefreshPolicy, 1
+                        'Migration preserves a custom-title-only cleanup',
+                        $first.Dump.UserDefinedCleanups[5].Title, 'Legacy custom-title-only cleanup'
+                    )
+                    Assert-True $ctx 'Migration preserves the enabled state' $first.Dump.UserDefinedCleanups[3].Enabled
+                    Assert-True $ctx 'Migration preserves file applicability' $first.Dump.UserDefinedCleanups[3].WorksForFiles
+                    $savedLines = [System.IO.File]::ReadAllLines($first.RunnerIniPath)
+                    Assert-True $ctx 'Migration persists the inferred cleanup count' ($savedLines -ccontains 'Count=6')
+
+                    $roundTrip = Invoke-SettingsReload $ctx $testExe $first
+                    Assert-Equal $ctx 'Reload uses the migrated cleanup count' @($roundTrip.Dump.UserDefinedCleanups).Count 6
+                    Assert-Equal $ctx 'Reload preserves the migrated cleanup' `
+                        $roundTrip.Dump.UserDefinedCleanups[3].Title 'Legacy configured cleanup'
+                    Assert-Equal $ctx 'Reload preserves the custom-title-only cleanup' `
+                        $roundTrip.Dump.UserDefinedCleanups[5].Title 'Legacy custom-title-only cleanup'
+
+                    $roundTrip
+                }))
+
+        [void] $results.Add((Invoke-Scenario -Name 'DynamicCleanups_ExplicitZeroIgnoresLegacySlots' `
+                    -Behavior 'An explicit zero count should remain authoritative when obsolete fixed cleanup sections remain.' `
+                    -Body {
+                    param($ctx)
+
+                    $sections = New-BaseIniSections
+                    Set-IniValue $sections 'Cleanups' 'Count' 0
+                    Set-IniValue $sections 'Cleanups\UserDefinedCleanup00' 'CommandLine' 'cmd /c echo stale'
+                    $dump = Invoke-SettingsDump -Exe $testExe -Sections $sections `
+                        -Name 'DynamicCleanups_ExplicitZeroIgnoresLegacySlots'
+                    Assert-Equal $ctx 'Explicit zero cleanup count remains empty' @($dump.Dump.UserDefinedCleanups).Count 0
+
+                    $dump
+                }))
+
+        [void] $results.Add((Invoke-Scenario -Name 'DynamicCleanups_SaveRoundTrip' `
+                    -Behavior 'A cleanup added beyond the accelerator range should persist after rebuilding the dynamic setting collection.' `
+                    -Body {
+                    param($ctx)
+
+                    $sections = New-BaseIniSections
+                    Set-IniValue $sections 'Cleanups' 'Count' 12
+                    $first = Invoke-SettingsDump -Exe $testExe -Sections $sections `
+                        -Name 'DynamicCleanups_SaveRoundTrip' -MutateCleanups -Save
+                    Assert-Equal $ctx 'Mutation grows cleanup collection beyond twelve' `
+                    (@($first.Dump.UserDefinedCleanups).Count) 13
+                    Assert-Equal $ctx 'Mutation creates cleanup beyond accelerator range' `
+                        $first.Dump.UserDefinedCleanups[12].Title 'Saved cleanup beyond accelerator range'
+
+                    $roundTrip = Invoke-SettingsReload $ctx $testExe $first
+                    Assert-Equal $ctx 'Reload preserves dynamic cleanup count' `
+                    (@($roundTrip.Dump.UserDefinedCleanups).Count) 13
+                    Assert-Equal $ctx 'Reload preserves cleanup beyond accelerator range' `
+                        $roundTrip.Dump.UserDefinedCleanups[12].Title 'Saved cleanup beyond accelerator range'
+                    Assert-True $ctx 'Reload preserves cleanup enabled state' $roundTrip.Dump.UserDefinedCleanups[12].Enabled
+
+                    $roundTrip
+                }))
+
+        [void] $results.Add((Invoke-Scenario -Name 'Portable_LongMultilineFilteringRoundTrip' `
+                    -Behavior 'Issue #253: portable settings must round-trip a multiline directory exclusion list longer than 8K.' `
+                    -Body {
+                    param($ctx)
+
+                    $paths = @(0..511 | ForEach-Object { 'C:\Excluded\Directory-{0:D4}' -f $_ })
+                    $expected = $paths -join "`r`n"
+                    $persisted = $paths -join $recordSeparator
+                    Assert-True $ctx 'Portable exclusion fixture exceeds the former 8K buffer' ($persisted.Length -gt 8192)
+
+                    $sections = New-BaseIniSections
+                    Set-IniValue $sections 'DriveSelect' 'FilteringExcludeDirs' $persisted
+                    $first = Invoke-SettingsDump -Exe $testExe -Sections $sections `
+                        -Name 'Portable_LongMultilineFilteringRoundTrip' -Save
+                    Assert-True $ctx 'Initial long multiline exclusion load is exact' `
+                    ($first.Dump.FilteringExcludeDirs -ceq $expected)
+
+                    $savedLines = [System.IO.File]::ReadAllLines($first.RunnerIniPath)
+                    $savedLine = $savedLines |
+                    Where-Object { $_.StartsWith('FilteringExcludeDirs=', [StringComparison]::Ordinal) } |
+                    Select-Object -First 1
+                    Assert-True $ctx 'Portable INI stores all exclusion lines on one record' `
+                    ($savedLine -ceq "FilteringExcludeDirs=$persisted")
+                    Assert-True $ctx 'Portable INI contains no orphaned exclusion lines' (
+                        @($savedLines | Where-Object { $paths -ccontains $_ }).Count -eq 0)
+
+                    $roundTrip = Invoke-SettingsReload $ctx $testExe $first
+                    Assert-True $ctx 'Reload preserves every long exclusion line exactly' `
+                    ($roundTrip.Dump.FilteringExcludeDirs -ceq $expected)
+
+                    $roundTrip
+                }))
+
+        [void] $results.Add((Invoke-Scenario -Name 'GraphPaneStyle_IgnoresLegacySettings' `
+                    -Behavior 'Former graph-selection flags and out-of-range treemap values should have no migration behavior.' `
+                    -Body {
+                    param($ctx)
+
+                    Invoke-SettingsProbeCases $ctx @(
+                        @{ Name = 'LegacyFlameGraph'; Values = @('Options', 'UseFlameGraph', 1, 'TreeMapView', 'TreeMapStyle', 1); Expected = @('Legacy flame flag ignored', 'GraphPaneStyle', 0, 'Independent treemap style preserved', 'TreeMapStyle', 1) }
+                        @{ Name = 'LegacySunburst'; Values = @('Options', 'UseFlameGraph', 1, 'Options', 'UseSunburst', 1); Expected = @('Legacy graph flags ignored', 'GraphPaneStyle', 0) }
+                        @{ Name = 'OutOfRangeTreemapStyle'; Values = @('TreeMapView', 'TreeMapStyle', 5); Expected = @('Combined graph value ignored', 'GraphPaneStyle', 0, 'Out-of-range treemap style clamps normally', 'TreeMapStyle', $script:SettingsMaxTreeMapStyle) }
+                    )
+                }))
+
+        [void] $results.Add((Invoke-Scenario -Name 'Bounds_ClampLowValues' -Behavior 'Out-of-range low numeric settings should clamp to their declared minimums instead of poisoning runtime state.' -Body {
+                    param($ctx)
+
+                    Invoke-SettingsBounds $ctx Low
+                }))
+
+        [void] $results.Add((Invoke-Scenario -Name 'Bounds_ClampHighValues' -Behavior 'Out-of-range high numeric settings should clamp to their declared maximums.' -Body {
+                    param($ctx)
+
+                    Invoke-SettingsBounds $ctx High
+                }))
+
+        [void] $results.Add((Invoke-Scenario -Name 'TextScale_NormalizesReservedValues' `
+                    -Behavior ('Nonzero font and toolbar sizes below 100 should normalize to the minimum explicit ' +
+                    'percentage.') -Body {
+                    param($ctx)
+
+                    Invoke-SettingsProbeCases $ctx @(
+                        @{ Name = 'ReservedFontSize'; Values = @('Options', 'FontSizePercent', 50); Expected = @('Font size', 'FontSizePercent', 100) }
+                        @{ Name = 'ReservedToolBarSize'; Values = @('Options', 'ToolBarSizePercent', 50); Expected = @('Toolbar size', 'ToolBarSizePercent', 100) }
+                    )
+                }))
+
+        [void] $results.Add((Invoke-Scenario -Name 'Item_PercentageModesAndPausedTime' `
+                    -Behavior ('Issues #227/#381/#455/#654: percentages and proportion sorting honor display modes; elapsed ' +
+                    'time excludes suspension.') `
+                    -Body {
+                    param($ctx)
+
+                    $dump = Invoke-SettingsDump -Exe $testExe -Sections (New-BaseIniSections) `
+                        -Name 'Item_PercentageModesAndPausedTime' -ItemProbe
+                    $probe = $dump.Dump.ItemProbe
+
+                    Assert-EqualCases $ctx @(
+                        'Physical relative fraction', $probe.PhysicalRelativeBasisPoints, 2500
+                        'Physical absolute fraction', $probe.PhysicalAbsoluteBasisPoints, 1000
+                        'Physical treemap size', $probe.PhysicalTreeMapSize, 100
+                        'Physical read-job order without Pacman', $probe.PhysicalReadJobOrder, -1
+                        'Physical size order with Pacman', $probe.PhysicalSizeProportionOrder, 1
+                        'Logical relative fraction', $probe.LogicalRelativeBasisPoints, 5000
+                        'Logical absolute fraction', $probe.LogicalAbsoluteBasisPoints, 2500
+                        'Logical treemap size', $probe.LogicalTreeMapSize, 500
+                        'Logical size order with Pacman', $probe.LogicalSizeProportionOrder, -1
+                        'Logical read-job order without Pacman', $probe.LogicalReadJobOrder, 1
+                    )
+                    Assert-BooleanCases $ctx @(
+                        'Drive names remain valid after updates', $probe.DriveNameUpdates, $true
+                        'Destroyed controls release visible state', $probe.ViewStatesCleared, $true
+                        'Destroying one control preserves another', $probe.OtherControlPreserved, $true
+                        'Visibility survives concurrent animation updates', $probe.ConcurrentVisualUpdates, $true
+                        'Maximum-length item name preserved', $probe.LongItemNameMatches, $true
+                        'Empty item name preserved', $probe.EmptyItemNameMatches, $true
+                        'Hardlink snapshot name preserved', $probe.LinkedItemNameMatches, $true
+                        'Directory trailing slash trimmed', $probe.TrailingSlashTrimmed, $true
+                        'Oversized item name rejected', $probe.OversizedNameRejected, $true
+                        'Physical relative percentage text', $probe.PhysicalRelativeTextMatches, $true
+                        'Physical absolute percentage text', $probe.PhysicalAbsoluteTextMatches, $true
+                        'Logical relative percentage text', $probe.LogicalRelativeTextMatches, $true
+                        'Logical absolute percentage text', $probe.LogicalAbsoluteTextMatches, $true
+                    )
+
+                    Assert-Equal $ctx 'Paused clock remains frozen' `
+                    ([long] $probe.PausedAfter) ([long] $probe.PausedBefore)
+                    $resumeDelta = [long] $probe.ResumedTicks - [long] $probe.PausedAfter
+                    Assert-True $ctx 'Resuming preserves elapsed time' ($resumeDelta -ge 0 -and $resumeDelta -le 1)
+                    Assert-Equal $ctx 'Completed time excludes paused interval' `
+                    ([long] $probe.CompletedTicks) ([long] $probe.ResumedTicks)
+
+                    $dump
+                }))
+
+        [void] $results.Add((Invoke-Scenario -Name 'Locale_UsesConfiguredLanguageWhenRequested' `
+                    -Behavior ('Formatting and runtime resource lookup should honor configured Dutch and Norwegian locales, ' +
+                    'while the Windows-locale option should retain its sentinel.') -Body {
+                    param($ctx)
+
+                    Invoke-SettingsProbeCases $ctx @(
+                        @{ Name = 'Locale_ConfiguredLanguage'; Values = @('Options', 'LanguageId', 7, 'Options', 'UseWindowsLocaleSetting', 0); Expected = @('Configured locale LCID', 'LocaleForFormatting', 7, 'Configured language id', 'LanguageId', 7) }
+                        @{ Name = 'Locale_WindowsDefault'; Values = @('Options', 'LanguageId', 7, 'Options', 'UseWindowsLocaleSetting', 1); Expected = @('Windows locale sentinel', 'LocaleForFormatting', $script:WindowsLocaleUserDefaultLcid) }
+                        @{ Name = 'Locale_DutchUtf8'; Values = @('Options', 'LanguageId', 19, 'Options', 'UseWindowsLocaleSetting', 0); Expected = @('Dutch locale LCID', 'LocaleForFormatting', 19, 'Dutch language id', 'LanguageId', 19, 'Dutch UTF-8 resource', 'DuplicateScanLabel', 'Scannen op duplicaatbestanden (beïnvloedt de prestaties)') }
+                        @{ Name = 'Locale_NorwegianBokmal'; Values = @('Options', 'LanguageId', 31764, 'Options', 'UseWindowsLocaleSetting', 0); Expected = @('Norwegian locale LCID', 'LocaleForFormatting', 31764, 'Norwegian language id', 'LanguageId', 31764, 'Norwegian runtime resource', 'DuplicateScanLabel', 'Sammenlign filer for duplikater (påvirker ytelsen)') }
+                    )
+                }))
+
+        [void] $results.Add((Invoke-Scenario -Name 'Localization_SourceIntegrity' `
+                    -Behavior ('Packaged languages must be strict UTF-8, match English keys/placeholders, and carry ' +
+                    'unique MSI culture metadata.') -Body {
+                    param($ctx)
+
+                    $languageRoot = Join-Path $repoRoot 'windirstat\res\langs'
+                    $languageFiles = @(Get-ChildItem -LiteralPath $languageRoot -Filter 'lang_*.txt' | Sort-Object Name)
+                    $strictUtf8 = [System.Text.UTF8Encoding]::new($false, $true)
+                    $maps = @{}
+                    $decodeErrors = [System.Collections.Generic.List[string]]::new()
+                    $duplicateErrors = [System.Collections.Generic.List[string]]::new()
+
+                    foreach ($file in $languageFiles) {
+                        try {
+                            $text = $strictUtf8.GetString([System.IO.File]::ReadAllBytes($file.FullName)).TrimStart(
+                                [char] 0xFEFF)
+                        }
+                        catch {
+                            [void] $decodeErrors.Add("$($file.Name): $($_.Exception.Message)")
+                            continue
+                        }
+
+                        $entries = @{}
+                        foreach ($line in $text -split "`r?`n") {
+                            if ($line -notmatch '^([^#;=][^=]*)=(.*)$') { continue }
+                            $key = $Matches[1].Trim()
+                            if ($entries.ContainsKey($key)) {
+                                [void] $duplicateErrors.Add("$($file.Name): $key")
+                                continue
+                            }
+                            $entries[$key] = $Matches[2]
+                        }
+                        $maps[$file.Name] = $entries
+                    }
+
+                    Assert-True $ctx 'All language files decode as strict UTF-8' ($decodeErrors.Count -eq 0)
+                    Assert-True $ctx 'Language files contain no duplicate resource keys' ($duplicateErrors.Count -eq 0)
+
+                    $contractErrors = [System.Collections.Generic.List[string]]::new()
+                    $placeholderErrors = [System.Collections.Generic.List[string]]::new()
+                    $english = $maps['lang_en.txt']
+                    $requiredKeys = @($english.Keys | Where-Object { $_ -cne 'IDS_sITEMS_SELECTED' })
+                    foreach ($file in $languageFiles) {
+                        if (!$maps.ContainsKey($file.Name)) { continue }
+                        $entries = $maps[$file.Name]
+                        $missing = @($requiredKeys | Where-Object { !$entries.ContainsKey($_) })
+                        $extra = @($entries.Keys | Where-Object { !$english.ContainsKey($_) })
+                        if ($missing.Count -gt 0 -or $extra.Count -gt 0) {
+                            [void] $contractErrors.Add(
+                                "$($file.Name): missing=$($missing -join ','), extra=$($extra -join ',')")
+                        }
+                        foreach ($key in $requiredKeys) {
+                            if (!$entries.ContainsKey($key)) { continue }
+                            $englishCount = [regex]::Matches($english[$key], '\{[^{}]*\}').Count
+                            $translatedCount = [regex]::Matches($entries[$key], '\{[^{}]*\}').Count
+                            if ($englishCount -ne $translatedCount) {
+                                [void] $placeholderErrors.Add(
+                                    "$($file.Name):$key expected=$englishCount actual=$translatedCount")
+                            }
+                        }
+                    }
+                    Assert-True $ctx 'Translations retain the English resource-key contract' ($contractErrors.Count -eq 0)
+                    Assert-True $ctx 'Translations retain every formatting placeholder' ($placeholderErrors.Count -eq 0)
+
+                    $cultureValues = @($maps.Values | ForEach-Object { $_['MSI_CULTURE'] })
+                    $lcidValues = @($maps.Values | ForEach-Object { $_['MSI_LCID'] })
+                    $validMetadata = $cultureValues.Count -eq $languageFiles.Count -and
+                    @($cultureValues | Where-Object { [string]::IsNullOrWhiteSpace($_) }).Count -eq 0 -and
+                    @($cultureValues | Select-Object -Unique).Count -eq $languageFiles.Count -and
+                    @($lcidValues | Where-Object { $_ -notmatch '^\d+$' }).Count -eq 0 -and
+                    @($lcidValues | Select-Object -Unique).Count -eq $languageFiles.Count
+                    Assert-True $ctx 'Each language has unique MSI culture and LCID metadata' $validMetadata
+                    Assert-Equal $ctx 'Dutch encoding regression text' `
+                        $maps['lang_nl.txt']['IDS_DUPLICATES_SCAN'] `
+                        'Scannen op duplicaatbestanden (beïnvloedt de prestaties)'
+                    Assert-True $ctx 'Norwegian Bokmål resource uses lang_nb.txt' (
+                        $maps.ContainsKey('lang_nb.txt') -and $maps['lang_nb.txt']['MSI_LCID'] -eq '1044')
+
+                    [pscustomobject] @{ CommandLine = "Inspect $languageRoot"; ElapsedSeconds = 0 }
+                }))
+
+        [void] $results.Add((Invoke-Scenario -Name 'Localization_InstallerGeneration' `
+                    -Behavior 'Issue #534: GenerateOnly should emit valid WiX localization for every packaged language.' `
+                    -Body {
+                    param($ctx)
+
+                    $fixtureRoot = Join-Path $workRoot 'msi-generation'
+                    $fixtureScriptRoot = Join-Path $fixtureRoot 'setup\msi'
+                    $fixtureLanguageRoot = Join-Path $fixtureRoot 'windirstat\res\langs'
+                    New-Item -ItemType Directory -Force -Path $fixtureScriptRoot, $fixtureLanguageRoot | Out-Null
+                    Copy-Item -LiteralPath (Join-Path $repoRoot 'setup\msi\make-multilingual.ps1') `
+                        -Destination $fixtureScriptRoot
+                    Copy-Item -Path (Join-Path $repoRoot 'windirstat\res\langs\lang_*.txt') `
+                        -Destination $fixtureLanguageRoot
+
+                    $generator = Join-Path $fixtureScriptRoot 'make-multilingual.ps1'
+                    $run = Invoke-ProcessWithTimeout -FileName ([Environment]::ProcessPath) `
+                        -Arguments @('-NoProfile', '-File', $generator, '-GenerateOnly') -WorkingDirectory $fixtureScriptRoot
+                    Assert-Equal $ctx 'GenerateOnly exits successfully' $run.ExitCode 0
+
+                    $expected = @(Get-ChildItem -LiteralPath $fixtureLanguageRoot -Filter 'lang_*.txt' |
+                        ForEach-Object { "WinDirStat_$($_.BaseName.Substring(5).ToLowerInvariant()).wxl" })
+                    $wxlRoot = Join-Path $fixtureScriptRoot 'temp_wxl'
+                    $actualFiles = @(Get-ChildItem -LiteralPath $wxlRoot -Filter '*.wxl')
+                    Assert-SetEqual -Context $ctx -Name 'GenerateOnly emits one WXL per language' `
+                        -Actual @($actualFiles.Name) -Expected $expected
+
+                    $xmlErrors = @(foreach ($file in $actualFiles) {
+                            try { [void] ([xml] [System.IO.File]::ReadAllText($file.FullName)) }
+                            catch { "$($file.Name): $($_.Exception.Message)" }
+                        })
+                    Assert-True $ctx 'Generated WXL files are valid XML' ($xmlErrors.Count -eq 0)
+
+                    [xml] $norwegianWxl = [System.IO.File]::ReadAllText((Join-Path $wxlRoot 'WinDirStat_nb.wxl'))
+                    Assert-Equal $ctx 'Norwegian installer culture is emitted as Bokmål' `
+                        $norwegianWxl.WixLocalization.Culture 'nb-NO'
+
+                    [pscustomobject] @{ CommandLine = $run.CommandLine; ElapsedSeconds = $run.ElapsedSeconds }
+                }))
+
+        [void] $results.Add((Invoke-Scenario -Name 'FinderBasic_RemoteBufferContract' `
+                    -Behavior 'Issue #631: UNC and mapped-drive enumeration must use the older-redirector-safe 64 KiB buffer.' `
+                    -Body {
+                    param($ctx)
+
+                    $finderPath = Join-Path $repoRoot 'windirstat\FinderBasic.cpp'
+                    $finderSource = [System.IO.File]::ReadAllText($finderPath)
+                    $remoteBufferPattern = 'REMOTE_BUFFER_SIZE\s*=\s*static_cast<ULONG>\(64\s*\*\s*(?:1024|wds::Ki)\)'
+                    Assert-True $ctx 'Remote directory buffer remains 64 KiB' `
+                    ($finderSource -match $remoteBufferPattern)
+                    Assert-True $ctx 'UNC paths classify as remote volumes' `
+                    ($finderSource.Contains('m_context->IsRemoteVolume = m_isUncPath ||'))
+                    Assert-True $ctx 'Mapped DRIVE_REMOTE paths classify as remote volumes' `
+                    ($finderSource.Contains('GetDriveType(m_base.substr(0, 3).c_str()) == DRIVE_REMOTE'))
+                    Assert-True $ctx 'Directory queries select the remote buffer contract' (
+                        ([regex]::Matches(
+                            $finderSource,
+                            'm_context->IsRemoteVolume\s*\?\s*REMOTE_BUFFER_SIZE\s*:\s*LOCAL_BUFFER_SIZE'
+                        )).Count -ge 2)
+
+                    [pscustomobject] @{ CommandLine = "Inspect $finderPath"; ElapsedSeconds = 0 }
+                }))
+
+        [void] $results.Add((Invoke-Scenario -Name 'SearchSettings_DriveProbeMatching' -Behavior 'Search term, regex mode, case sensitivity, and whole-phrase settings should combine into the same probe matching behavior the app uses for searches.' -Body {
+                    param($ctx)
+
+                    Invoke-SettingsProbeCases $ctx @(
+                        @{ Name = 'SearchSettings_GlobWholeCaseInsensitive'; Values = @('SearchView', 'SearchTerm', '*.LOG', 'SearchView', 'SearchRegex', 0, 'SearchView', 'SearchCase', 0, 'SearchView', 'SearchWholePhrase', 1); Expected = @('Glob lower match', 'SearchProbeMatches.LowerLog', $true, 'Glob upper match', 'SearchProbeMatches.UpperLog', $true, 'Glob notes no match', 'SearchProbeMatches.NotesTxt', $false) }
+                        @{ Name = 'SearchSettings_RegexWholeCaseSensitive'; Values = @('SearchView', 'SearchTerm', '^Alpha\.LOG$', 'SearchView', 'SearchRegex', 1, 'SearchView', 'SearchCase', 1, 'SearchView', 'SearchWholePhrase', 1); Expected = @('Regex lower no match', 'SearchProbeMatches.LowerLog', $false, 'Regex upper match', 'SearchProbeMatches.UpperLog', $true) }
+                        @{ Name = 'SearchSettings_Partial'; Values = @('SearchView', 'SearchTerm', 'target', 'SearchView', 'SearchRegex', 0, 'SearchView', 'SearchCase', 0, 'SearchView', 'SearchWholePhrase', 0); Expected = @('Partial search match', 'SearchProbeMatches.TargetSubstring', $true) }
+                    )
+                }))
+
+        [void] $results.Add((Invoke-Scenario -Name 'Csv_AttributeExclusionSettings' -Behavior 'Hidden and protected file/directory exclusion settings should remove the correct paths from a real non-interactive scan.' -Body {
+                    param($ctx)
+
+                    $allExpected = @(
+                        '', 'visible.txt', 'hidden-file.txt', 'protected-file.txt', 'hidden-dir', 'hidden-dir\inside-hidden.txt',
+                        'protected-dir', 'protected-dir\inside-protected.txt', 'link-target', 'link-target\target-child.txt',
+                        'file-link-target.bin'
+                    ) | ForEach-Object { Normalize-ComparePath (Join-Path $scanRoot $_) }
+
+                    $sections = New-BaseIniSections
+                    $csv = Join-Path $workRoot 'attributes-all.csv'
                     Write-PortableIni -Path (Join-Path $runRoot 'WinDirStat.ini') -Sections $sections
-                    $run = Invoke-WinDirStatCsv -Exe $testExe -Csv $outputPath -Root $sampleRoot -Duplicates
-                    $elapsed += $run.ElapsedSeconds
-                    $lastCommand = $run.CommandLine
-                    $rows = if ($format -eq 'csv') { @(Read-CsvRows -Csv $outputPath) } else {
-                        @(ConvertFrom-JsonItems -Json (Get-Content -LiteralPath $outputPath -Raw -Encoding UTF8))
+                    $allRun = Invoke-WinDirStatCsv -Exe $testExe -Csv $csv -Root $scanRoot
+                    $allPaths = @(Read-CsvPaths -Csv $csv | Where-Object {
+                            Test-PathUnder -Path $_ -Root $scanRoot
+                        })
+                    foreach ($path in $allExpected) {
+                        Assert-True $ctx "All attributes present: $path" ($path -in $allPaths)
                     }
-                    $label = "$algorithm $mode $format"
-                    $names = @($rows | ForEach-Object { [System.IO.Path]::GetFileName($_.Name) })
-                    Assert-SetEqual $ctx "$label exact duplicate files" -Actual $names -Expected $expected
-                    Assert-Equal $ctx "$label duplicate row count" $rows.Count $expected.Count
-                    foreach ($row in $rows) {
-                        $flag = $row.'Sampled hash'
-                        $fileName = [System.IO.Path]::GetFileName($row.Name)
-                        $expectedFlag = $sampled -and $fileName.StartsWith('large-')
-                        if ($algorithm -eq 'SHA256' -and $expectedFlag) {
-                            Assert-Equal $ctx "$label four-block hash for $fileName" `
-                                $row.'Hash Prefix' $sampleHashes[$fileName]
-                        }
-                        if ($format -eq 'json') {
-                            Assert-True $ctx "$label sampled flag is Boolean" ($flag -is [bool])
-                            Assert-Equal $ctx "$label sampled flag" $flag $expectedFlag
-                        }
-                        else { Assert-Equal $ctx "$label sampled flag" $flag $expectedFlag.ToString().ToLowerInvariant() }
+
+                    Set-IniValues $sections @(
+                        'Options', 'ExcludeHiddenFile', 1; 'Options', 'ExcludeProtectedFile', 1
+                        'Options', 'ExcludeHiddenDirectory', 1; 'Options', 'ExcludeProtectedDirectory', 1
+                    )
+                    $csv = Join-Path $workRoot 'attributes-excluded.csv'
+                    Write-PortableIni -Path (Join-Path $runRoot 'WinDirStat.ini') -Sections $sections
+                    $excludedRun = Invoke-WinDirStatCsv -Exe $testExe -Csv $csv -Root $scanRoot
+                    $excludedPaths = @(Read-CsvPaths -Csv $csv)
+                    Assert-BooleanCases $ctx @(
+                        'Visible file remains', ((Normalize-ComparePath (Join-Path $scanRoot 'visible.txt')) -in $excludedPaths), $true; 'Hidden file omitted', ((Normalize-ComparePath (Join-Path $scanRoot 'hidden-file.txt')) -in $excludedPaths), $false; 'Protected file omitted', ((Normalize-ComparePath (Join-Path $scanRoot 'protected-file.txt')) -in $excludedPaths), $false
+                        'Hidden dir omitted', ((Normalize-ComparePath (Join-Path $scanRoot 'hidden-dir')) -in $excludedPaths), $false; 'Protected dir omitted', ((Normalize-ComparePath (Join-Path $scanRoot 'protected-dir')) -in $excludedPaths), $false
+                    )
+
+                    [pscustomobject] @{
+                        CommandLine    = $excludedRun.CommandLine
+                        ElapsedSeconds = [math]::Round($allRun.ElapsedSeconds + $excludedRun.ElapsedSeconds, 3)
                     }
-                    $hashes = @($rows.'Hash Prefix' | Select-Object -Unique)
-                    Assert-Equal $ctx "$label size and prefix variants have separate fingerprints" $hashes.Count 3
-                }
-            }
+                }))
+
+        [void] $results.Add((Invoke-Scenario -Name 'Csv_SymbolicLinkSettings' -Behavior 'Directory symlink following and file symlink exclusion should be enforced in a real scan when symbolic links are available.' -Body {
+                    param($ctx)
+
+                    if (!$linkInfo.Created) {
+                        Add-Warning -Context $ctx -Message "Symbolic link fixtures could not be created on this machine: $($linkInfo.Error)"
+                        return
+                    }
+
+                    $sections = New-BaseIniSections
+                    Set-IniValues $sections @(
+                        'Options', 'ExcludeSymbolicLinksDirectory', 0; 'Options', 'ExcludeSymbolicLinksFile', 0
+                        'Options', 'ExcludeJunctions', 1; 'Options', 'ExcludeVolumeMountPoints', 1
+                    )
+                    $csv = Join-Path $workRoot 'symlinks-follow.csv'
+                    Write-PortableIni -Path (Join-Path $runRoot 'WinDirStat.ini') -Sections $sections
+                    $followRun = Invoke-WinDirStatCsv -Exe $testExe -Csv $csv -Root $scanRoot
+                    $followPaths = @(Read-CsvPaths -Csv $csv)
+                    Assert-BooleanCases $ctx @('File symlink included when allowed', ((Normalize-ComparePath $linkInfo.FileLink) -in $followPaths), $true; 'Directory symlink child included when following allowed', ((Normalize-ComparePath $linkInfo.LinkedChild) -in $followPaths), $true)
+
+                    Set-IniValues $sections @('Options', 'ExcludeSymbolicLinksDirectory', 1; 'Options', 'ExcludeSymbolicLinksFile', 1)
+                    $csv = Join-Path $workRoot 'symlinks-excluded.csv'
+                    Write-PortableIni -Path (Join-Path $runRoot 'WinDirStat.ini') -Sections $sections
+                    $excludeRun = Invoke-WinDirStatCsv -Exe $testExe -Csv $csv -Root $scanRoot
+                    $excludePaths = @(Read-CsvPaths -Csv $csv)
+                    Assert-BooleanCases $ctx @('File symlink omitted when excluded', ((Normalize-ComparePath $linkInfo.FileLink) -in $excludePaths), $false; 'Directory symlink node still visible', ((Normalize-ComparePath $linkInfo.DirectoryLink) -in $excludePaths), $true; 'Directory symlink child omitted when not following', ((Normalize-ComparePath $linkInfo.LinkedChild) -in $excludePaths), $false)
+
+                    [pscustomobject] @{
+                        CommandLine    = $excludeRun.CommandLine
+                        ElapsedSeconds = [math]::Round($followRun.ElapsedSeconds + $excludeRun.ElapsedSeconds, 3)
+                    }
+                }))
+
+        [void] $results.Add((Invoke-Scenario -Name 'Csv_OwnerColumnSetting' -Behavior 'ColumnVisibility should add the Owner column to the non-interactive CSV export when enabled and remove it when disabled.' -Body {
+                    param($ctx)
+
+                    $sections = New-BaseIniSections
+                    Set-IniValue $sections 'FileTreeView' 'ColumnVisibility' '1,1,1,1,1,0,1,0,1,0,0'
+                    $csv = Join-Path $workRoot 'owner-off.csv'
+                    Write-PortableIni -Path (Join-Path $runRoot 'WinDirStat.ini') -Sections $sections
+                    $offRun = Invoke-WinDirStatCsv -Exe $testExe -Csv $csv -Root $scanRoot
+                    $offHeaders = @((Read-CsvRows -Csv $csv)[0].PSObject.Properties.Name)
+                    Assert-False $ctx 'Owner header absent when disabled' ('Owner' -in $offHeaders)
+
+                    Set-IniValue $sections 'FileTreeView' 'ColumnVisibility' '1,1,1,1,1,0,1,0,1,0,1'
+                    $csv = Join-Path $workRoot 'owner-on.csv'
+                    Write-PortableIni -Path (Join-Path $runRoot 'WinDirStat.ini') -Sections $sections
+                    $onRun = Invoke-WinDirStatCsv -Exe $testExe -Csv $csv -Root $scanRoot
+                    $onHeaders = @((Read-CsvRows -Csv $csv)[0].PSObject.Properties.Name)
+                    Assert-True $ctx 'Owner header present when enabled' ('Owner' -in $onHeaders)
+
+                    [pscustomobject] @{
+                        CommandLine    = $onRun.CommandLine
+                        ElapsedSeconds = [math]::Round($offRun.ElapsedSeconds + $onRun.ElapsedSeconds, 3)
+                    }
+                }))
+
+        [void] $results.Add((Invoke-Scenario -Name 'Duplicates_FileHashAlgorithm' -Behavior 'Each duplicate hash algorithm setting should produce hashes with the expected width in non-interactive duplicate CSV output.' -Body {
+                    param($ctx)
+
+                    $referenceFile = Join-Path $dupeRoot 'duplicate-a.bin'
+                    $expectations = @(
+                        @{ Algorithm = $script:HashAlgorithm.MD5; Name = 'MD5'; ExpectedPrefix = (Get-FileHash -LiteralPath $referenceFile -Algorithm 'MD5').Hash.Substring(0, $script:DuplicateHashPrefixHexChars).ToLowerInvariant() }
+                        @{ Algorithm = $script:HashAlgorithm.SHA1; Name = 'SHA1'; ExpectedPrefix = (Get-FileHash -LiteralPath $referenceFile -Algorithm 'SHA1').Hash.Substring(0, $script:DuplicateHashPrefixHexChars).ToLowerInvariant() }
+                        @{ Algorithm = $script:HashAlgorithm.SHA256; Name = 'SHA256'; ExpectedPrefix = (Get-FileHash -LiteralPath $referenceFile -Algorithm 'SHA256').Hash.Substring(0, $script:DuplicateHashPrefixHexChars).ToLowerInvariant() }
+                        @{ Algorithm = $script:HashAlgorithm.SHA384; Name = 'SHA384'; ExpectedPrefix = (Get-FileHash -LiteralPath $referenceFile -Algorithm 'SHA384').Hash.Substring(0, $script:DuplicateHashPrefixHexChars).ToLowerInvariant() }
+                        @{ Algorithm = $script:HashAlgorithm.SHA512; Name = 'SHA512'; ExpectedPrefix = (Get-FileHash -LiteralPath $referenceFile -Algorithm 'SHA512').Hash.Substring(0, $script:DuplicateHashPrefixHexChars).ToLowerInvariant() }
+                        @{ Algorithm = $script:HashAlgorithm.XXHASH; Name = 'xxHash'; ExpectedPrefix = $null }
+                    )
+                    $elapsed = 0.0
+                    $lastCommand = ''
+
+                    foreach ($expectation in $expectations) {
+                        $sections = New-BaseIniSections
+                        Set-IniValues $sections @('Options', 'FileHashAlgorithm', $expectation.Algorithm; 'Options', 'UseFastScanEngine', 0; 'DupeView', 'ScanForDuplicates', 1)
+                        $csv = Join-Path $workRoot "dupes-$($expectation.Name).csv"
+                        Write-PortableIni -Path (Join-Path $runRoot 'WinDirStat.ini') -Sections $sections
+                        $run = Invoke-WinDirStatCsv -Exe $testExe -Csv $csv -Root $dupeRoot -Duplicates
+                        $elapsed += $run.ElapsedSeconds
+                        $lastCommand = $run.CommandLine
+                        $rows = @(Read-CsvRows -Csv $csv)
+                        Assert-Equal $ctx "$($expectation.Name) duplicate row count" $rows.Count 2
+                        $expectedLength = if ($expectation.Name -eq 'xxHash') { $script:XxHashPrefixHexChars } else { $script:DuplicateHashPrefixHexChars }
+                        foreach ($row in $rows) {
+                            Assert-Equal $ctx "$($expectation.Name) hash prefix length for $($row.Name)" $row.'Hash Prefix'.Length $expectedLength
+                            Assert-True $ctx "$($expectation.Name) hash prefix is lowercase hex for $($row.Name)" ($row.'Hash Prefix' -cmatch "^[0-9a-f]{$expectedLength}$")
+                            if ($expectation.ExpectedPrefix) {
+                                Assert-Equal $ctx "$($expectation.Name) hash prefix for $($row.Name)" $row.'Hash Prefix'.ToLowerInvariant() $expectation.ExpectedPrefix
+                            }
+                        }
+                    }
+
+                    [pscustomobject] @{
+                        CommandLine    = $lastCommand
+                        ElapsedSeconds = [math]::Round($elapsed, 3)
+                    }
+                }))
+
+        [void] $results.Add((Invoke-Scenario -Name 'Duplicates_SampledLargeFiles' `
+                    -Behavior 'Sampling accepts changes between samples and fully hashes files up to 64 MiB.' -Body {
+                    param($ctx)
+
+                    $sampleRoot = Join-Path $workRoot 'sampled-dupes'
+                    New-Item -ItemType Directory -Force -Path $sampleRoot | Out-Null
+                    $largeSize = 65MB + 7
+                    $sampleSpan = $largeSize - 1MB
+                    $sampleHashes = @{}
+                    $fixtures = @(
+                        @{ Name = 'large-a.bin'; Size = $largeSize; Change = -1 }
+                        @{ Name = 'large-b.bin'; Size = $largeSize; Change = -1 }
+                        @{ Name = 'large-gap.bin'; Size = $largeSize; Change = 2MB }
+                        @{ Name = 'large-prefix-a.bin'; Size = $largeSize; Change = 4KB }
+                        @{ Name = 'large-prefix-b.bin'; Size = $largeSize; Change = 4KB }
+                        @{ Name = 'large-second.bin'; Size = $largeSize; Change = [math]::Floor($sampleSpan / 3) }
+                        @{ Name = 'large-third.bin'; Size = $largeSize; Change = [math]::Floor(2 * $sampleSpan / 3) }
+                        @{ Name = 'large-last.bin'; Size = $largeSize; Change = $largeSize - 1 }
+                        @{ Name = 'boundary-a.bin'; Size = 64MB; Change = -1 }
+                        @{ Name = 'boundary-b.bin'; Size = 64MB; Change = 2MB }
+                        @{ Name = 'boundary-c.bin'; Size = 64MB; Change = -1 }
+                    )
+                    foreach ($fixture in $fixtures) {
+                        $stream = [System.IO.File]::Create((Join-Path $sampleRoot $fixture.Name))
+                        try {
+                            $stream.SetLength($fixture.Size)
+                            if ($fixture.Change -ge 0) {
+                                $stream.Position = $fixture.Change
+                                $stream.WriteByte(1)
+                            }
+                            if ($fixture.Size -gt 64MB) {
+                                $samples = [byte[]]::new(4MB)
+                                for ($block = 0; $block -lt 4; $block++) {
+                                    $stream.Position = [math]::Floor(($fixture.Size - 1MB) * $block / 3)
+                                    $stream.ReadExactly($samples, $block * 1MB, 1MB)
+                                }
+                                $digest = [System.Security.Cryptography.SHA256]::HashData($samples)
+                                $sampleHashes[$fixture.Name] = [Convert]::ToHexString($digest).ToLowerInvariant().Substring(
+                                    0, $script:DuplicateHashPrefixHexChars)
+                            }
+                        }
+                        finally { $stream.Dispose() }
+                    }
+
+                    $elapsed = 0.0
+                    $lastCommand = ''
+                    foreach ($algorithm in @('SHA256', 'XXHASH')) {
+                        foreach ($mode in @('default', 'sampled')) {
+                            $sampled = $mode -eq 'sampled'
+                            $sections = New-BaseIniSections
+                            Set-IniValues $sections @(
+                                'Options', 'FileHashAlgorithm', $script:HashAlgorithm[$algorithm]
+                                'DupeView', 'ScanForDuplicates', 1
+                            )
+                            if ($sampled) { Set-IniValue $sections 'Options' 'SampleLargeFiles' 1 }
+                            $expected = @(
+                                'large-a.bin', 'large-b.bin', 'large-prefix-a.bin', 'large-prefix-b.bin'
+                                'boundary-a.bin', 'boundary-c.bin'
+                            )
+                            if ($sampled) { $expected += 'large-gap.bin' }
+                            foreach ($format in @('csv', 'json')) {
+                                $outputPath = Join-Path $workRoot "sampled-$algorithm-$mode.$format"
+                                Write-PortableIni -Path (Join-Path $runRoot 'WinDirStat.ini') -Sections $sections
+                                $run = Invoke-WinDirStatCsv -Exe $testExe -Csv $outputPath -Root $sampleRoot -Duplicates
+                                $elapsed += $run.ElapsedSeconds
+                                $lastCommand = $run.CommandLine
+                                $rows = if ($format -eq 'csv') { @(Read-CsvRows -Csv $outputPath) } else {
+                                    @(ConvertFrom-JsonItems -Json (Get-Content -LiteralPath $outputPath -Raw -Encoding UTF8))
+                                }
+                                $label = "$algorithm $mode $format"
+                                $names = @($rows | ForEach-Object { [System.IO.Path]::GetFileName($_.Name) })
+                                Assert-SetEqual $ctx "$label exact duplicate files" -Actual $names -Expected $expected
+                                Assert-Equal $ctx "$label duplicate row count" $rows.Count $expected.Count
+                                foreach ($row in $rows) {
+                                    $flag = $row.'Sampled hash'
+                                    $fileName = [System.IO.Path]::GetFileName($row.Name)
+                                    $expectedFlag = $sampled -and $fileName.StartsWith('large-')
+                                    if ($algorithm -eq 'SHA256' -and $expectedFlag) {
+                                        Assert-Equal $ctx "$label four-block hash for $fileName" `
+                                            $row.'Hash Prefix' $sampleHashes[$fileName]
+                                    }
+                                    if ($format -eq 'json') {
+                                        Assert-True $ctx "$label sampled flag is Boolean" ($flag -is [bool])
+                                        Assert-Equal $ctx "$label sampled flag" $flag $expectedFlag
+                                    }
+                                    else { Assert-Equal $ctx "$label sampled flag" $flag $expectedFlag.ToString().ToLowerInvariant() }
+                                }
+                                $hashes = @($rows.'Hash Prefix' | Select-Object -Unique)
+                                Assert-Equal $ctx "$label size and prefix variants have separate fingerprints" $hashes.Count 3
+                            }
+                        }
+                    }
+
+                    $sections = New-BaseIniSections
+                    Set-IniValue $sections 'Options' 'SampleLargeFiles' 1
+                    $first = Invoke-SettingsDump -Exe $testExe -Sections $sections -Name 'SampleLargeFiles_Save' -Save
+                    $reload = Invoke-SettingsReload $ctx $testExe $first
+                    Assert-True $ctx 'SampleLargeFiles persists after reload' $reload.Dump.SampleLargeFiles
+                    [pscustomobject] @{
+                        CommandLine    = $lastCommand
+                        ElapsedSeconds = [math]::Round($elapsed + $reload.ElapsedSeconds, 3)
+                    }
+                }))
+
+        [void] $results.Add((Invoke-Scenario -Name 'Json_Results_ValidJsonAndStructure' -Behavior 'Saving scan results to a .json path should produce valid JSON: an array of objects with a required set of properties, hex-formatted WinDirStat Attributes and Index fields, and ISO-8601 Last Change timestamps.' -Body {
+                    param($ctx)
+
+                    $sections = New-BaseIniSections
+                    $jsonPath = Join-Path $workRoot 'json-results-structure.json'
+                    Write-PortableIni -Path (Join-Path $runRoot 'WinDirStat.ini') -Sections $sections
+                    $run = Invoke-WinDirStatCsv -Exe $testExe -Csv $jsonPath -Root $scanRoot
+
+                    $rawText = Get-Content -LiteralPath $jsonPath -Raw -Encoding UTF8
+                    $items = @(ConvertFrom-JsonItems -Json $rawText)
+
+                    Assert-True $ctx 'JSON array is non-empty' ($items.Count -gt 0)
+
+                    Assert-SettingsJsonShape $ctx $items `
+                    @('Name', 'Files', 'Folders', 'Logical Size', 'Physical Size', 'Attributes', 'Last Change', 'WinDirStat Attributes', 'Index') `
+                        'Every JSON item has every required property'
+
+                    $scanRootNorm = Normalize-ComparePath $scanRoot
+                    $jsonNames = @($items | ForEach-Object { Normalize-ComparePath $_.Name })
+                    Assert-True $ctx 'Scan root appears in results' ($scanRootNorm -in $jsonNames)
+                    $duplicateNames = @($jsonNames | Group-Object | Where-Object Count -gt 1)
+                    Assert-True $ctx 'JSON contains no duplicate paths' ($duplicateNames.Count -eq 0)
+
+                    $badWdsAttr = @($items | Where-Object { $_.'WinDirStat Attributes' -notmatch '^0x[0-9A-Fa-f]{8}$' })
+                    Assert-True $ctx 'All WinDirStat Attributes are 0x-prefixed hex' ($badWdsAttr.Count -eq 0)
+
+                    $badIndex = @($items | Where-Object { $_.Index -notmatch '^0x[0-9A-Fa-f]{16}$' })
+                    Assert-True $ctx 'All Index values are 0x-prefixed hex' ($badIndex.Count -eq 0)
+
+                    Assert-SettingsJsonShape $ctx $items @() '' `
+                        'All Last Change values are ISO-8601 UTC timestamps or empty' `
+                    @('Files', 'Folders', 'Logical Size', 'Physical Size') "All '{0}' values are integral JSON numbers"
+
+                    [pscustomobject] @{ CommandLine = $run.CommandLine; ElapsedSeconds = $run.ElapsedSeconds }
+                }))
+
+        [void] $results.Add((Invoke-Scenario -Name 'Json_Results_ContentMatchesCsv' -Behavior 'Saving the same scan to .json and .csv should yield the same set of file-system paths in both outputs.' -Body {
+                    param($ctx)
+
+                    $sections = New-BaseIniSections
+                    $csvPath = Join-Path $workRoot 'json-vs-csv.csv'
+                    $jsonPath = Join-Path $workRoot 'json-vs-csv.json'
+
+                    Write-PortableIni -Path (Join-Path $runRoot 'WinDirStat.ini') -Sections $sections
+                    $csvRun = Invoke-WinDirStatCsv -Exe $testExe -Csv $csvPath -Root $scanRoot
+
+                    Write-PortableIni -Path (Join-Path $runRoot 'WinDirStat.ini') -Sections $sections
+                    $jsonRun = Invoke-WinDirStatCsv -Exe $testExe -Csv $jsonPath -Root $scanRoot
+
+                    $csvPaths = @(Read-CsvPaths -Csv $csvPath | Where-Object { Test-PathUnder -Path $_ -Root $scanRoot })
+
+                    $jsonItems = @(ConvertFrom-JsonItems -Json (Get-Content -LiteralPath $jsonPath -Raw -Encoding UTF8))
+                    $jsonPaths = @($jsonItems | ForEach-Object {
+                            try { $n = Normalize-ComparePath $_.Name; if (Test-PathUnder -Path $n -Root $scanRoot) { $n } } catch {}
+                        } | Where-Object { $_ })
+
+                    $csvDuplicates = @($csvPaths | Group-Object | Where-Object Count -gt 1)
+                    $jsonDuplicates = @($jsonPaths | Group-Object | Where-Object Count -gt 1)
+                    Assert-True $ctx 'CSV comparison export contains no duplicate paths' ($csvDuplicates.Count -eq 0)
+                    Assert-True $ctx 'JSON comparison export contains no duplicate paths' ($jsonDuplicates.Count -eq 0)
+                    Assert-SetEqual $ctx 'JSON and CSV report the same paths' -Actual $jsonPaths -Expected $csvPaths
+
+                    [pscustomobject] @{
+                        CommandLine    = $jsonRun.CommandLine
+                        ElapsedSeconds = [math]::Round($csvRun.ElapsedSeconds + $jsonRun.ElapsedSeconds, 3)
+                    }
+                }))
+
+        [void] $results.Add((Invoke-Scenario -Name 'Json_Duplicates_ValidJsonAndStructure' -Behavior 'Saving duplicate results to a .json path should produce valid JSON: an array where the two paired duplicates share a Hash Prefix and all entries carry the expected typed fields.' -Body {
+                    param($ctx)
+
+                    $sections = New-BaseIniSections
+                    Set-IniValues $sections @('Options', 'UseFastScanEngine', 0; 'DupeView', 'ScanForDuplicates', 1)
+                    $jsonPath = Join-Path $workRoot 'json-dupes-structure.json'
+                    Write-PortableIni -Path (Join-Path $runRoot 'WinDirStat.ini') -Sections $sections
+                    $run = Invoke-WinDirStatCsv -Exe $testExe -Csv $jsonPath -Root $dupeRoot -Duplicates
+
+                    $rawText = Get-Content -LiteralPath $jsonPath -Raw -Encoding UTF8
+                    $items = @(ConvertFrom-JsonItems -Json $rawText)
+
+                    Assert-Equal $ctx 'Duplicate JSON entry count' $items.Count 2
+
+                    Assert-SettingsJsonShape $ctx $items `
+                    @('Hash Prefix', 'Sampled hash', 'Name', 'Logical Size', 'Physical Size', 'Last Change', 'Attributes') `
+                        'Every dupe entry has every required property'
+
+                    $dupeNames = @($items | ForEach-Object { Normalize-ComparePath $_.Name })
+                    Assert-SetEqual $ctx 'Duplicate JSON contains the exact fixture pair' -Actual $dupeNames -Expected @(
+                        (Normalize-ComparePath (Join-Path $dupeRoot 'duplicate-a.bin')),
+                        (Normalize-ComparePath (Join-Path $dupeRoot 'duplicate-b.bin'))
+                    )
+
+                    if ($items.Count -eq 2) {
+                        Assert-Equal $ctx 'Duplicates share the same Hash Prefix' $items[0].'Hash Prefix' $items[1].'Hash Prefix'
+                        Assert-True $ctx 'Hash Prefix is non-empty' (![string]::IsNullOrEmpty($items[0].'Hash Prefix'))
+                    }
+
+                    Assert-SettingsJsonShape $ctx $items @() '' `
+                        'All dupe Last Change values are ISO-8601 UTC timestamps or empty' `
+                    @('Logical Size', 'Physical Size') "All dupe '{0}' values are integral JSON numbers"
+
+                    [pscustomobject] @{ CommandLine = $run.CommandLine; ElapsedSeconds = $run.ElapsedSeconds }
+                }))
+
+        $failed = @($results | Where-Object { $_.Status -eq 'FAIL' })
+        $warned = @($results | Where-Object { $_.Status -eq 'WARN' })
+        Write-Host ''
+        Write-ColoredLine '=== Suite Summary ===' Cyan
+        Write-LabelValue 'Scenarios run' $results.Count
+        Write-LabelValue 'Passed' ($results.Count - $failed.Count - $warned.Count) Green
+        Write-LabelValue 'Warned' $warned.Count $(if ($warned.Count -eq 0) { 'Green' } else { 'Yellow' })
+        Write-LabelValue 'Failed' $failed.Count $(if ($failed.Count -eq 0) { 'Green' } else { 'Red' })
+        Write-SuiteResultsTable -Results @($results)
+
+        $detailGroups = if ($Details) {
+            [pscustomobject] @{ Title = 'Scenario details:'; Color = 'Cyan'; Results = @($results); Always = $true }
+        }
+        else {
+            [pscustomobject] @{ Title = 'Failed scenario details:'; Color = 'Red'; Results = $failed; Always = $false }
+            [pscustomobject] @{ Title = 'Warning scenario details:'; Color = 'Yellow'; Results = $warned; Always = $false }
+        }
+        foreach ($group in $detailGroups) {
+            if (!$group.Always -and $group.Results.Count -eq 0) { continue }
+            Write-ColoredLine $group.Title $group.Color
+            foreach ($result in $group.Results) { Write-ScenarioSummary -Result $result }
         }
 
-        $sections = New-BaseIniSections
-        Set-IniValue $sections 'Options' 'SampleLargeFiles' 1
-        $first = Invoke-SettingsDump -Exe $testExe -Sections $sections -Name 'SampleLargeFiles_Save' -Save
-        $reload = Invoke-SettingsReload $ctx $testExe $first
-        Assert-True $ctx 'SampleLargeFiles persists after reload' $reload.Dump.SampleLargeFiles
-        [pscustomobject] @{
-            CommandLine = $lastCommand
-            ElapsedSeconds = [math]::Round($elapsed + $reload.ElapsedSeconds, 3)
+        # Outcome is owned by the unified summary; do not throw here.
+        $suiteSucceeded = $true
+    }
+    finally {
+        if (-not $KeepArtifacts) {
+            Remove-TestBuildArtifacts
         }
-    }))
-
-    [void] $results.Add((Invoke-Scenario -Name 'Json_Results_ValidJsonAndStructure' -Behavior 'Saving scan results to a .json path should produce valid JSON: an array of objects with a required set of properties, hex-formatted WinDirStat Attributes and Index fields, and ISO-8601 Last Change timestamps.' -Body {
-        param($ctx)
-
-        $sections = New-BaseIniSections
-        $jsonPath = Join-Path $workRoot 'json-results-structure.json'
-        Write-PortableIni -Path (Join-Path $runRoot 'WinDirStat.ini') -Sections $sections
-        $run = Invoke-WinDirStatCsv -Exe $testExe -Csv $jsonPath -Root $scanRoot
-
-        $rawText = Get-Content -LiteralPath $jsonPath -Raw -Encoding UTF8
-        $items = @(ConvertFrom-JsonItems -Json $rawText)
-
-        Assert-True $ctx 'JSON array is non-empty' ($items.Count -gt 0)
-
-        Assert-SettingsJsonShape $ctx $items `
-            @('Name', 'Files', 'Folders', 'Logical Size', 'Physical Size', 'Attributes', 'Last Change', 'WinDirStat Attributes', 'Index') `
-            'Every JSON item has every required property'
-
-        $scanRootNorm = Normalize-ComparePath $scanRoot
-        $jsonNames = @($items | ForEach-Object { Normalize-ComparePath $_.Name })
-        Assert-True $ctx 'Scan root appears in results' ($scanRootNorm -in $jsonNames)
-        $duplicateNames = @($jsonNames | Group-Object | Where-Object Count -gt 1)
-        Assert-True $ctx 'JSON contains no duplicate paths' ($duplicateNames.Count -eq 0)
-
-        $badWdsAttr = @($items | Where-Object { $_.'WinDirStat Attributes' -notmatch '^0x[0-9A-Fa-f]{8}$' })
-        Assert-True $ctx 'All WinDirStat Attributes are 0x-prefixed hex' ($badWdsAttr.Count -eq 0)
-
-        $badIndex = @($items | Where-Object { $_.Index -notmatch '^0x[0-9A-Fa-f]{16}$' })
-        Assert-True $ctx 'All Index values are 0x-prefixed hex' ($badIndex.Count -eq 0)
-
-        Assert-SettingsJsonShape $ctx $items @() '' `
-            'All Last Change values are ISO-8601 UTC timestamps or empty' `
-            @('Files', 'Folders', 'Logical Size', 'Physical Size') "All '{0}' values are integral JSON numbers"
-
-        [pscustomobject] @{ CommandLine = $run.CommandLine; ElapsedSeconds = $run.ElapsedSeconds }
-    }))
-
-    [void] $results.Add((Invoke-Scenario -Name 'Json_Results_ContentMatchesCsv' -Behavior 'Saving the same scan to .json and .csv should yield the same set of file-system paths in both outputs.' -Body {
-        param($ctx)
-
-        $sections = New-BaseIniSections
-        $csvPath = Join-Path $workRoot 'json-vs-csv.csv'
-        $jsonPath = Join-Path $workRoot 'json-vs-csv.json'
-
-        Write-PortableIni -Path (Join-Path $runRoot 'WinDirStat.ini') -Sections $sections
-        $csvRun = Invoke-WinDirStatCsv -Exe $testExe -Csv $csvPath -Root $scanRoot
-
-        Write-PortableIni -Path (Join-Path $runRoot 'WinDirStat.ini') -Sections $sections
-        $jsonRun = Invoke-WinDirStatCsv -Exe $testExe -Csv $jsonPath -Root $scanRoot
-
-        $csvPaths = @(Read-CsvPaths -Csv $csvPath | Where-Object { Test-PathUnder -Path $_ -Root $scanRoot })
-
-        $jsonItems = @(ConvertFrom-JsonItems -Json (Get-Content -LiteralPath $jsonPath -Raw -Encoding UTF8))
-        $jsonPaths = @($jsonItems | ForEach-Object {
-            try { $n = Normalize-ComparePath $_.Name; if (Test-PathUnder -Path $n -Root $scanRoot) { $n } } catch {}
-        } | Where-Object { $_ })
-
-        $csvDuplicates = @($csvPaths | Group-Object | Where-Object Count -gt 1)
-        $jsonDuplicates = @($jsonPaths | Group-Object | Where-Object Count -gt 1)
-        Assert-True $ctx 'CSV comparison export contains no duplicate paths' ($csvDuplicates.Count -eq 0)
-        Assert-True $ctx 'JSON comparison export contains no duplicate paths' ($jsonDuplicates.Count -eq 0)
-        Assert-SetEqual $ctx 'JSON and CSV report the same paths' -Actual $jsonPaths -Expected $csvPaths
-
-        [pscustomobject] @{
-            CommandLine = $jsonRun.CommandLine
-            ElapsedSeconds = [math]::Round($csvRun.ElapsedSeconds + $jsonRun.ElapsedSeconds, 3)
-        }
-    }))
-
-    [void] $results.Add((Invoke-Scenario -Name 'Json_Duplicates_ValidJsonAndStructure' -Behavior 'Saving duplicate results to a .json path should produce valid JSON: an array where the two paired duplicates share a Hash Prefix and all entries carry the expected typed fields.' -Body {
-        param($ctx)
-
-        $sections = New-BaseIniSections
-        Set-IniValues $sections @('Options', 'UseFastScanEngine', 0; 'DupeView', 'ScanForDuplicates', 1)
-        $jsonPath = Join-Path $workRoot 'json-dupes-structure.json'
-        Write-PortableIni -Path (Join-Path $runRoot 'WinDirStat.ini') -Sections $sections
-        $run = Invoke-WinDirStatCsv -Exe $testExe -Csv $jsonPath -Root $dupeRoot -Duplicates
-
-        $rawText = Get-Content -LiteralPath $jsonPath -Raw -Encoding UTF8
-        $items = @(ConvertFrom-JsonItems -Json $rawText)
-
-        Assert-Equal $ctx 'Duplicate JSON entry count' $items.Count 2
-
-        Assert-SettingsJsonShape $ctx $items `
-            @('Hash Prefix', 'Sampled hash', 'Name', 'Logical Size', 'Physical Size', 'Last Change', 'Attributes') `
-            'Every dupe entry has every required property'
-
-        $dupeNames = @($items | ForEach-Object { Normalize-ComparePath $_.Name })
-        Assert-SetEqual $ctx 'Duplicate JSON contains the exact fixture pair' -Actual $dupeNames -Expected @(
-            (Normalize-ComparePath (Join-Path $dupeRoot 'duplicate-a.bin')),
-            (Normalize-ComparePath (Join-Path $dupeRoot 'duplicate-b.bin'))
-        )
-
-        if ($items.Count -eq 2) {
-            Assert-Equal $ctx 'Duplicates share the same Hash Prefix' $items[0].'Hash Prefix' $items[1].'Hash Prefix'
-            Assert-True $ctx 'Hash Prefix is non-empty' (![string]::IsNullOrEmpty($items[0].'Hash Prefix'))
+        elseif (Test-Path -LiteralPath $workRoot) {
+            Write-ColoredLine "Kept test artifacts in: $workRoot" Yellow
         }
 
-        Assert-SettingsJsonShape $ctx $items @() '' `
-            'All dupe Last Change values are ISO-8601 UTC timestamps or empty' `
-            @('Logical Size', 'Physical Size') "All dupe '{0}' values are integral JSON numbers"
-
-        [pscustomobject] @{ CommandLine = $run.CommandLine; ElapsedSeconds = $run.ElapsedSeconds }
-    }))
-
-    $failed = @($results | Where-Object { $_.Status -eq 'FAIL' })
-    $warned = @($results | Where-Object { $_.Status -eq 'WARN' })
-    Write-Host ''
-    Write-ColoredLine '=== Suite Summary ===' Cyan
-    Write-LabelValue 'Scenarios run' $results.Count
-    Write-LabelValue 'Passed' ($results.Count - $failed.Count - $warned.Count) Green
-    Write-LabelValue 'Warned' $warned.Count $(if ($warned.Count -eq 0) { 'Green' } else { 'Yellow' })
-    Write-LabelValue 'Failed' $failed.Count $(if ($failed.Count -eq 0) { 'Green' } else { 'Red' })
-    Write-SuiteResultsTable -Results @($results)
-
-    $detailGroups = if ($Details) {
-        [pscustomobject] @{ Title = 'Scenario details:'; Color = 'Cyan'; Results = @($results); Always = $true }
+        if (-not $suiteSucceeded) {
+            Write-ColoredLine 'Non-visual settings suite FAILED.' Red
+        }
     }
-    else {
-        [pscustomobject] @{ Title = 'Failed scenario details:'; Color = 'Red'; Results = $failed; Always = $false }
-        [pscustomobject] @{ Title = 'Warning scenario details:'; Color = 'Yellow'; Results = $warned; Always = $false }
-    }
-    foreach ($group in $detailGroups) {
-        if (!$group.Always -and $group.Results.Count -eq 0) { continue }
-        Write-ColoredLine $group.Title $group.Color
-        foreach ($result in $group.Results) { Write-ScenarioSummary -Result $result }
-    }
-
-    # Outcome is owned by the unified summary; do not throw here.
-    $suiteSucceeded = $true
-}
-finally {
-    if (-not $KeepArtifacts) {
-        Remove-TestBuildArtifacts
-    }
-    elseif (Test-Path -LiteralPath $workRoot) {
-        Write-ColoredLine "Kept test artifacts in: $workRoot" Yellow
-    }
-
-    if (-not $suiteSucceeded) {
-        Write-ColoredLine 'Non-visual settings suite FAILED.' Red
-    }
-}
 
 }
 
@@ -12435,564 +12489,564 @@ finally {
 # REPARSE / LINK SUITE  (symlinks, junctions, mount points; formats scratch drives)
 # #############################################################################
 function Invoke-ReparseSuite {
-    $DriveOne       = $LinkTestDriveOne
-    $DriveTwo       = $LinkTestDriveTwo
-    $workRoot       = Join-Path $BuildRoot 'reparse-link-test'
-    $runRoot        = Join-Path $workRoot 'runner'
+    $DriveOne = $LinkTestDriveOne
+    $DriveTwo = $LinkTestDriveTwo
+    $workRoot = Join-Path $BuildRoot 'reparse-link-test'
+    $runRoot = Join-Path $workRoot 'runner'
     $driveOneLetter = ($DriveOne -replace ':.*', '').ToUpperInvariant()
     $driveTwoLetter = ($DriveTwo -replace ':.*', '').ToUpperInvariant()
-    $scanRoot       = "${driveOneLetter}:\wds-reparse-test"
+    $scanRoot = "${driveOneLetter}:\wds-reparse-test"
 
-function Assert-ValidTestDrive {
-    param([Parameter(Mandatory)] [string] $Letter)
+    function Assert-ValidTestDrive {
+        param([Parameter(Mandatory)] [string] $Letter)
 
-    if ($Letter -notmatch '^[A-Za-z]$') {
-        throw "Invalid drive letter '$Letter'. Expected a single letter (A-Z)."
+        if ($Letter -notmatch '^[A-Za-z]$') {
+            throw "Invalid drive letter '$Letter'. Expected a single letter (A-Z)."
+        }
+        if ($Letter.ToUpperInvariant() -eq 'C') {
+            throw "Drive C: is protected and cannot be used as a test drive."
+        }
+        if (!(Test-Path "${Letter}:\")) {
+            throw "Drive ${Letter}: is not accessible. Ensure the drive is inserted/mounted before running."
+        }
     }
-    if ($Letter.ToUpperInvariant() -eq 'C') {
-        throw "Drive C: is protected and cannot be used as a test drive."
-    }
-    if (!(Test-Path "${Letter}:\")) {
-        throw "Drive ${Letter}: is not accessible. Ensure the drive is inserted/mounted before running."
-    }
-}
 
-function Format-TestDrive {
-    param(
-        [Parameter(Mandatory)] [string] $Letter,
-        [Parameter(Mandatory)] [string] $Label
-    )
-    Write-ColoredLine "  Formatting ${Letter}: as NTFS (label: $Label) ..." DarkGray
-    Format-Volume -DriveLetter $Letter -FileSystem NTFS -NewFileSystemLabel $Label -Force -Confirm:$false |
+    function Format-TestDrive {
+        param(
+            [Parameter(Mandatory)] [string] $Letter,
+            [Parameter(Mandatory)] [string] $Label
+        )
+        Write-ColoredLine "  Formatting ${Letter}: as NTFS (label: $Label) ..." DarkGray
+        Format-Volume -DriveLetter $Letter -FileSystem NTFS -NewFileSystemLabel $Label -Force -Confirm:$false |
         Out-Null
-    Write-ColoredLine "  Drive ${Letter}: formatted." DarkGray
-}
-
-function Get-VolumeGuidPath {
-    param([Parameter(Mandatory)] [string] $Letter)
-
-    $output = @(& mountvol "${Letter}:\" /L 2>&1)
-    $guid   = ($output | Where-Object { $_ -match '\\\\\?\\Volume' } | Select-Object -First 1)
-    if (!$guid) {
-        throw "Could not retrieve volume GUID for drive ${Letter}: $($output -join ' ')"
+        Write-ColoredLine "  Drive ${Letter}: formatted." DarkGray
     }
-    $guid.Trim()
-}
 
-function Mount-VolumeAtPath {
-    param(
-        [Parameter(Mandatory)] [string] $Directory,
-        [Parameter(Mandatory)] [string] $VolumeGuidPath
-    )
-    New-Item -ItemType Directory -Force -Path $Directory | Out-Null
-    $result = @(& mountvol $Directory $VolumeGuidPath 2>&1)
-    if ($LASTEXITCODE -ne 0) {
-        throw "mountvol failed (exit $LASTEXITCODE): $($result -join ' ')"
-    }
-}
+    function Get-VolumeGuidPath {
+        param([Parameter(Mandatory)] [string] $Letter)
 
-function Dismount-VolumeAtPath {
-    param([Parameter(Mandatory)] [string] $Directory)
-
-    if (!(Test-Path -LiteralPath $Directory)) { return }
-    $result = @(& mountvol $Directory /D 2>&1)
-    if ($LASTEXITCODE -ne 0) {
-        Write-ColoredLine "Warning: mountvol /D failed for $Directory : $($result -join ' ')" Yellow
-    }
-}
-
-# --- Fixture setup ---
-
-function Prepare-ScanFixtures {
-    # Build the real-dir/real-file baseline on DriveOne.
-    New-Item -ItemType Directory -Force -Path $scanRoot | Out-Null
-
-    $realDir   = Join-Path $scanRoot 'real-dir'
-    $realChild = Join-Path $realDir  'real-child.dat'
-    $realFile  = Join-Path $scanRoot 'real-file.dat'
-
-    New-Item -ItemType Directory -Force -Path $realDir | Out-Null
-    New-TestFile -Path $realChild -Size 1024 -Seed 7
-    New-TestFile -Path $realFile  -Size 1024 -Seed 11
-
-    $info = [ordered] @{
-        RealDir    = $realDir
-        RealChild  = $realChild
-        RealFile   = $realFile
-
-        Symlinks = [ordered] @{
-            Created  = $false
-            Error    = $null
-            FileLink    = Join-Path $scanRoot 'symlink-file.dat'
-            DirLink     = Join-Path $scanRoot 'symlink-dir'
-            DirLinkChild = Join-Path $scanRoot 'symlink-dir\real-child.dat'
+        $output = @(& mountvol "${Letter}:\" /L 2>&1)
+        $guid = ($output | Where-Object { $_ -match '\\\\\?\\Volume' } | Select-Object -First 1)
+        if (!$guid) {
+            throw "Could not retrieve volume GUID for drive ${Letter}: $($output -join ' ')"
         }
+        $guid.Trim()
+    }
 
-        Junction = [ordered] @{
-            Created       = $false
-            Error         = $null
-            JunctionDir   = Join-Path $scanRoot 'junction-dir'
-            JunctionChild = Join-Path $scanRoot 'junction-dir\real-child.dat'
-        }
-
-        MountPoint = [ordered] @{
-            Created     = $false
-            Error       = $null
-            MountDir    = Join-Path $scanRoot 'mountpoint-dir'
-            MountedFile = Join-Path $scanRoot 'mountpoint-dir\mounted-file.dat'
+    function Mount-VolumeAtPath {
+        param(
+            [Parameter(Mandatory)] [string] $Directory,
+            [Parameter(Mandatory)] [string] $VolumeGuidPath
+        )
+        New-Item -ItemType Directory -Force -Path $Directory | Out-Null
+        $result = @(& mountvol $Directory $VolumeGuidPath 2>&1)
+        if ($LASTEXITCODE -ne 0) {
+            throw "mountvol failed (exit $LASTEXITCODE): $($result -join ' ')"
         }
     }
 
-    # Symbolic links (require SeCreateSymbolicLinkPrivilege).
-    try {
-        New-Item -ItemType SymbolicLink `
-            -Path   $info.Symlinks.FileLink `
-            -Target $realFile `
-            -ErrorAction Stop | Out-Null
-        New-Item -ItemType SymbolicLink `
-            -Path   $info.Symlinks.DirLink `
-            -Target $realDir `
-            -ErrorAction Stop | Out-Null
-        $info.Symlinks.Created = $true
-    }
-    catch {
-        $info.Symlinks.Created = $false
-        $info.Symlinks.Error   = $_.Exception.Message
-    }
+    function Dismount-VolumeAtPath {
+        param([Parameter(Mandatory)] [string] $Directory)
 
-    # On-volume junction point.
-    try {
-        New-Item -ItemType Junction `
-            -Path   $info.Junction.JunctionDir `
-            -Target $realDir `
-            -ErrorAction Stop | Out-Null
-        $info.Junction.Created = $true
-    }
-    catch {
-        $info.Junction.Created = $false
-        $info.Junction.Error   = $_.Exception.Message
-    }
-
-    # Off-volume mount point: create files on DriveTwo first, then mount.
-    try {
-        New-TestFile -Path "${driveTwoLetter}:\mounted-file.dat" -Size 1024 -Seed 17
-        $volGuid = Get-VolumeGuidPath -Letter $driveTwoLetter
-        Mount-VolumeAtPath -Directory $info.MountPoint.MountDir -VolumeGuidPath $volGuid
-        $info.MountPoint.Created = $true
-    }
-    catch {
-        $info.MountPoint.Created = $false
-        $info.MountPoint.Error   = $_.Exception.Message
-    }
-
-    [pscustomobject] $info
-}
-
-# --- Scenario helper: write ini and scan ---
-
-function Invoke-ScanWithIni {
-    param(
-        [Parameter(Mandatory)] [string] $Exe,
-        [Parameter(Mandatory)] [string] $CsvName,
-        [Parameter(Mandatory)] [System.Collections.Specialized.OrderedDictionary] $Sections
-    )
-
-    $csv = Join-Path $workRoot "${CsvName}.csv"
-    Write-PortableIni -Path (Join-Path $runRoot 'WinDirStat.ini') -Sections $Sections
-    $run   = Invoke-WinDirStatCsv -Exe $Exe -Csv $csv -Root $scanRoot
-    $paths = Read-CsvPaths -Csv $csv
-    [pscustomobject] @{ Run = $run; Paths = $paths }
-}
-
-function New-ReparsePathCheck {
-    param([string] $Fixture, [string] $Name, [string] $Path, [bool] $Expected)
-    [pscustomobject] @{ Fixture = $Fixture; Name = $Name; Path = $Path; Expected = $Expected }
-}
-
-function New-ReparseOptions {
-    param(
-        [int] $ExcludeDirectorySymlinks,
-        [int] $ExcludeFileSymlinks,
-        [int] $ExcludeJunctions,
-        [int] $ExcludeMountPoints,
-        [int] $FollowMountPoints
-    )
-    [ordered] @{
-        ExcludeSymbolicLinksDirectory = $ExcludeDirectorySymlinks
-        ExcludeSymbolicLinksFile = $ExcludeFileSymlinks
-        ExcludeJunctions = $ExcludeJunctions
-        ExcludeVolumeMountPoints = $ExcludeMountPoints
-        FollowVolumeMountPoints = $FollowMountPoints
-    }
-}
-
-function Invoke-ReparseScenario {
-    param(
-        [Parameter(Mandatory)] [System.Collections.IDictionary] $Scenario,
-        [Parameter(Mandatory)] [string] $Exe,
-        [Parameter(Mandatory)] [pscustomobject] $FixtureInfo
-    )
-
-    Invoke-Scenario -Name $Scenario.Name -Behavior $Scenario.Behavior -Body {
-        param($ctx)
-
-        $sections = New-BaseIniSections -ReparseDefaults -BasicScanEngine:$Scenario.BasicScanEngine
-        foreach ($option in $Scenario.Options.GetEnumerator()) {
-            Set-IniValue $sections 'Options' $option.Key $option.Value
+        if (!(Test-Path -LiteralPath $Directory)) { return }
+        $result = @(& mountvol $Directory /D 2>&1)
+        if ($LASTEXITCODE -ne 0) {
+            Write-ColoredLine "Warning: mountvol /D failed for $Directory : $($result -join ' ')" Yellow
         }
+    }
 
-        $scan = Invoke-ScanWithIni -Exe $Exe -CsvName $Scenario.CsvName -Sections $sections
-        foreach ($fixtureName in @('Always', 'Symlinks', 'Junction', 'MountPoint')) {
-            $checks = @($Scenario.Checks | Where-Object Fixture -eq $fixtureName)
-            if ($checks.Count -eq 0) { continue }
+    # --- Fixture setup ---
 
-            if ($fixtureName -ne 'Always' -and !$FixtureInfo.$fixtureName.Created) {
-                $label = @{ Symlinks = 'Symlink'; Junction = 'Junction'; MountPoint = 'Mount point' }[$fixtureName]
-                Add-Warning -Context $ctx -Message "$label fixtures unavailable: $($FixtureInfo.$fixtureName.Error)"
-                continue
+    function Prepare-ScanFixtures {
+        # Build the real-dir/real-file baseline on DriveOne.
+        New-Item -ItemType Directory -Force -Path $scanRoot | Out-Null
+
+        $realDir = Join-Path $scanRoot 'real-dir'
+        $realChild = Join-Path $realDir  'real-child.dat'
+        $realFile = Join-Path $scanRoot 'real-file.dat'
+
+        New-Item -ItemType Directory -Force -Path $realDir | Out-Null
+        New-TestFile -Path $realChild -Size 1024 -Seed 7
+        New-TestFile -Path $realFile  -Size 1024 -Seed 11
+
+        $info = [ordered] @{
+            RealDir    = $realDir
+            RealChild  = $realChild
+            RealFile   = $realFile
+
+            Symlinks   = [ordered] @{
+                Created      = $false
+                Error        = $null
+                FileLink     = Join-Path $scanRoot 'symlink-file.dat'
+                DirLink      = Join-Path $scanRoot 'symlink-dir'
+                DirLinkChild = Join-Path $scanRoot 'symlink-dir\real-child.dat'
             }
 
-            foreach ($check in $checks) {
-                $present = (Normalize-ComparePath $check.Path) -in $scan.Paths
-                if ($check.Expected) {
-                    Assert-True $ctx $check.Name $present
-                }
-                else {
-                    Assert-False $ctx $check.Name $present
-                }
+            Junction   = [ordered] @{
+                Created       = $false
+                Error         = $null
+                JunctionDir   = Join-Path $scanRoot 'junction-dir'
+                JunctionChild = Join-Path $scanRoot 'junction-dir\real-child.dat'
+            }
+
+            MountPoint = [ordered] @{
+                Created     = $false
+                Error       = $null
+                MountDir    = Join-Path $scanRoot 'mountpoint-dir'
+                MountedFile = Join-Path $scanRoot 'mountpoint-dir\mounted-file.dat'
             }
         }
 
-        [pscustomobject] @{ CommandLine = $scan.Run.CommandLine; ElapsedSeconds = $scan.Run.ElapsedSeconds }
-    }
-}
-
-# ============================================================
-# Main
-# ============================================================
-
-$sourceExe       = [System.IO.Path]::GetFullPath($ExePath)
-$suiteSucceeded  = $false
-$fixtureInfo     = $null
-$scratchLock     = $null
-
-try {
-    # Prerequisite gates: this suite FORMATS the two scratch drives, so it only
-    # runs when elevated AND both (non-C:) drives are present; otherwise it skips.
-    if (-not (Test-IsElevated)) {
-        Assert-Skip 'Reparse' 'Administrator privileges' 'Not elevated; reparse suite formats drives and requires admin'
-        $suiteSucceeded = $true
-        return
-    }
-    if ($driveOneLetter -eq 'C' -or $driveTwoLetter -eq 'C') {
-        Assert-Skip 'Reparse' 'Scratch drive selection' "Refusing to use C: as a scratch drive (configured: ${driveOneLetter}: / ${driveTwoLetter}:)"
-        $suiteSucceeded = $true
-        return
-    }
-    if ($driveOneLetter -eq $driveTwoLetter) {
-        Assert-Skip 'Reparse' 'Scratch drives are distinct' "Both parameters resolve to ${driveOneLetter}:"
-        $suiteSucceeded = $true
-        return
-    }
-
-    $protected = @(foreach ($letter in @($driveOneLetter, $driveTwoLetter)) {
-        foreach ($reason in @(Get-ScratchDriveProtectionReasons -Letter $letter)) {
-            "${letter}: $reason"
+        # Symbolic links (require SeCreateSymbolicLinkPrivilege).
+        try {
+            New-Item -ItemType SymbolicLink `
+                -Path   $info.Symlinks.FileLink `
+                -Target $realFile `
+                -ErrorAction Stop | Out-Null
+            New-Item -ItemType SymbolicLink `
+                -Path   $info.Symlinks.DirLink `
+                -Target $realDir `
+                -ErrorAction Stop | Out-Null
+            $info.Symlinks.Created = $true
         }
-    })
-    if ($protected.Count -gt 0) {
-        Assert-Skip 'Reparse' 'Scratch drives are disposable' ($protected -join '; ')
-        $suiteSucceeded = $true
-        return
-    }
-    if ((-not (Test-Path -LiteralPath "${driveOneLetter}:\")) -or (-not (Test-Path -LiteralPath "${driveTwoLetter}:\"))) {
-        Assert-Skip 'Reparse' 'Scratch drives present' "Drives ${driveOneLetter}: and ${driveTwoLetter}: are not both available; set LINK_TEST_DRIVE_ONE/TWO to dedicated scratch drives"
-        $suiteSucceeded = $true
-        return
-    }
-
-    $sizeGate = Test-ScratchDrivesUnderSizeLimit -Letters @($driveOneLetter, $driveTwoLetter) -MaxBytes 4GB
-    if (-not $sizeGate.Allowed) {
-        if ($sizeGate.Unknown.Count -gt 0) {
-            Assert-Skip 'Reparse' 'Scratch drive size check' "Could not read total size for: $($sizeGate.Unknown -join ', '). Refusing to format without confirming each drive is < 4GB."
+        catch {
+            $info.Symlinks.Created = $false
+            $info.Symlinks.Error = $_.Exception.Message
         }
-        else {
-            Assert-Skip 'Reparse' 'Scratch drive size check' "Refusing to format scratch drives unless each is < 4GB. Too large: $($sizeGate.TooLarge -join ', ')."
+
+        # On-volume junction point.
+        try {
+            New-Item -ItemType Junction `
+                -Path   $info.Junction.JunctionDir `
+                -Target $realDir `
+                -ErrorAction Stop | Out-Null
+            $info.Junction.Created = $true
         }
-        $suiteSucceeded = $true
-        return
+        catch {
+            $info.Junction.Created = $false
+            $info.Junction.Error = $_.Exception.Message
+        }
+
+        # Off-volume mount point: create files on DriveTwo first, then mount.
+        try {
+            New-TestFile -Path "${driveTwoLetter}:\mounted-file.dat" -Size 1024 -Seed 17
+            $volGuid = Get-VolumeGuidPath -Letter $driveTwoLetter
+            Mount-VolumeAtPath -Directory $info.MountPoint.MountDir -VolumeGuidPath $volGuid
+            $info.MountPoint.Created = $true
+        }
+        catch {
+            $info.MountPoint.Created = $false
+            $info.MountPoint.Error = $_.Exception.Message
+        }
+
+        [pscustomobject] $info
     }
 
-    # Validate parameters.
-    Assert-ValidTestDrive -Letter $driveOneLetter
-    Assert-ValidTestDrive -Letter $driveTwoLetter
-    if (-not (Test-Path -LiteralPath $sourceExe)) {
-        throw "WinDirStat executable not found: $sourceExe"
+    # --- Scenario helper: write ini and scan ---
+
+    function Invoke-ScanWithIni {
+        param(
+            [Parameter(Mandatory)] [string] $Exe,
+            [Parameter(Mandatory)] [string] $CsvName,
+            [Parameter(Mandatory)] [System.Collections.Specialized.OrderedDictionary] $Sections
+        )
+
+        $csv = Join-Path $workRoot "${CsvName}.csv"
+        Write-PortableIni -Path (Join-Path $runRoot 'WinDirStat.ini') -Sections $Sections
+        $run = Invoke-WinDirStatCsv -Exe $Exe -Csv $csv -Root $scanRoot
+        $paths = Read-CsvPaths -Csv $csv
+        [pscustomobject] @{ Run = $run; Paths = $paths }
     }
 
-    $scratchLock = Enter-ScratchDriveLock -Letters @($driveOneLetter, $driveTwoLetter)
-    if (!$scratchLock) {
-        Assert-Skip 'Reparse' 'Scratch-drive lock' 'Another WinDirStat E2E process is formatting these drives'
-        $suiteSucceeded = $true
-        return
+    function New-ReparsePathCheck {
+        param([string] $Fixture, [string] $Name, [string] $Path, [bool] $Expected)
+        [pscustomobject] @{ Fixture = $Fixture; Name = $Name; Path = $Path; Expected = $Expected }
     }
 
-    Write-ColoredLine "Reparse/link behavior suite" Cyan
-    Write-LabelValue 'DriveOne'  "${driveOneLetter}:"
-    Write-LabelValue 'DriveTwo'  "${driveTwoLetter}:"
-    Write-LabelValue 'Scan root' $scanRoot
-    Write-LabelValue 'Exe'       $sourceExe
-    Write-Host ''
-    Write-ColoredLine "WARNING: Drives ${driveOneLetter}: and ${driveTwoLetter}: will be FORMATTED. All data will be lost." Yellow
-    Write-Host ''
-
-    # Set up runner directory.
-    if (Test-Path -LiteralPath $workRoot) {
-        Remove-Item -LiteralPath $workRoot -Recurse -Force
-    }
-    New-Item -ItemType Directory -Force -Path $runRoot | Out-Null
-    $testExe = Join-Path $runRoot 'WinDirStat.exe'
-    Copy-Item -LiteralPath $sourceExe -Destination $testExe -Force
-
-    # Format both drives for a clean slate.
-    Write-ColoredLine 'Formatting test drives...' Cyan
-    Format-TestDrive -Letter $driveOneLetter -Label 'WdsTestOne'
-    Format-TestDrive -Letter $driveTwoLetter -Label 'WdsTestTwo'
-
-    # Build the fixture tree.
-    Write-ColoredLine 'Preparing scan fixtures...' Cyan
-    $fixtureInfo = Prepare-ScanFixtures
-
-    Write-LabelValue 'Symlinks'    $(if ($fixtureInfo.Symlinks.Created) { 'ready' } else { "unavailable: $($fixtureInfo.Symlinks.Error)" }) $(if ($fixtureInfo.Symlinks.Created) { 'DarkGray' } else { 'Yellow' })
-    Write-LabelValue 'Junction'    $(if ($fixtureInfo.Junction.Created) { 'ready' } else { "unavailable: $($fixtureInfo.Junction.Error)" }) $(if ($fixtureInfo.Junction.Created) { 'DarkGray' } else { 'Yellow' })
-    Write-LabelValue 'MountPoint'  $(if ($fixtureInfo.MountPoint.Created) { 'ready' } else { "unavailable: $($fixtureInfo.MountPoint.Error)" }) $(if ($fixtureInfo.MountPoint.Created) { 'DarkGray' } else { 'Yellow' })
-    Write-Host ''
-
-    $results = [System.Collections.Generic.List[pscustomobject]]::new()
-    $followAll = New-ReparseOptions 0 0 0 0 1
-    $excludeJunction = New-ReparseOptions 0 0 1 0 1
-    $excludeDirectorySymlink = New-ReparseOptions 1 0 0 0 1
-    $excludeFileSymlink = New-ReparseOptions 0 1 0 0 1
-    $excludeMountPoint = New-ReparseOptions 0 0 0 1 0
-
-    $scenarios = @(
+    function New-ReparseOptions {
+        param(
+            [int] $ExcludeDirectorySymlinks,
+            [int] $ExcludeFileSymlinks,
+            [int] $ExcludeJunctions,
+            [int] $ExcludeMountPoints,
+            [int] $FollowMountPoints
+        )
         [ordered] @{
-            Name = 'AllExcluded_Defaults'
-            CsvName = 'all-excluded'
-            Behavior = 'With all reparse-point exclusions enabled (defaults), directory link nodes appear in the CSV but their children are not enumerated, and file symlinks are invisible.'
-            BasicScanEngine = $false
-            Options = [ordered] @{}
-            Checks = @(
-                New-ReparsePathCheck 'Always' 'Real dir in CSV' $fixtureInfo.RealDir $true
-                New-ReparsePathCheck 'Always' 'Real child in CSV' $fixtureInfo.RealChild $true
-                New-ReparsePathCheck 'Always' 'Real file in CSV' $fixtureInfo.RealFile $true
-                New-ReparsePathCheck 'Symlinks' 'File symlink absent (excluded)' $fixtureInfo.Symlinks.FileLink $false
-                New-ReparsePathCheck 'Symlinks' 'Dir symlink node visible' $fixtureInfo.Symlinks.DirLink $true
-                New-ReparsePathCheck 'Symlinks' 'Dir symlink child absent (excluded)' $fixtureInfo.Symlinks.DirLinkChild $false
-                New-ReparsePathCheck 'Junction' 'Junction node visible' $fixtureInfo.Junction.JunctionDir $true
-                New-ReparsePathCheck 'Junction' 'Junction child absent (excluded)' $fixtureInfo.Junction.JunctionChild $false
-                New-ReparsePathCheck 'MountPoint' 'Mount point node visible' $fixtureInfo.MountPoint.MountDir $true
-                New-ReparsePathCheck 'MountPoint' 'Mount point content absent (excluded)' $fixtureInfo.MountPoint.MountedFile $false
-            )
-        }
-        [ordered] @{
-            Name = 'AllFollowed_AllEnabled'
-            CsvName = 'all-followed'
-            Behavior = 'With all reparse-point exclusions disabled, every link type is traversed: file symlinks appear, directory symlink children are enumerated, junction children are enumerated, and mount point contents appear.'
-            BasicScanEngine = $false
-            Options = $followAll
-            Checks = @(
-                New-ReparsePathCheck 'Always' 'Real dir in CSV' $fixtureInfo.RealDir $true
-                New-ReparsePathCheck 'Always' 'Real child in CSV' $fixtureInfo.RealChild $true
-                New-ReparsePathCheck 'Always' 'Real file in CSV' $fixtureInfo.RealFile $true
-                New-ReparsePathCheck 'Symlinks' 'File symlink visible (allowed)' $fixtureInfo.Symlinks.FileLink $true
-                New-ReparsePathCheck 'Symlinks' 'Dir symlink node visible' $fixtureInfo.Symlinks.DirLink $true
-                New-ReparsePathCheck 'Symlinks' 'Dir symlink child visible (followed)' $fixtureInfo.Symlinks.DirLinkChild $true
-                New-ReparsePathCheck 'Junction' 'Junction node visible' $fixtureInfo.Junction.JunctionDir $true
-                New-ReparsePathCheck 'Junction' 'Junction child visible (followed)' $fixtureInfo.Junction.JunctionChild $true
-                New-ReparsePathCheck 'MountPoint' 'Mount point node visible' $fixtureInfo.MountPoint.MountDir $true
-                New-ReparsePathCheck 'MountPoint' 'Mount point content visible (followed)' $fixtureInfo.MountPoint.MountedFile $true
-            )
-        }
-        [ordered] @{
-            Name = 'JunctionsExcluded_OthersFollowed'
-            CsvName = 'junctions-excluded'
-            Behavior = 'With only ExcludeJunctions enabled, junction children are not enumerated while directory symlinks and mount point contents are traversed normally.'
-            BasicScanEngine = $false
-            Options = $excludeJunction
-            Checks = @(
-                New-ReparsePathCheck 'Always' 'Real dir in CSV' $fixtureInfo.RealDir $true
-                New-ReparsePathCheck 'Always' 'Real child in CSV' $fixtureInfo.RealChild $true
-                New-ReparsePathCheck 'Symlinks' 'File symlink visible' $fixtureInfo.Symlinks.FileLink $true
-                New-ReparsePathCheck 'Symlinks' 'Dir symlink child visible' $fixtureInfo.Symlinks.DirLinkChild $true
-                New-ReparsePathCheck 'Junction' 'Junction node visible' $fixtureInfo.Junction.JunctionDir $true
-                New-ReparsePathCheck 'Junction' 'Junction child absent (excluded)' $fixtureInfo.Junction.JunctionChild $false
-                New-ReparsePathCheck 'MountPoint' 'Mount point content visible' $fixtureInfo.MountPoint.MountedFile $true
-            )
-        }
-        [ordered] @{
-            Name = 'DirSymlinksExcluded_FileSymlinksVisible'
-            CsvName = 'dirsymlink-excluded-filesymlink-visible'
-            Behavior = 'With ExcludeSymbolicLinksDirectory enabled and ExcludeSymbolicLinksFile disabled, directory symlink children are blocked but file symlinks appear in the CSV.'
-            BasicScanEngine = $false
-            Options = $excludeDirectorySymlink
-            Checks = @(
-                New-ReparsePathCheck 'Symlinks' 'File symlink visible (allowed)' $fixtureInfo.Symlinks.FileLink $true
-                New-ReparsePathCheck 'Symlinks' 'Dir symlink node visible' $fixtureInfo.Symlinks.DirLink $true
-                New-ReparsePathCheck 'Symlinks' 'Dir symlink child absent (dir excluded)' $fixtureInfo.Symlinks.DirLinkChild $false
-                New-ReparsePathCheck 'Junction' 'Junction child visible (followed)' $fixtureInfo.Junction.JunctionChild $true
-                New-ReparsePathCheck 'MountPoint' 'Mount point content visible' $fixtureInfo.MountPoint.MountedFile $true
-            )
-        }
-        [ordered] @{
-            Name = 'FileSymlinksExcluded_DirSymlinksFollowed'
-            CsvName = 'filesymlink-excluded-dirsymlink-followed'
-            Behavior = 'With ExcludeSymbolicLinksFile enabled and ExcludeSymbolicLinksDirectory disabled, file symlinks are invisible but directory symlink children are enumerated.'
-            BasicScanEngine = $false
-            Options = $excludeFileSymlink
-            Checks = @(
-                New-ReparsePathCheck 'Symlinks' 'File symlink absent (excluded)' $fixtureInfo.Symlinks.FileLink $false
-                New-ReparsePathCheck 'Symlinks' 'Dir symlink node visible' $fixtureInfo.Symlinks.DirLink $true
-                New-ReparsePathCheck 'Symlinks' 'Dir symlink child visible (followed)' $fixtureInfo.Symlinks.DirLinkChild $true
-                New-ReparsePathCheck 'Junction' 'Junction child visible (followed)' $fixtureInfo.Junction.JunctionChild $true
-                New-ReparsePathCheck 'MountPoint' 'Mount point content visible' $fixtureInfo.MountPoint.MountedFile $true
-            )
-        }
-        [ordered] @{
-            Name = 'MountPointsExcluded_OthersFollowed'
-            CsvName = 'mountpoints-excluded'
-            Behavior = 'With only ExcludeVolumeMountPoints enabled, the off-volume mount point directory is visible but its contents are not enumerated, while symlinks and junctions are traversed normally.'
-            BasicScanEngine = $false
-            Options = $excludeMountPoint
-            Checks = @(
-                New-ReparsePathCheck 'Symlinks' 'File symlink visible' $fixtureInfo.Symlinks.FileLink $true
-                New-ReparsePathCheck 'Symlinks' 'Dir symlink child visible' $fixtureInfo.Symlinks.DirLinkChild $true
-                New-ReparsePathCheck 'Junction' 'Junction child visible (followed)' $fixtureInfo.Junction.JunctionChild $true
-                New-ReparsePathCheck 'MountPoint' 'Mount point node visible' $fixtureInfo.MountPoint.MountDir $true
-                New-ReparsePathCheck 'MountPoint' 'Mount point content absent (excluded)' $fixtureInfo.MountPoint.MountedFile $false
-            )
-        }
-        [ordered] @{
-            Name = 'AllExcluded_BasicScanEngine'
-            CsvName = 'all-excluded-basic'
-            Behavior = 'With all exclusions enabled and UseFastScanEngine disabled, the basic NtQueryDirectoryFile code path should enforce the same reparse-point exclusions as the NTFS MFT path.'
-            BasicScanEngine = $true
-            Options = [ordered] @{}
-            Checks = @(
-                New-ReparsePathCheck 'Always' 'Real dir in CSV' $fixtureInfo.RealDir $true
-                New-ReparsePathCheck 'Always' 'Real child in CSV' $fixtureInfo.RealChild $true
-                New-ReparsePathCheck 'Always' 'Real file in CSV' $fixtureInfo.RealFile $true
-                New-ReparsePathCheck 'Symlinks' 'File symlink absent (excluded)' $fixtureInfo.Symlinks.FileLink $false
-                New-ReparsePathCheck 'Symlinks' 'Dir symlink node visible' $fixtureInfo.Symlinks.DirLink $true
-                New-ReparsePathCheck 'Symlinks' 'Dir symlink child absent (excluded)' $fixtureInfo.Symlinks.DirLinkChild $false
-                New-ReparsePathCheck 'Junction' 'Junction node visible' $fixtureInfo.Junction.JunctionDir $true
-                New-ReparsePathCheck 'Junction' 'Junction child absent (excluded)' $fixtureInfo.Junction.JunctionChild $false
-                New-ReparsePathCheck 'MountPoint' 'Mount point node visible' $fixtureInfo.MountPoint.MountDir $true
-                New-ReparsePathCheck 'MountPoint' 'Mount point content absent (excluded)' $fixtureInfo.MountPoint.MountedFile $false
-            )
-        }
-        [ordered] @{
-            Name = 'AllFollowed_BasicScanEngine'
-            CsvName = 'all-followed-basic'
-            Behavior = 'With all exclusions disabled and UseFastScanEngine disabled, the basic scan engine should enumerate all link types including file symlinks, directory symlink children, junction children, and mount point contents.'
-            BasicScanEngine = $true
-            Options = $followAll
-            Checks = @(
-                New-ReparsePathCheck 'Always' 'Real dir in CSV' $fixtureInfo.RealDir $true
-                New-ReparsePathCheck 'Always' 'Real child in CSV' $fixtureInfo.RealChild $true
-                New-ReparsePathCheck 'Always' 'Real file in CSV' $fixtureInfo.RealFile $true
-                New-ReparsePathCheck 'Symlinks' 'File symlink visible' $fixtureInfo.Symlinks.FileLink $true
-                New-ReparsePathCheck 'Symlinks' 'Dir symlink child visible' $fixtureInfo.Symlinks.DirLinkChild $true
-                New-ReparsePathCheck 'Junction' 'Junction child visible' $fixtureInfo.Junction.JunctionChild $true
-                New-ReparsePathCheck 'MountPoint' 'Mount point content visible' $fixtureInfo.MountPoint.MountedFile $true
-            )
-        }
-        [ordered] @{
-            Name = 'JunctionExcluded_MountPointFollowed'
-            CsvName = 'junction-excl-mount-followed'
-            Behavior = 'With ExcludeJunctions enabled and ExcludeVolumeMountPoints disabled, on-volume junction children must be absent while off-volume mount point contents are enumerated, demonstrating that the two reparse-point subtypes are correctly distinguished.'
-            BasicScanEngine = $false
-            Options = $excludeJunction
-            Checks = @(
-                New-ReparsePathCheck 'Junction' 'Junction node visible' $fixtureInfo.Junction.JunctionDir $true
-                New-ReparsePathCheck 'Junction' 'Junction child absent (excluded)' $fixtureInfo.Junction.JunctionChild $false
-                New-ReparsePathCheck 'MountPoint' 'Mount point content visible (followed)' $fixtureInfo.MountPoint.MountedFile $true
-            )
-        }
-        [ordered] @{
-            Name = 'MountPointExcluded_JunctionFollowed'
-            CsvName = 'mount-excl-junction-followed'
-            Behavior = 'With ExcludeVolumeMountPoints enabled and ExcludeJunctions disabled, off-volume mount point contents must be absent while on-volume junction children are enumerated.'
-            BasicScanEngine = $false
-            Options = $excludeMountPoint
-            Checks = @(
-                New-ReparsePathCheck 'Junction' 'Junction child visible (followed)' $fixtureInfo.Junction.JunctionChild $true
-                New-ReparsePathCheck 'MountPoint' 'Mount point node visible' $fixtureInfo.MountPoint.MountDir $true
-                New-ReparsePathCheck 'MountPoint' 'Mount point content absent (excluded)' $fixtureInfo.MountPoint.MountedFile $false
-            )
-        }
-    )
-
-    foreach ($scenario in $scenarios) {
-        [void] $results.Add((Invoke-ReparseScenario -Scenario $scenario -Exe $testExe -FixtureInfo $fixtureInfo))
-    }
-
-    # ----------------------------------------------------------
-    # Summary
-    # ----------------------------------------------------------
-    $failed = @($results | Where-Object { $_.Status -eq 'FAIL' })
-    $warned = @($results | Where-Object { $_.Status -eq 'WARN' })
-
-    Write-Host ''
-    Write-ColoredLine '=== Suite Summary ===' Cyan
-    Write-LabelValue 'Scenarios run' $results.Count
-    Write-LabelValue 'Passed'  ($results.Count - $failed.Count - $warned.Count) Green
-    Write-LabelValue 'Warned'  $warned.Count $(if ($warned.Count -eq 0) { 'Green' } else { 'Yellow' })
-    Write-LabelValue 'Failed'  $failed.Count $(if ($failed.Count -eq 0) { 'Green' } else { 'Red' })
-    Write-SuiteResultsTable -Results @($results)
-
-    if ($Details) {
-        Write-ColoredLine 'Scenario details:' Cyan
-        foreach ($result in $results) { Write-ScenarioSummary -Result $result }
-    }
-    elseif ($failed.Count -gt 0 -or $warned.Count -gt 0) {
-        if ($failed.Count -gt 0) {
-            Write-ColoredLine 'Failed scenario details:' Red
-            foreach ($result in $failed) { Write-ScenarioSummary -Result $result }
-        }
-        if ($warned.Count -gt 0) {
-            Write-ColoredLine 'Warning scenario details:' Yellow
-            foreach ($result in $warned) { Write-ScenarioSummary -Result $result }
+            ExcludeSymbolicLinksDirectory = $ExcludeDirectorySymlinks
+            ExcludeSymbolicLinksFile      = $ExcludeFileSymlinks
+            ExcludeJunctions              = $ExcludeJunctions
+            ExcludeVolumeMountPoints      = $ExcludeMountPoints
+            FollowVolumeMountPoints       = $FollowMountPoints
         }
     }
 
-    # Outcome is owned by the unified summary; do not throw here.
-    $suiteSucceeded = $true
-}
-finally {
-    # Dismount the test volume before any cleanup so the directory can be removed.
-    if ($fixtureInfo -and $fixtureInfo.MountPoint.Created) {
-        Dismount-VolumeAtPath -Directory $fixtureInfo.MountPoint.MountDir
+    function Invoke-ReparseScenario {
+        param(
+            [Parameter(Mandatory)] [System.Collections.IDictionary] $Scenario,
+            [Parameter(Mandatory)] [string] $Exe,
+            [Parameter(Mandatory)] [pscustomobject] $FixtureInfo
+        )
+
+        Invoke-Scenario -Name $Scenario.Name -Behavior $Scenario.Behavior -Body {
+            param($ctx)
+
+            $sections = New-BaseIniSections -ReparseDefaults -BasicScanEngine:$Scenario.BasicScanEngine
+            foreach ($option in $Scenario.Options.GetEnumerator()) {
+                Set-IniValue $sections 'Options' $option.Key $option.Value
+            }
+
+            $scan = Invoke-ScanWithIni -Exe $Exe -CsvName $Scenario.CsvName -Sections $sections
+            foreach ($fixtureName in @('Always', 'Symlinks', 'Junction', 'MountPoint')) {
+                $checks = @($Scenario.Checks | Where-Object Fixture -eq $fixtureName)
+                if ($checks.Count -eq 0) { continue }
+
+                if ($fixtureName -ne 'Always' -and !$FixtureInfo.$fixtureName.Created) {
+                    $label = @{ Symlinks = 'Symlink'; Junction = 'Junction'; MountPoint = 'Mount point' }[$fixtureName]
+                    Add-Warning -Context $ctx -Message "$label fixtures unavailable: $($FixtureInfo.$fixtureName.Error)"
+                    continue
+                }
+
+                foreach ($check in $checks) {
+                    $present = (Normalize-ComparePath $check.Path) -in $scan.Paths
+                    if ($check.Expected) {
+                        Assert-True $ctx $check.Name $present
+                    }
+                    else {
+                        Assert-False $ctx $check.Name $present
+                    }
+                }
+            }
+
+            [pscustomobject] @{ CommandLine = $scan.Run.CommandLine; ElapsedSeconds = $scan.Run.ElapsedSeconds }
+        }
     }
 
-    if (-not $KeepArtifacts) {
+    # ============================================================
+    # Main
+    # ============================================================
+
+    $sourceExe = [System.IO.Path]::GetFullPath($ExePath)
+    $suiteSucceeded = $false
+    $fixtureInfo = $null
+    $scratchLock = $null
+
+    try {
+        # Prerequisite gates: this suite FORMATS the two scratch drives, so it only
+        # runs when elevated AND both (non-C:) drives are present; otherwise it skips.
+        if (-not (Test-IsElevated)) {
+            Assert-Skip 'Reparse' 'Administrator privileges' 'Not elevated; reparse suite formats drives and requires admin'
+            $suiteSucceeded = $true
+            return
+        }
+        if ($driveOneLetter -eq 'C' -or $driveTwoLetter -eq 'C') {
+            Assert-Skip 'Reparse' 'Scratch drive selection' "Refusing to use C: as a scratch drive (configured: ${driveOneLetter}: / ${driveTwoLetter}:)"
+            $suiteSucceeded = $true
+            return
+        }
+        if ($driveOneLetter -eq $driveTwoLetter) {
+            Assert-Skip 'Reparse' 'Scratch drives are distinct' "Both parameters resolve to ${driveOneLetter}:"
+            $suiteSucceeded = $true
+            return
+        }
+
+        $protected = @(foreach ($letter in @($driveOneLetter, $driveTwoLetter)) {
+                foreach ($reason in @(Get-ScratchDriveProtectionReasons -Letter $letter)) {
+                    "${letter}: $reason"
+                }
+            })
+        if ($protected.Count -gt 0) {
+            Assert-Skip 'Reparse' 'Scratch drives are disposable' ($protected -join '; ')
+            $suiteSucceeded = $true
+            return
+        }
+        if ((-not (Test-Path -LiteralPath "${driveOneLetter}:\")) -or (-not (Test-Path -LiteralPath "${driveTwoLetter}:\"))) {
+            Assert-Skip 'Reparse' 'Scratch drives present' "Drives ${driveOneLetter}: and ${driveTwoLetter}: are not both available; set LINK_TEST_DRIVE_ONE/TWO to dedicated scratch drives"
+            $suiteSucceeded = $true
+            return
+        }
+
+        $sizeGate = Test-ScratchDrivesUnderSizeLimit -Letters @($driveOneLetter, $driveTwoLetter) -MaxBytes 4GB
+        if (-not $sizeGate.Allowed) {
+            if ($sizeGate.Unknown.Count -gt 0) {
+                Assert-Skip 'Reparse' 'Scratch drive size check' "Could not read total size for: $($sizeGate.Unknown -join ', '). Refusing to format without confirming each drive is < 4GB."
+            }
+            else {
+                Assert-Skip 'Reparse' 'Scratch drive size check' "Refusing to format scratch drives unless each is < 4GB. Too large: $($sizeGate.TooLarge -join ', ')."
+            }
+            $suiteSucceeded = $true
+            return
+        }
+
+        # Validate parameters.
+        Assert-ValidTestDrive -Letter $driveOneLetter
+        Assert-ValidTestDrive -Letter $driveTwoLetter
+        if (-not (Test-Path -LiteralPath $sourceExe)) {
+            throw "WinDirStat executable not found: $sourceExe"
+        }
+
+        $scratchLock = Enter-ScratchDriveLock -Letters @($driveOneLetter, $driveTwoLetter)
+        if (!$scratchLock) {
+            Assert-Skip 'Reparse' 'Scratch-drive lock' 'Another WinDirStat E2E process is formatting these drives'
+            $suiteSucceeded = $true
+            return
+        }
+
+        Write-ColoredLine "Reparse/link behavior suite" Cyan
+        Write-LabelValue 'DriveOne'  "${driveOneLetter}:"
+        Write-LabelValue 'DriveTwo'  "${driveTwoLetter}:"
+        Write-LabelValue 'Scan root' $scanRoot
+        Write-LabelValue 'Exe'       $sourceExe
+        Write-Host ''
+        Write-ColoredLine "WARNING: Drives ${driveOneLetter}: and ${driveTwoLetter}: will be FORMATTED. All data will be lost." Yellow
+        Write-Host ''
+
+        # Set up runner directory.
         if (Test-Path -LiteralPath $workRoot) {
-            Remove-Item -LiteralPath $workRoot -Recurse -Force -ErrorAction SilentlyContinue
+            Remove-Item -LiteralPath $workRoot -Recurse -Force
         }
-        if (Test-Path -LiteralPath $scanRoot) {
-            Remove-Item -LiteralPath $scanRoot -Recurse -Force -ErrorAction SilentlyContinue
-        }
-    }
-    elseif (Test-Path -LiteralPath $workRoot) {
-        Write-ColoredLine "Kept test artifacts in: $workRoot" Yellow
-        Write-ColoredLine "Kept scan fixtures in:  $scanRoot" Yellow
-    }
+        New-Item -ItemType Directory -Force -Path $runRoot | Out-Null
+        $testExe = Join-Path $runRoot 'WinDirStat.exe'
+        Copy-Item -LiteralPath $sourceExe -Destination $testExe -Force
 
-    if (-not $suiteSucceeded) {
-        Write-ColoredLine 'Reparse/link behavior suite FAILED.' Red
+        # Format both drives for a clean slate.
+        Write-ColoredLine 'Formatting test drives...' Cyan
+        Format-TestDrive -Letter $driveOneLetter -Label 'WdsTestOne'
+        Format-TestDrive -Letter $driveTwoLetter -Label 'WdsTestTwo'
+
+        # Build the fixture tree.
+        Write-ColoredLine 'Preparing scan fixtures...' Cyan
+        $fixtureInfo = Prepare-ScanFixtures
+
+        Write-LabelValue 'Symlinks'    $(if ($fixtureInfo.Symlinks.Created) { 'ready' } else { "unavailable: $($fixtureInfo.Symlinks.Error)" }) $(if ($fixtureInfo.Symlinks.Created) { 'DarkGray' } else { 'Yellow' })
+        Write-LabelValue 'Junction'    $(if ($fixtureInfo.Junction.Created) { 'ready' } else { "unavailable: $($fixtureInfo.Junction.Error)" }) $(if ($fixtureInfo.Junction.Created) { 'DarkGray' } else { 'Yellow' })
+        Write-LabelValue 'MountPoint'  $(if ($fixtureInfo.MountPoint.Created) { 'ready' } else { "unavailable: $($fixtureInfo.MountPoint.Error)" }) $(if ($fixtureInfo.MountPoint.Created) { 'DarkGray' } else { 'Yellow' })
+        Write-Host ''
+
+        $results = [System.Collections.Generic.List[pscustomobject]]::new()
+        $followAll = New-ReparseOptions 0 0 0 0 1
+        $excludeJunction = New-ReparseOptions 0 0 1 0 1
+        $excludeDirectorySymlink = New-ReparseOptions 1 0 0 0 1
+        $excludeFileSymlink = New-ReparseOptions 0 1 0 0 1
+        $excludeMountPoint = New-ReparseOptions 0 0 0 1 0
+
+        $scenarios = @(
+            [ordered] @{
+                Name            = 'AllExcluded_Defaults'
+                CsvName         = 'all-excluded'
+                Behavior        = 'With all reparse-point exclusions enabled (defaults), directory link nodes appear in the CSV but their children are not enumerated, and file symlinks are invisible.'
+                BasicScanEngine = $false
+                Options         = [ordered] @{}
+                Checks          = @(
+                    New-ReparsePathCheck 'Always' 'Real dir in CSV' $fixtureInfo.RealDir $true
+                    New-ReparsePathCheck 'Always' 'Real child in CSV' $fixtureInfo.RealChild $true
+                    New-ReparsePathCheck 'Always' 'Real file in CSV' $fixtureInfo.RealFile $true
+                    New-ReparsePathCheck 'Symlinks' 'File symlink absent (excluded)' $fixtureInfo.Symlinks.FileLink $false
+                    New-ReparsePathCheck 'Symlinks' 'Dir symlink node visible' $fixtureInfo.Symlinks.DirLink $true
+                    New-ReparsePathCheck 'Symlinks' 'Dir symlink child absent (excluded)' $fixtureInfo.Symlinks.DirLinkChild $false
+                    New-ReparsePathCheck 'Junction' 'Junction node visible' $fixtureInfo.Junction.JunctionDir $true
+                    New-ReparsePathCheck 'Junction' 'Junction child absent (excluded)' $fixtureInfo.Junction.JunctionChild $false
+                    New-ReparsePathCheck 'MountPoint' 'Mount point node visible' $fixtureInfo.MountPoint.MountDir $true
+                    New-ReparsePathCheck 'MountPoint' 'Mount point content absent (excluded)' $fixtureInfo.MountPoint.MountedFile $false
+                )
+            }
+            [ordered] @{
+                Name            = 'AllFollowed_AllEnabled'
+                CsvName         = 'all-followed'
+                Behavior        = 'With all reparse-point exclusions disabled, every link type is traversed: file symlinks appear, directory symlink children are enumerated, junction children are enumerated, and mount point contents appear.'
+                BasicScanEngine = $false
+                Options         = $followAll
+                Checks          = @(
+                    New-ReparsePathCheck 'Always' 'Real dir in CSV' $fixtureInfo.RealDir $true
+                    New-ReparsePathCheck 'Always' 'Real child in CSV' $fixtureInfo.RealChild $true
+                    New-ReparsePathCheck 'Always' 'Real file in CSV' $fixtureInfo.RealFile $true
+                    New-ReparsePathCheck 'Symlinks' 'File symlink visible (allowed)' $fixtureInfo.Symlinks.FileLink $true
+                    New-ReparsePathCheck 'Symlinks' 'Dir symlink node visible' $fixtureInfo.Symlinks.DirLink $true
+                    New-ReparsePathCheck 'Symlinks' 'Dir symlink child visible (followed)' $fixtureInfo.Symlinks.DirLinkChild $true
+                    New-ReparsePathCheck 'Junction' 'Junction node visible' $fixtureInfo.Junction.JunctionDir $true
+                    New-ReparsePathCheck 'Junction' 'Junction child visible (followed)' $fixtureInfo.Junction.JunctionChild $true
+                    New-ReparsePathCheck 'MountPoint' 'Mount point node visible' $fixtureInfo.MountPoint.MountDir $true
+                    New-ReparsePathCheck 'MountPoint' 'Mount point content visible (followed)' $fixtureInfo.MountPoint.MountedFile $true
+                )
+            }
+            [ordered] @{
+                Name            = 'JunctionsExcluded_OthersFollowed'
+                CsvName         = 'junctions-excluded'
+                Behavior        = 'With only ExcludeJunctions enabled, junction children are not enumerated while directory symlinks and mount point contents are traversed normally.'
+                BasicScanEngine = $false
+                Options         = $excludeJunction
+                Checks          = @(
+                    New-ReparsePathCheck 'Always' 'Real dir in CSV' $fixtureInfo.RealDir $true
+                    New-ReparsePathCheck 'Always' 'Real child in CSV' $fixtureInfo.RealChild $true
+                    New-ReparsePathCheck 'Symlinks' 'File symlink visible' $fixtureInfo.Symlinks.FileLink $true
+                    New-ReparsePathCheck 'Symlinks' 'Dir symlink child visible' $fixtureInfo.Symlinks.DirLinkChild $true
+                    New-ReparsePathCheck 'Junction' 'Junction node visible' $fixtureInfo.Junction.JunctionDir $true
+                    New-ReparsePathCheck 'Junction' 'Junction child absent (excluded)' $fixtureInfo.Junction.JunctionChild $false
+                    New-ReparsePathCheck 'MountPoint' 'Mount point content visible' $fixtureInfo.MountPoint.MountedFile $true
+                )
+            }
+            [ordered] @{
+                Name            = 'DirSymlinksExcluded_FileSymlinksVisible'
+                CsvName         = 'dirsymlink-excluded-filesymlink-visible'
+                Behavior        = 'With ExcludeSymbolicLinksDirectory enabled and ExcludeSymbolicLinksFile disabled, directory symlink children are blocked but file symlinks appear in the CSV.'
+                BasicScanEngine = $false
+                Options         = $excludeDirectorySymlink
+                Checks          = @(
+                    New-ReparsePathCheck 'Symlinks' 'File symlink visible (allowed)' $fixtureInfo.Symlinks.FileLink $true
+                    New-ReparsePathCheck 'Symlinks' 'Dir symlink node visible' $fixtureInfo.Symlinks.DirLink $true
+                    New-ReparsePathCheck 'Symlinks' 'Dir symlink child absent (dir excluded)' $fixtureInfo.Symlinks.DirLinkChild $false
+                    New-ReparsePathCheck 'Junction' 'Junction child visible (followed)' $fixtureInfo.Junction.JunctionChild $true
+                    New-ReparsePathCheck 'MountPoint' 'Mount point content visible' $fixtureInfo.MountPoint.MountedFile $true
+                )
+            }
+            [ordered] @{
+                Name            = 'FileSymlinksExcluded_DirSymlinksFollowed'
+                CsvName         = 'filesymlink-excluded-dirsymlink-followed'
+                Behavior        = 'With ExcludeSymbolicLinksFile enabled and ExcludeSymbolicLinksDirectory disabled, file symlinks are invisible but directory symlink children are enumerated.'
+                BasicScanEngine = $false
+                Options         = $excludeFileSymlink
+                Checks          = @(
+                    New-ReparsePathCheck 'Symlinks' 'File symlink absent (excluded)' $fixtureInfo.Symlinks.FileLink $false
+                    New-ReparsePathCheck 'Symlinks' 'Dir symlink node visible' $fixtureInfo.Symlinks.DirLink $true
+                    New-ReparsePathCheck 'Symlinks' 'Dir symlink child visible (followed)' $fixtureInfo.Symlinks.DirLinkChild $true
+                    New-ReparsePathCheck 'Junction' 'Junction child visible (followed)' $fixtureInfo.Junction.JunctionChild $true
+                    New-ReparsePathCheck 'MountPoint' 'Mount point content visible' $fixtureInfo.MountPoint.MountedFile $true
+                )
+            }
+            [ordered] @{
+                Name            = 'MountPointsExcluded_OthersFollowed'
+                CsvName         = 'mountpoints-excluded'
+                Behavior        = 'With only ExcludeVolumeMountPoints enabled, the off-volume mount point directory is visible but its contents are not enumerated, while symlinks and junctions are traversed normally.'
+                BasicScanEngine = $false
+                Options         = $excludeMountPoint
+                Checks          = @(
+                    New-ReparsePathCheck 'Symlinks' 'File symlink visible' $fixtureInfo.Symlinks.FileLink $true
+                    New-ReparsePathCheck 'Symlinks' 'Dir symlink child visible' $fixtureInfo.Symlinks.DirLinkChild $true
+                    New-ReparsePathCheck 'Junction' 'Junction child visible (followed)' $fixtureInfo.Junction.JunctionChild $true
+                    New-ReparsePathCheck 'MountPoint' 'Mount point node visible' $fixtureInfo.MountPoint.MountDir $true
+                    New-ReparsePathCheck 'MountPoint' 'Mount point content absent (excluded)' $fixtureInfo.MountPoint.MountedFile $false
+                )
+            }
+            [ordered] @{
+                Name            = 'AllExcluded_BasicScanEngine'
+                CsvName         = 'all-excluded-basic'
+                Behavior        = 'With all exclusions enabled and UseFastScanEngine disabled, the basic NtQueryDirectoryFile code path should enforce the same reparse-point exclusions as the NTFS MFT path.'
+                BasicScanEngine = $true
+                Options         = [ordered] @{}
+                Checks          = @(
+                    New-ReparsePathCheck 'Always' 'Real dir in CSV' $fixtureInfo.RealDir $true
+                    New-ReparsePathCheck 'Always' 'Real child in CSV' $fixtureInfo.RealChild $true
+                    New-ReparsePathCheck 'Always' 'Real file in CSV' $fixtureInfo.RealFile $true
+                    New-ReparsePathCheck 'Symlinks' 'File symlink absent (excluded)' $fixtureInfo.Symlinks.FileLink $false
+                    New-ReparsePathCheck 'Symlinks' 'Dir symlink node visible' $fixtureInfo.Symlinks.DirLink $true
+                    New-ReparsePathCheck 'Symlinks' 'Dir symlink child absent (excluded)' $fixtureInfo.Symlinks.DirLinkChild $false
+                    New-ReparsePathCheck 'Junction' 'Junction node visible' $fixtureInfo.Junction.JunctionDir $true
+                    New-ReparsePathCheck 'Junction' 'Junction child absent (excluded)' $fixtureInfo.Junction.JunctionChild $false
+                    New-ReparsePathCheck 'MountPoint' 'Mount point node visible' $fixtureInfo.MountPoint.MountDir $true
+                    New-ReparsePathCheck 'MountPoint' 'Mount point content absent (excluded)' $fixtureInfo.MountPoint.MountedFile $false
+                )
+            }
+            [ordered] @{
+                Name            = 'AllFollowed_BasicScanEngine'
+                CsvName         = 'all-followed-basic'
+                Behavior        = 'With all exclusions disabled and UseFastScanEngine disabled, the basic scan engine should enumerate all link types including file symlinks, directory symlink children, junction children, and mount point contents.'
+                BasicScanEngine = $true
+                Options         = $followAll
+                Checks          = @(
+                    New-ReparsePathCheck 'Always' 'Real dir in CSV' $fixtureInfo.RealDir $true
+                    New-ReparsePathCheck 'Always' 'Real child in CSV' $fixtureInfo.RealChild $true
+                    New-ReparsePathCheck 'Always' 'Real file in CSV' $fixtureInfo.RealFile $true
+                    New-ReparsePathCheck 'Symlinks' 'File symlink visible' $fixtureInfo.Symlinks.FileLink $true
+                    New-ReparsePathCheck 'Symlinks' 'Dir symlink child visible' $fixtureInfo.Symlinks.DirLinkChild $true
+                    New-ReparsePathCheck 'Junction' 'Junction child visible' $fixtureInfo.Junction.JunctionChild $true
+                    New-ReparsePathCheck 'MountPoint' 'Mount point content visible' $fixtureInfo.MountPoint.MountedFile $true
+                )
+            }
+            [ordered] @{
+                Name            = 'JunctionExcluded_MountPointFollowed'
+                CsvName         = 'junction-excl-mount-followed'
+                Behavior        = 'With ExcludeJunctions enabled and ExcludeVolumeMountPoints disabled, on-volume junction children must be absent while off-volume mount point contents are enumerated, demonstrating that the two reparse-point subtypes are correctly distinguished.'
+                BasicScanEngine = $false
+                Options         = $excludeJunction
+                Checks          = @(
+                    New-ReparsePathCheck 'Junction' 'Junction node visible' $fixtureInfo.Junction.JunctionDir $true
+                    New-ReparsePathCheck 'Junction' 'Junction child absent (excluded)' $fixtureInfo.Junction.JunctionChild $false
+                    New-ReparsePathCheck 'MountPoint' 'Mount point content visible (followed)' $fixtureInfo.MountPoint.MountedFile $true
+                )
+            }
+            [ordered] @{
+                Name            = 'MountPointExcluded_JunctionFollowed'
+                CsvName         = 'mount-excl-junction-followed'
+                Behavior        = 'With ExcludeVolumeMountPoints enabled and ExcludeJunctions disabled, off-volume mount point contents must be absent while on-volume junction children are enumerated.'
+                BasicScanEngine = $false
+                Options         = $excludeMountPoint
+                Checks          = @(
+                    New-ReparsePathCheck 'Junction' 'Junction child visible (followed)' $fixtureInfo.Junction.JunctionChild $true
+                    New-ReparsePathCheck 'MountPoint' 'Mount point node visible' $fixtureInfo.MountPoint.MountDir $true
+                    New-ReparsePathCheck 'MountPoint' 'Mount point content absent (excluded)' $fixtureInfo.MountPoint.MountedFile $false
+                )
+            }
+        )
+
+        foreach ($scenario in $scenarios) {
+            [void] $results.Add((Invoke-ReparseScenario -Scenario $scenario -Exe $testExe -FixtureInfo $fixtureInfo))
+        }
+
+        # ----------------------------------------------------------
+        # Summary
+        # ----------------------------------------------------------
+        $failed = @($results | Where-Object { $_.Status -eq 'FAIL' })
+        $warned = @($results | Where-Object { $_.Status -eq 'WARN' })
+
+        Write-Host ''
+        Write-ColoredLine '=== Suite Summary ===' Cyan
+        Write-LabelValue 'Scenarios run' $results.Count
+        Write-LabelValue 'Passed'  ($results.Count - $failed.Count - $warned.Count) Green
+        Write-LabelValue 'Warned'  $warned.Count $(if ($warned.Count -eq 0) { 'Green' } else { 'Yellow' })
+        Write-LabelValue 'Failed'  $failed.Count $(if ($failed.Count -eq 0) { 'Green' } else { 'Red' })
+        Write-SuiteResultsTable -Results @($results)
+
+        if ($Details) {
+            Write-ColoredLine 'Scenario details:' Cyan
+            foreach ($result in $results) { Write-ScenarioSummary -Result $result }
+        }
+        elseif ($failed.Count -gt 0 -or $warned.Count -gt 0) {
+            if ($failed.Count -gt 0) {
+                Write-ColoredLine 'Failed scenario details:' Red
+                foreach ($result in $failed) { Write-ScenarioSummary -Result $result }
+            }
+            if ($warned.Count -gt 0) {
+                Write-ColoredLine 'Warning scenario details:' Yellow
+                foreach ($result in $warned) { Write-ScenarioSummary -Result $result }
+            }
+        }
+
+        # Outcome is owned by the unified summary; do not throw here.
+        $suiteSucceeded = $true
     }
-    Exit-ScratchDriveLock -Mutex $scratchLock
-}
+    finally {
+        # Dismount the test volume before any cleanup so the directory can be removed.
+        if ($fixtureInfo -and $fixtureInfo.MountPoint.Created) {
+            Dismount-VolumeAtPath -Directory $fixtureInfo.MountPoint.MountDir
+        }
+
+        if (-not $KeepArtifacts) {
+            if (Test-Path -LiteralPath $workRoot) {
+                Remove-Item -LiteralPath $workRoot -Recurse -Force -ErrorAction SilentlyContinue
+            }
+            if (Test-Path -LiteralPath $scanRoot) {
+                Remove-Item -LiteralPath $scanRoot -Recurse -Force -ErrorAction SilentlyContinue
+            }
+        }
+        elseif (Test-Path -LiteralPath $workRoot) {
+            Write-ColoredLine "Kept test artifacts in: $workRoot" Yellow
+            Write-ColoredLine "Kept scan fixtures in:  $scanRoot" Yellow
+        }
+
+        if (-not $suiteSucceeded) {
+            Write-ColoredLine 'Reparse/link behavior suite FAILED.' Red
+        }
+        Exit-ScratchDriveLock -Mutex $scratchLock
+    }
 
 }
 
@@ -13001,25 +13055,25 @@ finally {
 # #############################################################################
 function Invoke-EdgeCasesSuite {
     $workRoot = Join-Path $BuildRoot 'edge-cases-test'
-    $runRoot  = Join-Path $workRoot 'runner'
+    $runRoot = Join-Path $workRoot 'runner'
     $scanRoot = Join-Path $workRoot 'scan-root'
     $runnerExe = Join-Path $runRoot 'WinDirStat.exe'
-    $csvOut   = Join-Path $workRoot 'results.csv'
+    $csvOut = Join-Path $workRoot 'results.csv'
 
-function Write-TestIni {
-    param([int] $WorkerCount = 4)
-    $ini = @(
-        '[Options]',
-        'LanguageId=9', # English
-        'ShowUnknown=0',
-        'UseFastScanEngine=1',
-        "ScanningThreads=$WorkerCount",
-        '',
-        '[FileTreeView]',
-        'ColumnVisibility=1,1,1,1,1,0,1,0,1,1,1'
-    ) -join "`r`n"
-    [System.IO.File]::WriteAllText((Join-Path $runRoot 'WinDirStat.ini'), $ini, [System.Text.Encoding]::Unicode)
-}
+    function Write-TestIni {
+        param([int] $WorkerCount = 4)
+        $ini = @(
+            '[Options]',
+            'LanguageId=9', # English
+            'ShowUnknown=0',
+            'UseFastScanEngine=1',
+            "ScanningThreads=$WorkerCount",
+            '',
+            '[FileTreeView]',
+            'ColumnVisibility=1,1,1,1,1,0,1,0,1,1,1'
+        ) -join "`r`n"
+        [System.IO.File]::WriteAllText((Join-Path $runRoot 'WinDirStat.ini'), $ini, [System.Text.Encoding]::Unicode)
+    }
 
     function Assert-CsvHasRow {
         param(
@@ -13032,8 +13086,8 @@ function Write-TestIni {
         $expectedNorm = Normalize-ComparePath $ExpectedPath
         $displayName = Split-Path -Leaf $ExpectedPath
         $matches = @($csvRows | Where-Object {
-            try { (Normalize-ComparePath $_.Name) -ieq $expectedNorm } catch { $false }
-        })
+                try { (Normalize-ComparePath $_.Name) -ieq $expectedNorm } catch { $false }
+            })
         if ($matches.Count -ne 1) {
             Assert-Fail $g "Find exact path '$displayName'" "Expected one row for '$expectedNorm', got $($matches.Count)"
             return
@@ -13059,12 +13113,12 @@ function Write-TestIni {
         if ($null -ne $ExpectedLastWriteUtc) {
             $actualTimestamp = [datetimeoffset]::MinValue
             $styles = [System.Globalization.DateTimeStyles]::AssumeUniversal -bor
-                [System.Globalization.DateTimeStyles]::AdjustToUniversal
+            [System.Globalization.DateTimeStyles]::AdjustToUniversal
             if (-not [datetimeoffset]::TryParse(
-                [string]$row.'Last Change',
-                [System.Globalization.CultureInfo]::InvariantCulture,
-                $styles,
-                [ref]$actualTimestamp)) {
+                    [string]$row.'Last Change',
+                    [System.Globalization.CultureInfo]::InvariantCulture,
+                    $styles,
+                    [ref]$actualTimestamp)) {
                 Assert-Fail $g "Last Change for '$displayName'" "Not an ISO timestamp: '$($row.'Last Change')'"
             }
             elseif ($actualTimestamp.UtcDateTime -ne ([datetime]$ExpectedLastWriteUtc).ToUniversalTime()) {
@@ -13079,78 +13133,78 @@ function Write-TestIni {
     }
 
     try {
-# --- Set Up Edge Cases Data ---
-if (Test-Path -LiteralPath $workRoot) { Remove-Item -LiteralPath $workRoot -Recurse -Force }
-New-Item -ItemType Directory -Force -Path $workRoot, $runRoot | Out-Null
-Copy-Item -LiteralPath $ExePath -Destination $runnerExe -Force
+        # --- Set Up Edge Cases Data ---
+        if (Test-Path -LiteralPath $workRoot) { Remove-Item -LiteralPath $workRoot -Recurse -Force }
+        New-Item -ItemType Directory -Force -Path $workRoot, $runRoot | Out-Null
+        Copy-Item -LiteralPath $ExePath -Destination $runnerExe -Force
 
-$deepPath = $scanRoot
-# 15 deeper levels. Windows supports ~32k chars internally, but we can just make it around
-# 300 chars to test typical MAX_PATH overflow.
-for ($i = 1; $i -le 15; $i++) {
-    $deepPath = Join-Path $deepPath "DeepLevel_${i}_Folder"
-}
-New-TestFile (Join-Path $deepPath "deep_file.txt") 1024
+        $deepPath = $scanRoot
+        # 15 deeper levels. Windows supports ~32k chars internally, but we can just make it around
+        # 300 chars to test typical MAX_PATH overflow.
+        for ($i = 1; $i -le 15; $i++) {
+            $deepPath = Join-Path $deepPath "DeepLevel_${i}_Folder"
+        }
+        New-TestFile (Join-Path $deepPath "deep_file.txt") 1024
 
-$unicodePathResult = Join-Path $scanRoot "test_unicode_😀_ñæö_こんにちは"
-$unicodeFile = Join-Path $unicodePathResult "file_😀_é_日本語.dat"
-New-TestFile $unicodeFile 512
+        $unicodePathResult = Join-Path $scanRoot "test_unicode_😀_ñæö_こんにちは"
+        $unicodeFile = Join-Path $unicodePathResult "file_😀_é_日本語.dat"
+        New-TestFile $unicodeFile 512
 
-# A comma forces RFC-style CSV field quoting; the non-ASCII characters verify
-# that the quoted field still round-trips through the UTF-8 export/import path.
-$quotedCsvFile = Join-Path $scanRoot 'csv,emoji_😀_é.txt'
-New-TestFile $quotedCsvFile 333
+        # A comma forces RFC-style CSV field quoting; the non-ASCII characters verify
+        # that the quoted field still round-trips through the UTF-8 export/import path.
+        $quotedCsvFile = Join-Path $scanRoot 'csv,emoji_😀_é.txt'
+        New-TestFile $quotedCsvFile 333
 
-$timestampFile = Join-Path $scanRoot 'fixed-timestamp.bin'
-$expectedLastWriteUtc = [datetime]::SpecifyKind([datetime]'2020-02-03T04:05:06', [DateTimeKind]::Utc)
-New-TestFile $timestampFile 257
-[System.IO.File]::SetLastWriteTimeUtc($timestampFile, $expectedLastWriteUtc)
+        $timestampFile = Join-Path $scanRoot 'fixed-timestamp.bin'
+        $expectedLastWriteUtc = [datetime]::SpecifyKind([datetime]'2020-02-03T04:05:06', [DateTimeKind]::Utc)
+        New-TestFile $timestampFile 257
+        [System.IO.File]::SetLastWriteTimeUtc($timestampFile, $expectedLastWriteUtc)
 
-$attributesFolder = Join-Path $scanRoot "Attrs"
-$hiddenFile = Join-Path $attributesFolder "hidden.tmp"
-New-TestFile $hiddenFile 1024
-$fileInfo = Get-Item -LiteralPath $hiddenFile
-$fileInfo.Attributes = $fileInfo.Attributes -bor [System.IO.FileAttributes]::Hidden
+        $attributesFolder = Join-Path $scanRoot "Attrs"
+        $hiddenFile = Join-Path $attributesFolder "hidden.tmp"
+        New-TestFile $hiddenFile 1024
+        $fileInfo = Get-Item -LiteralPath $hiddenFile
+        $fileInfo.Attributes = $fileInfo.Attributes -bor [System.IO.FileAttributes]::Hidden
 
-$systemFile = Join-Path $attributesFolder "system.sys"
-New-TestFile $systemFile 1024
-$fileInfo = Get-Item -LiteralPath $systemFile
-$fileInfo.Attributes = $fileInfo.Attributes -bor [System.IO.FileAttributes]::System
+        $systemFile = Join-Path $attributesFolder "system.sys"
+        New-TestFile $systemFile 1024
+        $fileInfo = Get-Item -LiteralPath $systemFile
+        $fileInfo.Attributes = $fileInfo.Attributes -bor [System.IO.FileAttributes]::System
 
-$readonlyFile = Join-Path $attributesFolder "readonly.rd"
-New-TestFile $readonlyFile 1024
-$fileInfo = Get-Item -LiteralPath $readonlyFile
-$fileInfo.Attributes = $fileInfo.Attributes -bor [System.IO.FileAttributes]::ReadOnly
+        $readonlyFile = Join-Path $attributesFolder "readonly.rd"
+        New-TestFile $readonlyFile 1024
+        $fileInfo = Get-Item -LiteralPath $readonlyFile
+        $fileInfo.Attributes = $fileInfo.Attributes -bor [System.IO.FileAttributes]::ReadOnly
 
-$longFileName = "L" + ("o" * 200) + "ngFileName.txt"
-New-TestFile (Join-Path $scanRoot $longFileName) 1024
+        $longFileName = "L" + ("o" * 200) + "ngFileName.txt"
+        New-TestFile (Join-Path $scanRoot $longFileName) 1024
 
-$aggregateRoot = Join-Path $scanRoot 'aggregate-timestamps'
-$aggregateBaseTime = [datetime]::SpecifyKind([datetime]'2020-03-01T00:00:00', [DateTimeKind]::Utc)
-$aggregateBranches = [System.Collections.Generic.List[object]]::new()
-for ($branch = 0; $branch -lt 16; $branch++) {
-    $branchPath = Join-Path $aggregateRoot "branch-$branch"
-    $branchSize = 0L
-    # Cross a 128-item publication boundary and leave a final partial batch.
-    for ($file = 1; $file -le 129; $file++) {
-        $filePath = Join-Path $branchPath "file-$file.bin"
-        $fileSize = 1 + $file % 7
-        New-TestFile $filePath $fileSize
-        $branchSize += $fileSize
-        $lastWrite = $aggregateBaseTime.AddDays(($branch * 7) % 16).AddSeconds($file)
-        [System.IO.File]::SetLastWriteTimeUtc($filePath, $lastWrite)
-    }
-    [System.IO.Directory]::SetLastWriteTimeUtc($branchPath, $aggregateBaseTime)
-    $aggregateBranches.Add([pscustomobject]@{ Path = $branchPath; Size = $branchSize; LastWrite = $lastWrite })
-}
-[System.IO.Directory]::SetLastWriteTimeUtc($aggregateRoot, $aggregateBaseTime)
-$aggregateSize = [long](($aggregateBranches | Measure-Object -Property Size -Sum).Sum)
-$aggregateLatest = ($aggregateBranches | Sort-Object LastWrite -Descending | Select-Object -First 1).LastWrite
+        $aggregateRoot = Join-Path $scanRoot 'aggregate-timestamps'
+        $aggregateBaseTime = [datetime]::SpecifyKind([datetime]'2020-03-01T00:00:00', [DateTimeKind]::Utc)
+        $aggregateBranches = [System.Collections.Generic.List[object]]::new()
+        for ($branch = 0; $branch -lt 16; $branch++) {
+            $branchPath = Join-Path $aggregateRoot "branch-$branch"
+            $branchSize = 0L
+            # Cross a 128-item publication boundary and leave a final partial batch.
+            for ($file = 1; $file -le 129; $file++) {
+                $filePath = Join-Path $branchPath "file-$file.bin"
+                $fileSize = 1 + $file % 7
+                New-TestFile $filePath $fileSize
+                $branchSize += $fileSize
+                $lastWrite = $aggregateBaseTime.AddDays(($branch * 7) % 16).AddSeconds($file)
+                [System.IO.File]::SetLastWriteTimeUtc($filePath, $lastWrite)
+            }
+            [System.IO.Directory]::SetLastWriteTimeUtc($branchPath, $aggregateBaseTime)
+            $aggregateBranches.Add([pscustomobject]@{ Path = $branchPath; Size = $branchSize; LastWrite = $lastWrite })
+        }
+        [System.IO.Directory]::SetLastWriteTimeUtc($aggregateRoot, $aggregateBaseTime)
+        $aggregateSize = [long](($aggregateBranches | Measure-Object -Property Size -Sum).Sum)
+        $aggregateLatest = ($aggregateBranches | Sort-Object LastWrite -Descending | Select-Object -First 1).LastWrite
 
-Write-TestIni
-Write-ColoredLine "Running WinDirStat..." Cyan
-$scan = Invoke-WinDirStatCsv -Exe $runnerExe -Csv $csvOut -Root $scanRoot -WorkingDirectory $runRoot
-Write-ColoredLine ("Scan completed in {0:N3} seconds." -f $scan.ElapsedSeconds) DarkGray
+        Write-TestIni
+        Write-ColoredLine "Running WinDirStat..." Cyan
+        $scan = Invoke-WinDirStatCsv -Exe $runnerExe -Csv $csvOut -Root $scanRoot -WorkingDirectory $runRoot
+        Write-ColoredLine ("Scan completed in {0:N3} seconds." -f $scan.ElapsedSeconds) DarkGray
         $csvRows = @(Read-CsvRows -Csv $csvOut)
 
         Assert-That 'EdgeCases' 'Deep fixture exceeds MAX_PATH' ($deepPath.Length -gt 260) `
@@ -13179,16 +13233,16 @@ Write-ColoredLine ("Scan completed in {0:N3} seconds." -f $scan.ElapsedSeconds) 
             Assert-CsvHasRow -ExpectedPath $aggregateRoot -ExpectedLogicalSize $aggregateSize `
                 -ExpectedLastWriteUtc $aggregateLatest
             $rootRows = @($csvRows | Where-Object {
-                (Normalize-ComparePath $_.Name) -ieq (Normalize-ComparePath $aggregateRoot)
-            })
+                    (Normalize-ComparePath $_.Name) -ieq (Normalize-ComparePath $aggregateRoot)
+                })
             if ($rootRows.Count -eq 1) {
                 Assert-That 'EdgeCases' "Aggregate file count with $workers worker(s)" `
-                    ([long]$rootRows[0].Files -eq 2064) "Got $($rootRows[0].Files)" '2064 files'
+                ([long]$rootRows[0].Files -eq 2064) "Got $($rootRows[0].Files)" '2064 files'
                 Assert-That 'EdgeCases' "Aggregate folder count with $workers worker(s)" `
-                    ([long]$rootRows[0].Folders -eq 16) "Got $($rootRows[0].Folders)" '16 folders'
+                ([long]$rootRows[0].Folders -eq 16) "Got $($rootRows[0].Folders)" '16 folders'
             }
             Assert-That 'EdgeCases' "Every aggregate entry exported with $workers worker(s)" `
-                ($csvRows.Count -eq 2081) "Got $($csvRows.Count)" '2081 entries'
+            ($csvRows.Count -eq 2081) "Got $($csvRows.Count)" '2081 entries'
         }
     }
     finally {
@@ -13244,36 +13298,48 @@ function Invoke-EnumerationSuite {
     $workRoot = Join-Path $BuildRoot 'enumeration-test'; $runRoot = Join-Path $workRoot 'runner'
     $scanRoot = Join-Path $workRoot 'scan-root'; $runnerExe = Join-Path $runRoot 'WinDirStat.exe'
     # -- local helpers --------------------------------------------------------
-    function Write-EnumIni { param([int] $FastEngine, [hashtable] $Extra)
-        $opts = [ordered] @{ LanguageId          = 9          # English: Read-Csv* needs the 'Name' column
+    function Write-EnumIni {
+        param([int] $FastEngine, [hashtable] $Extra)
+        $opts = [ordered] @{ LanguageId = 9          # English: Read-Csv* needs the 'Name' column
             UseFastScanEngine = $FastEngine; UseBackupRestore = 0; ShowElevationPrompt = 0; AutoElevate = 0
-            ShowFreeSpace = 0; ShowUnknown = 0; ProcessHardlinks = 0 }
+            ShowFreeSpace = 0; ShowUnknown = 0; ProcessHardlinks = 0
+        }
         if ($Extra) { foreach ($k in $Extra.Keys) { $opts[$k] = $Extra[$k] } }
         $lines = @('[Options]') + @($opts.Keys | ForEach-Object { "$_=$($opts[$_])" })
         [System.IO.File]::WriteAllText((Join-Path $runRoot 'WinDirStat.ini'), ($lines -join "`r`n"),
-            [System.Text.Encoding]::Unicode) }
+            [System.Text.Encoding]::Unicode)
+    }
     # Run a scan and return the CSV path (throws on a non-zero exit / missing CSV).
-    function Invoke-EnumScanCsv { param([string] $Root, [int] $FastEngine, [hashtable] $Extra)
+    function Invoke-EnumScanCsv {
+        param([string] $Root, [int] $FastEngine, [hashtable] $Extra)
         Write-EnumIni -FastEngine $FastEngine -Extra $Extra
         $csv = Join-Path $workRoot ('enum-' + [guid]::NewGuid().ToString('N').Substring(0, 8) + '.csv')
-        [void] (Invoke-WinDirStatCsv -Exe $runnerExe -Csv $csv -Root $Root); $csv }
+        [void] (Invoke-WinDirStatCsv -Exe $runnerExe -Csv $csv -Root $Root); $csv
+    }
     # CSV -> ordered map of (relative path -> full CSV row), relative to the
     # detected root row (the shortest Name; every other row is prefixed by it).
-    function Get-EnumRowMap { param([string] $Csv)
+    function Get-EnumRowMap {
+        param([string] $Csv)
         $rows = @(Read-CsvRows -Csv $Csv)
         $rootName = ($rows | Sort-Object { $_.Name.Length } | Select-Object -First 1).Name; $map = [ordered] @{}
-        foreach ($r in $rows) { if ($r.Name -eq $rootName) { continue }
-            $map[$r.Name.Substring($rootName.Length).TrimStart('\')] = $r }
-        $map }
+        foreach ($r in $rows) {
+            if ($r.Name -eq $rootName) { continue }
+            $map[$r.Name.Substring($rootName.Length).TrimStart('\')] = $r
+        }
+        $map
+    }
     # Stage a "rich" set of files exercising every size-correction path plus a
     # subdir / unicode entry.  Returns which optional kinds were actually created
     # (sparse / compression need a capable volume).
-    function Add-SpecialFiles { param([string] $Root)
+    function Add-SpecialFiles {
+        param([string] $Root)
         New-Item -ItemType Directory -Force -Path (Join-Path $Root 'subdir') | Out-Null
         $files = [ordered]@{ 'normal.bin' = 5000; 'zero.bin' = 0; 'slack.bin' = 100; 'onecluster.bin' = 4096
-            'subdir\nested.bin' = 777; ('uni_' + [char]0x00E9 + '.bin') = 321 }
+            'subdir\nested.bin' = 777; ('uni_' + [char]0x00E9 + '.bin') = 321
+        }
         foreach ($name in $files.Keys) {
-            [System.IO.File]::WriteAllBytes((Join-Path $Root $name), [byte[]]::new($files[$name])) }
+            [System.IO.File]::WriteAllBytes((Join-Path $Root $name), [byte[]]::new($files[$name]))
+        }
         # Highly compressible, non-zero payload: a 64-byte low-entropy pattern
         # tiled to 256 KiB.  It compresses *within* each LZNT1 chunk (so the file
         # actually shrinks on disk) yet allocates > 0, unlike all-zero content.
@@ -13285,32 +13351,37 @@ function Invoke-EnumerationSuite {
                 & fsutil sparse setflag "$path" *> $null
                 $stream = [System.IO.File]::Open($path, 'Open', 'ReadWrite'); $stream.SetLength(1MB); $stream.Close()
                 & fsutil sparse setrange "$path" 0 $script:SparseRangeBytes *> $null; Get-FileSparseAttr $path }
-            NtfsComp = { $path = Join-Path $Root 'ntfscomp.bin'; [System.IO.File]::WriteAllBytes($path, $payload)
+            NtfsComp                   = { $path = Join-Path $Root 'ntfscomp.bin'; [System.IO.File]::WriteAllBytes($path, $payload)
                 & compact /c "$path" *> $null; Get-FileCompressedAttr $path }
-            Wof = { $path = Join-Path $Root 'wof.bin'; [System.IO.File]::WriteAllBytes($path, $payload)
+            Wof                        = { $path = Join-Path $Root 'wof.bin'; [System.IO.File]::WriteAllBytes($path, $payload)
                 & compact /c /exe:LZX "$path" *> $null; (Get-FileWofAlgorithm $path) -ge 0 }
-            Hardlink = { $path = Join-Path $Root 'hl_a.bin'; [System.IO.File]::WriteAllBytes($path, [byte[]]::new(8192))
+            Hardlink                   = { $path = Join-Path $Root 'hl_a.bin'; [System.IO.File]::WriteAllBytes($path, [byte[]]::new(8192))
                 New-Item -ItemType HardLink -Path (Join-Path $Root 'hl_b.bin') -Target $path -ErrorAction Stop | Out-Null
-                $true } }
+                $true }
+        }
         $info = [ordered]@{}
         foreach ($kind in $creators.Keys) { try { $info[$kind] = & $creators[$kind] } catch { $info[$kind] = $false } }
-        [pscustomobject] $info }
+        [pscustomobject] $info
+    }
     # Ground truth: every descendant (dirs + files) relative to $Root, sorted.
-    function Get-EnumRelative { param([Parameter(Mandatory)][string] $Root)
+    function Get-EnumRelative {
+        param([Parameter(Mandatory)][string] $Root)
         $rootNorm = [System.IO.Path]::GetFullPath($Root).TrimEnd('\')
         @(Get-ChildItem -LiteralPath $Root -Recurse -Force | ForEach-Object {
-            $_.FullName.TrimEnd('\').Substring($rootNorm.Length).TrimStart('\')
-        } | Sort-Object) }
+                $_.FullName.TrimEnd('\').Substring($rootNorm.Length).TrimStart('\')
+            } | Sort-Object)
+    }
     # Build the fixture tree under $Root; return its ground-truth relative set.
     # Names exercise spaces, unicode, shell-special characters, an empty
     # directory and a long (~120 char) component.  Everything stays well within
     # MAX_PATH so the PowerShell ground-truth pass is reliable, while the \\?\
     # spellings still drive the long-path prefix handling on the finder side.
-    function New-EnumFixture { param([Parameter(Mandatory)][string] $Root)
+    function New-EnumFixture {
+        param([Parameter(Mandatory)][string] $Root)
         if (Test-Path -LiteralPath $Root) { Remove-Item -LiteralPath $Root -Recurse -Force }
         New-Item -ItemType Directory -Force -Path $Root | Out-Null
-        $uniDir   = 'uni_' + [char]0x3053 + [char]0x3093 + '_dir'   # こん
-        $uniFile  = 'uni_' + [char]0x00E9 + [char]0x0444 + '.txt'   # é ф
+        $uniDir = 'uni_' + [char]0x3053 + [char]0x3093 + '_dir'   # こん
+        $uniFile = 'uni_' + [char]0x00E9 + [char]0x0444 + '.txt'   # é ф
         $longName = 'Long' + ('o' * 120) + 'Name.txt'
         $files = @('root file.txt', 'Sub Dir With Spaces\inside.dat', 'Sub Dir With Spaces\Nested\leaf.bin',
             "$uniDir\$uniFile", 'Special #1 [a+b] & (c)\weird %name% +1.log', $longName)
@@ -13318,23 +13389,28 @@ function Invoke-EnumerationSuite {
         foreach ($f in $files) { New-TestFile -Path (Join-Path $Root $f) -Size (16 * $seed) -Seed $seed; $seed++ }
         # an explicitly empty directory to confirm directories enumerate too
         New-Item -ItemType Directory -Force -Path (Join-Path $Root 'Empty Dir') | Out-Null
-        Get-EnumRelative -Root $Root }
+        Get-EnumRelative -Root $Root
+    }
     # CSV -> relative set, made relative to the detected root row (the shortest
     # Name; every other row is prefixed by it).  Spelling agnostic.
-    function Get-EnumCsvRelative { param([Parameter(Mandatory)][string] $Csv)
+    function Get-EnumCsvRelative {
+        param([Parameter(Mandatory)][string] $Csv)
         $names = @(Read-CsvRows -Csv $Csv | ForEach-Object { $_.Name } | Where-Object { $_ })
         if ($names.Count -eq 0) { return @() }; $root = ($names | Sort-Object { $_.Length })[0]
         @($names | Where-Object { $_ -ne $root } | ForEach-Object { $_.Substring($root.Length).TrimStart('\')
-        } | Sort-Object) }
+            } | Sort-Object)
+    }
     # Scan $Root with the given engine; assert the relative set equals $Expected.
     function Assert-EnumMatches {
         param([string] $Group, [string] $Label, [string] $Root, [string[]] $Expected, [int] $FastEngine)
         Write-EnumIni -FastEngine $FastEngine
         $csv = Join-Path $workRoot ('enum-' + [guid]::NewGuid().ToString('N').Substring(0, 8) + '.csv')
         try { [void] (Invoke-WinDirStatCsv -Exe $runnerExe -Csv $csv -Root $Root) }
-        catch { $detail = $_.Exception.Message
+        catch {
+            $detail = $_.Exception.Message
             if ($detail -match [regex]::Escape([string] $script:FailFastExitCode)) { $detail += "  ($script:FailFastExitHex fail-fast crash)" }
-            Assert-Fail $Group $Label $detail; return }
+            Assert-Fail $Group $Label $detail; return
+        }
         $actual = Get-EnumCsvRelative -Csv $csv; Remove-Item -LiteralPath $csv -Force -ErrorAction SilentlyContinue
         $missing = @($Expected | Where-Object { $actual -notcontains $_ })
         $extra = @($actual | Where-Object { $Expected -notcontains $_ })
@@ -13344,30 +13420,43 @@ function Invoke-EnumerationSuite {
         $d = ($duplicates | Select-Object -First 4) -join ', '
         $failure = "missing $($missing.Count) [$m]; extra $($extra.Count) [$x]; duplicated $($duplicates.Count) [$d]"
         Assert-That $Group $Label ($missing.Count -eq 0 -and $extra.Count -eq 0 -and $duplicates.Count -eq 0) `
-            $failure "$($actual.Count) entries" }
-    function Test-PathForms { param([string] $Canon, [string[]] $Expected)
+            $failure "$($actual.Count) entries"
+    }
+    function Test-PathForms {
+        param([string] $Canon, [string[]] $Expected)
         $drive = $Canon.Substring(0, 1); $spellings = [ordered]@{ 'plain' = $Canon; 'trailing slash' = "$Canon\"
             'lowercase drive' = ($drive.ToLowerInvariant() + $Canon.Substring(1)); '\\?\ long path' = "\\?\$Canon"
-            '\\?\ + trailing' = "\\?\$Canon\" }
-        foreach ($engine in @(0, 1)) { $eng = if ($engine -eq 1) { 'fast' } else { 'basic' }
+            '\\?\ + trailing' = "\\?\$Canon\"
+        }
+        foreach ($engine in @(0, 1)) {
+            $eng = if ($engine -eq 1) { 'fast' } else { 'basic' }
             foreach ($name in $spellings.Keys) {
                 Assert-EnumMatches -Group 'PathForms' -Label "$name [$eng]" -Root $spellings[$name] -Expected $Expected -FastEngine $engine
-            } } }
+            }
+        }
+    }
     # Test-Path throws (not $false) on access-denied UNC roots under the
     # script's ErrorActionPreference='Stop'; treat any failure as "absent".
-    function Test-PathQuiet { param([string] $Path)
-        try { return [bool] (Test-Path -LiteralPath $Path) } catch { return $false } }
-    function Test-UncForms { param([string] $Canon, [string[]] $Expected)
+    function Test-PathQuiet {
+        param([string] $Path)
+        try { return [bool] (Test-Path -LiteralPath $Path) } catch { return $false }
+    }
+    function Test-UncForms {
+        param([string] $Canon, [string[]] $Expected)
         $g = 'Unc'; $drive = $Canon.Substring(0, 1)
         $afterColon = $Canon.Substring(2)                 # e.g. \Users\...\scan-root
         $hostName = $env:COMPUTERNAME; $adminRoot = '\\' + $hostName + '\' + $drive + '$' + $afterColon
         if (-not (Test-PathQuiet $adminRoot)) {
             Assert-Skip $g 'Admin share reachable' "\\$hostName\$drive`$ not reachable (admin share disabled or UAC remote-token filtering)"
-        } else { $uncSpellings = [ordered]@{
+        }
+        else {
+            $uncSpellings = [ordered]@{
                 'admin share \\host\X$' = $adminRoot; 'admin share + trailing' = "$adminRoot\"
-                '\\?\UNC\ long unc' = '\\?\UNC\' + $hostName + '\' + $drive + '$' + $afterColon }
+                '\\?\UNC\ long unc' = '\\?\UNC\' + $hostName + '\' + $drive + '$' + $afterColon
+            }
             foreach ($name in $uncSpellings.Keys) {
-                Assert-EnumMatches -Group $g -Label $name -Root $uncSpellings[$name] -Expected $Expected -FastEngine 0 }
+                Assert-EnumMatches -Group $g -Label $name -Root $uncSpellings[$name] -Expected $Expected -FastEngine 0
+            }
         }
         # \\tsclient\<drive> exists only inside an RDP session with drive
         # redirection; skip cleanly when absent.
@@ -13383,87 +13472,118 @@ function Invoke-EnumerationSuite {
             # that scan the same $canon tree afterwards.
             $probeName = '.tsclient-probe-' + $PID + '-' + [guid]::NewGuid().ToString('N').Substring(0, 8)
             $aliasesLocal = $false
-            try { Set-Content -LiteralPath (Join-Path $canon $probeName) -Value 'x' -ErrorAction Stop
+            try {
+                Set-Content -LiteralPath (Join-Path $canon $probeName) -Value 'x' -ErrorAction Stop
                 $aliasesLocal = Test-PathQuiet (Join-Path $tsRoot $probeName)
-            } catch {} finally {
-                Remove-Item -LiteralPath (Join-Path $canon $probeName) -Force -ErrorAction SilentlyContinue }
-            try { if ($aliasesLocal) {
+            }
+            catch {} finally {
+                Remove-Item -LiteralPath (Join-Path $canon $probeName) -Force -ErrorAction SilentlyContinue
+            }
+            try {
+                if ($aliasesLocal) {
                     # Same-machine RDP: scan the already-present fixture in place.
                     # Do NOT stage or delete — the suite-level cleanup owns $canon.
                     Assert-EnumMatches -Group $g -Label '\\tsclient\<drive>' -Root $tsRoot -Expected $Expected -FastEngine 0
-                } else { try { $tsExpected = New-EnumFixture -Root $tsRoot
+                }
+                else {
+                    try {
+                        $tsExpected = New-EnumFixture -Root $tsRoot
                         Assert-EnumMatches -Group $g -Label '\\tsclient\<drive>' -Root $tsRoot -Expected $tsExpected -FastEngine 0
-                    } finally { Remove-Item -LiteralPath $tsRoot -Recurse -Force -ErrorAction SilentlyContinue } }
-            } catch { Assert-Fail $g '\\tsclient\<drive>' "tsclient enumeration failed: $($_.Exception.Message)" }
-        } else {
+                    }
+                    finally { Remove-Item -LiteralPath $tsRoot -Recurse -Force -ErrorAction SilentlyContinue }
+                }
+            }
+            catch { Assert-Fail $g '\\tsclient\<drive>' "tsclient enumeration failed: $($_.Exception.Message)" }
+        }
+        else {
             Assert-Skip $g '\\tsclient redirected drive' 'No RDP drive redirection (\\tsclient\<drive> not present)'
-        } }
+        }
+    }
     # Scan the fixture through a redirected root — a subst'd drive, a directory
     # junction and a directory symbolic link all pointing at the same tree.
     # Each must enumerate the target identically.  subst and junctions need no
     # elevation; symlinks need admin or Developer Mode (skipped otherwise).
-    function Test-RootRedirects { param([string] $Canon, [string[]] $Expected)
+    function Test-RootRedirects {
+        param([string] $Canon, [string[]] $Expected)
         $g = 'RootRedirects'; $redirRoot = Join-Path $workRoot 'redirects'
         $junction = Join-Path $redirRoot 'junction-root'; $symlink = Join-Path $redirRoot 'symlink-root'
         New-Item -ItemType Directory -Force -Path $redirRoot | Out-Null
         $substDrive = $null; $createdLinks = [System.Collections.Generic.List[string]]::new(); try {
             # -- subst'd drive root (X:\ -> fixture) --------------------------
             $free = $null
-            foreach ($code in 90..68) {           # Z .. D
-                $candidate = [char] $code; if (-not (Test-PathQuiet "${candidate}:\")) { $free = $candidate; break } }
+            foreach ($code in 90..68) {
+                # Z .. D
+                $candidate = [char] $code; if (-not (Test-PathQuiet "${candidate}:\")) { $free = $candidate; break }
+            }
             if (-not $free) { Assert-Skip $g 'subst drive root' 'No free drive letter available' } else {
-                $out = & subst "${free}:" $Canon 2>&1; if ($LASTEXITCODE -eq 0) { $substDrive = "${free}:"
+                $out = & subst "${free}:" $Canon 2>&1; if ($LASTEXITCODE -eq 0) {
+                    $substDrive = "${free}:"
                     Assert-EnumMatches -Group $g -Label "subst drive ${free}:\" -Root "${free}:\" -Expected $Expected -FastEngine 0
-                } else { Assert-Skip $g 'subst drive root' "subst failed: $out" } }
+                }
+                else { Assert-Skip $g 'subst drive root' "subst failed: $out" }
+            }
             # -- directory junction root -------------------------------------
             # -- directory symbolic-link root --------------------------------
             $links = @(
                 @{ Type = 'Junction'; Path = $junction; Skip = 'junction root'; Error = 'Could not create junction: '
-                    Forms = [ordered]@{ 'junction root' = $junction; 'junction root + trailing' = "$junction\" } }
+                    Forms = [ordered]@{ 'junction root' = $junction; 'junction root + trailing' = "$junction\" }
+                }
                 @{ Type = 'SymbolicLink'; Path = $symlink; Skip = 'directory symlink root';
                     Error = 'Could not create symlink (needs admin or Developer Mode): ';
-                    Forms = [ordered]@{ 'directory symlink root' = $symlink } }
-            ); foreach ($link in $links) { try {
+                    Forms = [ordered]@{ 'directory symlink root' = $symlink }
+                }
+            ); foreach ($link in $links) {
+                try {
                     New-Item -ItemType $link.Type -Path $link.Path -Target $Canon -ErrorAction Stop | Out-Null
                     $createdLinks.Add($link.Path); foreach ($label in $link.Forms.Keys) {
-                        Assert-EnumMatches -Group $g -Label $label -Root $link.Forms[$label] -Expected $Expected -FastEngine 0 }
-                } catch { Assert-Skip $g $link.Skip "$($link.Error)$($_.Exception.Message)" } }
-        } finally {
+                        Assert-EnumMatches -Group $g -Label $label -Root $link.Forms[$label] -Expected $Expected -FastEngine 0
+                    }
+                }
+                catch { Assert-Skip $g $link.Skip "$($link.Error)$($_.Exception.Message)" }
+            }
+        }
+        finally {
             # Tear down redirects before the suite's recursive cleanup so it
             # never recurses through a link into the target.
             if ($substDrive) { & subst $substDrive /D 2>&1 | Out-Null }
             foreach ($lnk in $createdLinks) { try { [System.IO.Directory]::Delete($lnk, $false) } catch {} }
-        } }
+        }
+    }
     # #1 — the two scan engines must agree on every column for a rich tree.
-    function Test-CrossEngine { param([string] $Root)
+    function Test-CrossEngine {
+        param([string] $Root)
         $g = 'CrossEngine'
-        try { $csv0 = Invoke-EnumScanCsv -Root $Root -FastEngine 0; $csv1 = Invoke-EnumScanCsv -Root $Root -FastEngine 1
-        } catch { Assert-Fail $g 'scan under both engines' $_.Exception.Message; return }
+        try {
+            $csv0 = Invoke-EnumScanCsv -Root $Root -FastEngine 0; $csv1 = Invoke-EnumScanCsv -Root $Root -FastEngine 1
+        }
+        catch { Assert-Fail $g 'scan under both engines' $_.Exception.Message; return }
         $relative0 = @(Get-EnumCsvRelative -Csv $csv0); $relative1 = @(Get-EnumCsvRelative -Csv $csv1)
         $duplicates0 = @($relative0 | Group-Object | Where-Object Count -gt 1)
         $duplicates1 = @($relative1 | Group-Object | Where-Object Count -gt 1)
         $basicDetail = @($duplicates0 | ForEach-Object { "$($_.Name) ($($_.Count)x)" }) -join ', '
         $fastDetail = @($duplicates1 | ForEach-Object { "$($_.Name) ($($_.Count)x)" }) -join ', '
         Assert-That $g 'neither engine emits duplicate entries' `
-            ($duplicates0.Count -eq 0 -and $duplicates1.Count -eq 0) "basic=[$basicDetail]; fast=[$fastDetail]"
+        ($duplicates0.Count -eq 0 -and $duplicates1.Count -eq 0) "basic=[$basicDetail]; fast=[$fastDetail]"
         $m0 = Get-EnumRowMap $csv0; $m1 = Get-EnumRowMap $csv1
         Remove-Item $csv0, $csv1 -Force -ErrorAction SilentlyContinue
         $onlyBasic = @($m0.Keys | Where-Object { -not $m1.Contains($_) }); $onlyFast = @($m1.Keys |
             Where-Object { -not $m0.Contains($_) })
         $engineDifference = "basic-only=$($onlyBasic.Count) [$(($onlyBasic | Select-Object -First 3) -join ', ')]; " +
-            "fast-only=$($onlyFast.Count) [$(($onlyFast | Select-Object -First 3) -join ', ')]"
+        "fast-only=$($onlyFast.Count) [$(($onlyFast | Select-Object -First 3) -join ', ')]"
         Assert-That $g 'both engines enumerate the same entries' `
-            ($onlyBasic.Count -eq 0 -and $onlyFast.Count -eq 0) $engineDifference "$($m0.Count) entries"
+        ($onlyBasic.Count -eq 0 -and $onlyFast.Count -eq 0) $engineDifference "$($m0.Count) entries"
         foreach ($col in @('Logical Size', 'Physical Size', 'Attributes', 'Index')) {
             $diffs = @(foreach ($k in $m0.Keys) {
-                if ($m1.Contains($k) -and $m0[$k].$col -ne $m1[$k].$col) { "$k ($($m0[$k].$col)|$($m1[$k].$col))" }
-            })
+                    if ($m1.Contains($k) -and $m0[$k].$col -ne $m1[$k].$col) { "$k ($($m0[$k].$col)|$($m1[$k].$col))" }
+                })
             Assert-That $g "engines agree on '$col'" ($diffs.Count -eq 0) `
                 "$($diffs.Count) diff(s): $(($diffs | Select-Object -First 4) -join '; ')"
-        } }
+        }
+    }
     # #3 — reported logical / physical sizes match native ground truth across the
     # zero / slack / cluster / sparse / NTFS-compressed / WOF size-correction paths.
-    function Test-Sizes { param([string] $Root, [pscustomobject] $Info)
+    function Test-Sizes {
+        param([string] $Root, [pscustomobject] $Info)
         $g = 'Sizes'; try { $csv = Invoke-EnumScanCsv -Root $Root -FastEngine 0 }
         catch { Assert-Fail $g 'scan rich fixture' $_.Exception.Message; return }
         $map = Get-EnumRowMap $csv; Remove-Item $csv -Force -ErrorAction SilentlyContinue
@@ -13471,18 +13591,22 @@ function Invoke-EnumerationSuite {
             if (-not $map.Contains($leaf)) { Assert-Fail $g "$leaf present" 'missing from scan'; continue }
             $full = Join-Path $Root $leaf; $gtLog = (Get-Item -LiteralPath $full).Length
             $gtPhy = Get-FileAllocationSize $full; $r = $map[$leaf]
-            if ([long] $r.'Logical Size'  -eq [long] $gtLog) { Assert-Pass $g "$leaf logical size = $gtLog" }  else { Assert-Fail $g "$leaf logical size"  "got $($r.'Logical Size'), expected $gtLog" }
+            if ([long] $r.'Logical Size' -eq [long] $gtLog) { Assert-Pass $g "$leaf logical size = $gtLog" }  else { Assert-Fail $g "$leaf logical size"  "got $($r.'Logical Size'), expected $gtLog" }
             if ([long] $r.'Physical Size' -eq [long] $gtPhy) { Assert-Pass $g "$leaf physical size = $gtPhy" } else { Assert-Fail $g "$leaf physical size" "got $($r.'Physical Size'), expected $gtPhy (AllocationSize)" }
-        }; if ($Info.Sparse -and $map.Contains('sparse.bin')) { $r = $map['sparse.bin']
+        }; if ($Info.Sparse -and $map.Contains('sparse.bin')) {
+            $r = $map['sparse.bin']
             Assert-That $g 'sparse: physical < logical' ([long] $r.'Physical Size' -lt [long] $r.'Logical Size') `
                 "physical $($r.'Physical Size'), logical $($r.'Logical Size')" "$($r.'Physical Size') < $($r.'Logical Size')"
-        } else { Assert-Skip $g 'sparse file' 'sparse not created on this volume' }
+        }
+        else { Assert-Skip $g 'sparse file' 'sparse not created on this volume' }
         if ($Info.NtfsComp -and $map.Contains('ntfscomp.bin')) {
             $r = $map['ntfscomp.bin']; $gtPhy = Get-FileAllocationSize (Join-Path $Root 'ntfscomp.bin')
             if ([long] $r.'Physical Size' -eq [long] $gtPhy -and [long] $r.'Physical Size' -lt [long] $r.'Logical Size') { Assert-Pass $g 'NTFS-compressed: physical = allocated < logical' "$($r.'Physical Size') < $($r.'Logical Size')" }
             else { Assert-Fail $g 'NTFS-compressed physical' "physical $($r.'Physical Size'), allocated $gtPhy, logical $($r.'Logical Size')" }
-        } else { Assert-Skip $g 'NTFS-compressed file' 'LZNT1 not available/applied on this volume' }
-        if ($Info.Wof -and $map.Contains('wof.bin')) { $r = $map['wof.bin']
+        }
+        else { Assert-Skip $g 'NTFS-compressed file' 'LZNT1 not available/applied on this volume' }
+        if ($Info.Wof -and $map.Contains('wof.bin')) {
+            $r = $map['wof.bin']
             Assert-That $g 'WOF: physical < logical' ([long] $r.'Physical Size' -lt [long] $r.'Logical Size') `
                 "physical $($r.'Physical Size'), logical $($r.'Logical Size')" "$($r.'Physical Size') < $($r.'Logical Size')"
             # FinderBasic flags WOF files Compressed on a best-effort basis, but the WOF filter
@@ -13490,19 +13614,25 @@ function Invoke-EnumerationSuite {
             # this), so a missing 'C' is expected rather than a failure.
             if ($r.Attributes -match 'C') { Assert-Pass $g 'WOF file flagged Compressed (reparse tag surfaced)' }
             else { Assert-Pass $g 'WOF file flagged Compressed' 'WOF reparse tag masked by WOF filter driver (expected behavior; physical size still reflects compression)' }
-        } else { Assert-Skip $g 'WOF-compressed file' 'WOF not available/applied on this volume' } }
+        }
+        else { Assert-Skip $g 'WOF-compressed file' 'WOF not available/applied on this volume' }
+    }
     # #2 — a single directory large enough to exceed the 4 MB read buffer, forcing
     # the NextEntryOffset==0 refill path; the exact entry count must round-trip.
-    function Test-LargeDir { $g = 'LargeDir'; $count = 15000; $big = Join-Path $workRoot 'big-dir'
+    function Test-LargeDir {
+        $g = 'LargeDir'; $count = 15000; $big = Join-Path $workRoot 'big-dir'
         New-Item -ItemType Directory -Force -Path $big | Out-Null
         # ~200-char names: 15000 entries ≈ 7 MB of directory information (> 4 MB),
         # so at least one buffer refill happens.  Created via \\?\ for the length.
         $pad = 'p' * 190; $empty = [byte[]]::new(1)
         $expectedNames = [System.Collections.Generic.List[string]]::new($count)
-        for ($i = 0; $i -lt $count; $i++) { $leaf = 'f' + ('{0:D6}' -f $i) + "_$pad.bin"
-            [void] $expectedNames.Add($leaf); [System.IO.File]::WriteAllBytes(('\\?\' + $big + '\' + $leaf), $empty) }
+        for ($i = 0; $i -lt $count; $i++) {
+            $leaf = 'f' + ('{0:D6}' -f $i) + "_$pad.bin"
+            [void] $expectedNames.Add($leaf); [System.IO.File]::WriteAllBytes(('\\?\' + $big + '\' + $leaf), $empty)
+        }
         $gt = @([System.IO.Directory]::EnumerateFiles('\\?\' + $big)).Count
-        try { $csv = Invoke-EnumScanCsv -Root ('\\?\' + $big) -FastEngine 0
+        try {
+            $csv = Invoke-EnumScanCsv -Root ('\\?\' + $big) -FastEngine 0
             $actualNames = @(Get-EnumCsvRelative -Csv $csv); Remove-Item $csv -Force -ErrorAction SilentlyContinue
             $expectedSet = [System.Collections.Generic.HashSet[string]]::new($expectedNames, [System.StringComparer]::Ordinal)
             $actualSet = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
@@ -13511,34 +13641,41 @@ function Invoke-EnumerationSuite {
             $missing = @($expectedNames | Where-Object { -not $actualSet.Contains($_) })
             $unexpected = @($actualSet | Where-Object { -not $expectedSet.Contains($_) })
             $failure = "created=$count; ground truth=$gt; scan=$($actualNames.Count); missing=$($missing.Count); " +
-                "unexpected=$($unexpected.Count); duplicated=$($duplicates.Count)"
+            "unexpected=$($unexpected.Count); duplicated=$($duplicates.Count)"
             if ($gt -eq $count -and $missing.Count -eq 0 -and
                 $unexpected.Count -eq 0 -and $duplicates.Count -eq 0) {
                 Assert-Pass $g "single directory of $count exact names enumerated once (buffer-refill path)"
-            } else { Assert-Fail $g "single directory of $count exact names" $failure }
-        } catch { Assert-Fail $g "single directory of $count entries" $_.Exception.Message }
-        finally { try { [System.IO.Directory]::Delete('\\?\' + $big, $true) } catch {} } }
+            }
+            else { Assert-Fail $g "single directory of $count exact names" $failure }
+        }
+        catch { Assert-Fail $g "single directory of $count entries" $_.Exception.Message }
+        finally { try { [System.IO.Directory]::Delete('\\?\' + $big, $true) } catch {} }
+    }
     # #4 — results must be identical regardless of the scanning-thread count
     # (stresses the shared FinderBasicContext: atomic SupportsFileId + call_once).
-    function Test-Threads { param([string] $Root)
+    function Test-Threads {
+        param([string] $Root)
         $g = 'Threads'; $ref = $null; $refThreads = $null; foreach ($t in @(1, 2, 8, 16)) {
             try { $csv = Invoke-EnumScanCsv -Root $Root -FastEngine 0 -Extra @{ ScanningThreads = $t } }
             catch { Assert-Fail $g "$t-thread scan" $_.Exception.Message; continue }
             $map = Get-EnumRowMap $csv; Remove-Item $csv -Force -ErrorAction SilentlyContinue
             $sig = @($map.Keys | Sort-Object | ForEach-Object {
-                "$_|$($map[$_].'Logical Size')|$($map[$_].'Physical Size')|$($map[$_].Attributes)|$($map[$_].Index)"
-            }) -join "`n"
+                    "$_|$($map[$_].'Logical Size')|$($map[$_].'Physical Size')|$($map[$_].Attributes)|$($map[$_].Index)"
+                }) -join "`n"
             if ($null -eq $ref) { $ref = $sig; $refThreads = $t; Assert-Pass $g "$t-thread scan (baseline)" "$($map.Count) entries" }
             elseif ($sig -eq $ref) { Assert-Pass $g "$t threads identical to $refThreads-thread result" }
             else { Assert-Fail $g "$t threads identical to baseline" 'result differs across thread counts' }
-        } }
+        }
+    }
     # #5 — hard links share one non-zero FileId (GetIndex / SupportsFileId decode).
-    function Test-Hardlinks { $g = 'Hardlinks'; $root = Join-Path $workRoot 'hardlinks'
+    function Test-Hardlinks {
+        $g = 'Hardlinks'; $root = Join-Path $workRoot 'hardlinks'
         New-Item -ItemType Directory -Force -Path $root | Out-Null; $a = Join-Path $root 'link_a.bin'
         [System.IO.File]::WriteAllBytes($a, [byte[]]::new(12288)); $extra = @('link_b.bin', 'link_c.bin')
         foreach ($l in $extra) {
             try { New-Item -ItemType HardLink -Path (Join-Path $root $l) -Target $a -ErrorAction Stop | Out-Null }
-            catch { Assert-Skip $g 'create hard links' "$($_.Exception.Message) (volume may not support hard links)"; return } }
+            catch { Assert-Skip $g 'create hard links' "$($_.Exception.Message) (volume may not support hard links)"; return }
+        }
         try { $csv = Invoke-EnumScanCsv -Root $root -FastEngine 0 }
         catch { Assert-Fail $g 'scan hard-link set' $_.Exception.Message; return }
         $map = Get-EnumRowMap $csv; Remove-Item $csv -Force -ErrorAction SilentlyContinue
@@ -13548,20 +13685,25 @@ function Invoke-EnumerationSuite {
         if ($allEqual -and $nonZero) { Assert-Pass $g 'all hard links share one non-zero Index' $idxA }
         else { Assert-Fail $g 'all hard links share one non-zero Index' "indices: $($indices -join ', ')" }
         $identity = Get-FileIdentity $a                      # "volSerial:fileIndex16"
-        if ($identity.Id) { $gtIndex = '0x' + ($identity.Id -split ':')[1]
+        if ($identity.Id) {
+            $gtIndex = '0x' + ($identity.Id -split ':')[1]
             if ($idxA -ieq $gtIndex) { Assert-Pass $g 'Index matches the NTFS file id' $idxA }
             else { Assert-Fail $g 'Index matches the NTFS file id' "scan=$idxA native=$gtIndex" }
-        } else { Assert-Fail $g 'Read native NTFS file id' 'GetFileInformationByHandle returned no identity' }
+        }
+        else { Assert-Fail $g 'Read native NTFS file id' 'GetFileInformationByHandle returned no identity' }
         if ($identity.Links -ge ($names.Count)) { Assert-Pass $g "NTFS link count = $($identity.Links) (>= $($names.Count))" }
-        else { Assert-Fail $g 'NTFS link count' "$($identity.Links) (expected >= $($names.Count))" } }
+        else { Assert-Fail $g 'NTFS link count' "$($identity.Links) (expected >= $($names.Count))" }
+    }
     # #6 — an unreadable subdirectory must be skipped gracefully mid-scan.
-    function Test-AccessDenied { $g = 'AccessDenied'; $root = Join-Path $workRoot 'access-denied'
+    function Test-AccessDenied {
+        $g = 'AccessDenied'; $root = Join-Path $workRoot 'access-denied'
         $denied = Join-Path $root 'denied-subdir'; $okDir = Join-Path $root 'readable'
         New-Item -ItemType Directory -Force -Path (Join-Path $denied 'inner'), $okDir | Out-Null
         [System.IO.File]::WriteAllBytes((Join-Path $denied 'secret.bin'), [byte[]]::new(64))
         [System.IO.File]::WriteAllBytes((Join-Path $okDir 'visible.bin'), [byte[]]::new(64))
         $me = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
-        try { & icacls $denied /inheritance:r /deny "${me}:(OI)(CI)(RX)" *> $null
+        try {
+            & icacls $denied /inheritance:r /deny "${me}:(OI)(CI)(RX)" *> $null
             $blocked = $false
             try { [void] (Get-ChildItem -LiteralPath $denied -Force -ErrorAction Stop) } catch { $blocked = $true }
             if (-not $blocked) { Assert-Skip $g 'deny ACE blocks listing' 'Could not block our own access (owner/SYSTEM override)'; return }
@@ -13569,49 +13711,67 @@ function Invoke-EnumerationSuite {
             catch { Assert-Fail $g 'scan past unreadable subdir' $_.Exception.Message; return }
             $leaves = @(Read-CsvRows -Csv $csv | ForEach-Object { Split-Path $_.Name -Leaf })
             Remove-Item $csv -Force -ErrorAction SilentlyContinue
-            if ('visible.bin'   -in $leaves) { Assert-Pass $g 'readable sibling still enumerated' }              else { Assert-Fail $g 'readable sibling still enumerated' 'visible.bin missing' }
+            if ('visible.bin' -in $leaves) { Assert-Pass $g 'readable sibling still enumerated' }              else { Assert-Fail $g 'readable sibling still enumerated' 'visible.bin missing' }
             if ('denied-subdir' -in $leaves) { Assert-Pass $g 'unreadable directory still listed as a folder' } else { Assert-Fail $g 'unreadable directory still listed' 'denied-subdir missing' }
             if ('secret.bin' -notin $leaves) { Assert-Pass $g 'unreadable contents skipped without crashing' }  else { Assert-Fail $g 'unreadable contents skipped' 'secret.bin leaked past the deny ACE' }
-        } finally { & icacls $denied /reset *> $null } }
+        }
+        finally { & icacls $denied /reset *> $null }
+    }
     # #7 — NT-only names (trailing dot/space), case-only-differing siblings, and a
     # dangling junction must all enumerate cleanly.
-    function Test-TrickyNames { $g = 'TrickyNames'; $root = Join-Path $workRoot 'tricky'
+    function Test-TrickyNames {
+        $g = 'TrickyNames'; $root = Join-Path $workRoot 'tricky'
         New-Item -ItemType Directory -Force -Path $root | Out-Null
         $ntNames = @('trailingdot.', 'trailingspace ', 'plain.txt'); $made = @()
         foreach ($n in $ntNames) { try { [System.IO.File]::WriteAllBytes("\\?\$root\$n", [byte[]]::new(8)); $made += $n } catch {} }
-        if ($made.Count -eq $ntNames.Count) { try { $csv = Invoke-EnumScanCsv -Root "\\?\$root" -FastEngine 0
+        if ($made.Count -eq $ntNames.Count) {
+            try {
+                $csv = Invoke-EnumScanCsv -Root "\\?\$root" -FastEngine 0
                 $actualNames = @(Get-EnumCsvRelative -Csv $csv); Remove-Item $csv -Force -ErrorAction SilentlyContinue
                 $diff = @(Compare-Object -ReferenceObject $ntNames -DifferenceObject $actualNames -CaseSensitive)
                 $duplicates = @($actualNames | Group-Object -CaseSensitive | Where-Object Count -gt 1)
                 $failure = "expected=[$($ntNames -join ', ')]; actual=[$($actualNames -join ', ')]; " +
-                    "duplicates=$($duplicates.Count)"
+                "duplicates=$($duplicates.Count)"
                 Assert-That $g 'trailing dot/space names preserved exactly and enumerated once' `
-                    ($diff.Count -eq 0 -and $duplicates.Count -eq 0) $failure
-            } catch { Assert-Fail $g 'trailing dot/space names enumerated' $_.Exception.Message }
-        } else { Assert-Skip $g 'trailing dot/space names' "could not create NT-only names ($($made.Count)/$($ntNames.Count))" }
+                ($diff.Count -eq 0 -and $duplicates.Count -eq 0) $failure
+            }
+            catch { Assert-Fail $g 'trailing dot/space names enumerated' $_.Exception.Message }
+        }
+        else { Assert-Skip $g 'trailing dot/space names' "could not create NT-only names ($($made.Count)/$($ntNames.Count))" }
         $cs = Join-Path $root 'case-sensitive'; New-Item -ItemType Directory -Force -Path $cs | Out-Null
-        $csOut = & fsutil file setCaseSensitiveInfo "$cs" enable 2>&1; if ($LASTEXITCODE -eq 0) { $ok = $true
+        $csOut = & fsutil file setCaseSensitiveInfo "$cs" enable 2>&1; if ($LASTEXITCODE -eq 0) {
+            $ok = $true
             try { [System.IO.File]::WriteAllBytes("\\?\$cs\Data.bin", [byte[]]::new(8)); [System.IO.File]::WriteAllBytes("\\?\$cs\data.bin", [byte[]]::new(16)) } catch { $ok = $false }
-            if ($ok) { try { $csv = Invoke-EnumScanCsv -Root $cs -FastEngine 0
+            if ($ok) {
+                try {
+                    $csv = Invoke-EnumScanCsv -Root $cs -FastEngine 0
                     $leaves = @(Read-CsvRows -Csv $csv | ForEach-Object { Split-Path $_.Name -Leaf })
                     Remove-Item $csv -Force -ErrorAction SilentlyContinue
                     if (($leaves -ccontains 'Data.bin') -and ($leaves -ccontains 'data.bin')) { Assert-Pass $g 'case-only-differing siblings both enumerated' }
                     else { Assert-Fail $g 'case-only-differing siblings both enumerated' "leaves: $($leaves -join ', ')" }
-                } catch { Assert-Fail $g 'case-sensitive siblings scan' $_.Exception.Message }
-            } else { Assert-Skip $g 'case-only-differing siblings' 'could not create case-differing files' }
-        } else { Assert-Skip $g 'case-sensitive directory' "fsutil setCaseSensitiveInfo failed: $csOut" }
+                }
+                catch { Assert-Fail $g 'case-sensitive siblings scan' $_.Exception.Message }
+            }
+            else { Assert-Skip $g 'case-only-differing siblings' 'could not create case-differing files' }
+        }
+        else { Assert-Skip $g 'case-sensitive directory' "fsutil setCaseSensitiveInfo failed: $csOut" }
         # dangling junction (target deleted) — the parent must still scan cleanly.
         $target = Join-Path $workRoot 'broken-target'; New-Item -ItemType Directory -Force -Path $target | Out-Null
         $linkParent = Join-Path $root 'broken-links'; New-Item -ItemType Directory -Force -Path $linkParent | Out-Null
         $dangling = Join-Path $linkParent 'dangling-junction'
-        try { New-Item -ItemType Junction -Path $dangling -Target $target -ErrorAction Stop | Out-Null
+        try {
+            New-Item -ItemType Junction -Path $dangling -Target $target -ErrorAction Stop | Out-Null
             [System.IO.Directory]::Delete($target, $true)
-            try { $csv = Invoke-EnumScanCsv -Root $linkParent -FastEngine 0
+            try {
+                $csv = Invoke-EnumScanCsv -Root $linkParent -FastEngine 0
                 Remove-Item $csv -Force -ErrorAction SilentlyContinue
                 Assert-Pass $g 'parent of a dangling junction scans without crashing'
-            } catch { Assert-Fail $g 'parent of a dangling junction scans without crashing' $_.Exception.Message }
-        } catch { Assert-Skip $g 'dangling junction' "could not create junction: $($_.Exception.Message)" }
-        finally { try { [System.IO.Directory]::Delete($dangling, $false) } catch {} } }
+            }
+            catch { Assert-Fail $g 'parent of a dangling junction scans without crashing' $_.Exception.Message }
+        }
+        catch { Assert-Skip $g 'dangling junction' "could not create junction: $($_.Exception.Message)" }
+        finally { try { [System.IO.Directory]::Delete($dangling, $false) } catch {} }
+    }
     function Test-FileSystems {
         $g = 'FileSystems'; $oneLetter = ($LinkTestDriveOne -replace ':.*', '').ToUpperInvariant()
         $twoLetter = ($LinkTestDriveTwo -replace ':.*', '').ToUpperInvariant()
@@ -13619,19 +13779,23 @@ function Invoke-EnumerationSuite {
         if ($oneLetter -eq 'C' -or $twoLetter -eq 'C') { Assert-Skip $g 'Scratch drive selection' "Refusing C: as a scratch drive (configured: ${oneLetter}: / ${twoLetter}:)"; return }
         if ($oneLetter -eq $twoLetter) { Assert-Fail $g 'Scratch drives are distinct' "Both scratch-drive parameters resolve to ${oneLetter}:"; return }
         $protected = @(foreach ($letter in @($oneLetter, $twoLetter)) {
-            foreach ($reason in @(Get-ScratchDriveProtectionReasons -Letter $letter)) { "${letter}: $reason" }
-        })
+                foreach ($reason in @(Get-ScratchDriveProtectionReasons -Letter $letter)) { "${letter}: $reason" }
+            })
         if ($protected.Count -gt 0) { Assert-Skip $g 'Scratch drives are disposable' ($protected -join '; '); return }
         if (-not (Test-Path "${oneLetter}:\") -or -not (Test-Path "${twoLetter}:\")) {
             Assert-Skip $g 'Scratch drives present' `
-                "Drives ${oneLetter}: and ${twoLetter}: must both exist; set LINK_TEST_DRIVE_ONE/TWO"; return }
+                "Drives ${oneLetter}: and ${twoLetter}: must both exist; set LINK_TEST_DRIVE_ONE/TWO"; return
+        }
         if (-not (Get-Command Format-Volume -ErrorAction SilentlyContinue)) { Assert-Skip $g 'Format-Volume available' 'Storage cmdlets not available on this system'; return }
         $sizeGate = Test-ScratchDrivesUnderSizeLimit -Letters @($oneLetter, $twoLetter) -MaxBytes 4GB
-        if (-not $sizeGate.Allowed) { if ($sizeGate.Unknown.Count -gt 0) {
+        if (-not $sizeGate.Allowed) {
+            if ($sizeGate.Unknown.Count -gt 0) {
                 Assert-Skip $g 'Scratch drive size check' "Could not read total size for: $($sizeGate.Unknown -join ', '). Refusing to format without confirming each drive is < 4GB."
-            } else {
+            }
+            else {
                 Assert-Skip $g 'Scratch drive size check' "Refusing to format scratch drives unless each is < 4GB. Too large: $($sizeGate.TooLarge -join ', ')."
-            }; return }
+            }; return
+        }
         $scratchLock = Enter-ScratchDriveLock -Letters @($oneLetter, $twoLetter)
         if (!$scratchLock) { Assert-Skip $g 'Scratch-drive lock' 'Another WinDirStat E2E process is formatting these drives'; return }
         # (drive, file system) plan covering all three systems across the two
@@ -13641,16 +13805,22 @@ function Invoke-EnumerationSuite {
             [pscustomobject]@{ Letter = $oneLetter; Fs = 'NTFS' }, [pscustomobject]@{ Letter = $twoLetter; Fs = 'NTFS' }
         )
         $formattedLetters = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
-        try { foreach ($step in $plan) { $label = "$($step.Fs) on $($step.Letter):"
-                try { Write-ColoredLine "  Formatting $($step.Letter): as $($step.Fs) ..." DarkGray
+        try {
+            foreach ($step in $plan) {
+                $label = "$($step.Fs) on $($step.Letter):"
+                try {
+                    Write-ColoredLine "  Formatting $($step.Letter): as $($step.Fs) ..." DarkGray
                     Format-Volume -DriveLetter $step.Letter -FileSystem $step.Fs -NewFileSystemLabel "WdsEnum$($step.Fs)" -Force -Confirm:$false -ErrorAction Stop | Out-Null
                     [void] $formattedLetters.Add($step.Letter)
-                } catch {
+                }
+                catch {
                     if ($step.Fs -eq 'ReFS') { Assert-Skip $g $label "ReFS format is not supported on this drive: $($_.Exception.Message)" }
                     else { Assert-Fail $g $label "Required $($step.Fs) format failed: $($_.Exception.Message)" }
-                    continue }
+                    continue
+                }
                 $fsRoot = "$($step.Letter):\wds-enum-fs\scan-root"; try { $exp = New-EnumFixture -Root $fsRoot } catch {
-                    Assert-Fail $g $label "Could not stage fixture on $($step.Fs): $($_.Exception.Message)"; continue }
+                    Assert-Fail $g $label "Could not stage fixture on $($step.Fs): $($_.Exception.Message)"; continue
+                }
                 Assert-EnumMatches -Group $g -Label "$label (plain)" -Root $fsRoot -Expected $exp -FastEngine 0
                 Assert-EnumMatches -Group $g -Label "$label (\\?\)" -Root "\\?\$fsRoot" -Expected $exp -FastEngine 0
                 # #5 — WinDirStat's Index is the OS-provided 64-bit file id from
@@ -13658,55 +13828,74 @@ function Invoke-EnumerationSuite {
                 # (FAT32 included — FASTFAT synthesizes an id from the directory-entry
                 # location), so a non-zero Index that agrees with the OS is expected; a
                 # zero Index is only acceptable when the OS itself exposes none.
-                try { $csv = Invoke-EnumScanCsv -Root $fsRoot -FastEngine 0
+                try {
+                    $csv = Invoke-EnumScanCsv -Root $fsRoot -FastEngine 0
                     $map = Get-EnumRowMap $csv; Remove-Item $csv -Force -ErrorAction SilentlyContinue
-                    if ($map.Contains('root file.txt')) { $idx = $map['root file.txt'].Index
+                    if ($map.Contains('root file.txt')) {
+                        $idx = $map['root file.txt'].Index
                         $native = Get-FileIdentity (Join-Path $fsRoot 'root file.txt')
                         $gtIndex = if ($native.Id) { '0x' + ($native.Id -split ':')[1] } else { $null }
                         if ($idx -notmatch '^0x0+$') {
                             if ($gtIndex -and ($idx -ieq $gtIndex)) { Assert-Pass $g "$label Index is a non-zero file id matching the OS ($idx)" }
                             elseif ($gtIndex) { Assert-Fail $g "$label Index matches the OS" "scan reported $idx but the OS file id is $gtIndex" }
                             else { Assert-Pass $g "$label Index is a non-zero file id ($idx)" }
-                        } elseif (-not $gtIndex) { Assert-Pass $g "$label Index = 0 (OS exposes no file id)" }
+                        }
+                        elseif (-not $gtIndex) { Assert-Pass $g "$label Index = 0 (OS exposes no file id)" }
                         else { Assert-Fail $g "$label Index" "scan reported 0 but the OS file id is $gtIndex" }
-                    } else { Assert-Fail $g "$label Index check" 'root file.txt was missing from the scan output' }
-                } catch { Assert-Fail $g "$label Index check" $_.Exception.Message }
+                    }
+                    else { Assert-Fail $g "$label Index check" 'root file.txt was missing from the scan output' }
+                }
+                catch { Assert-Fail $g "$label Index check" $_.Exception.Message }
                 # #8 — scan the volume ROOT (system/reserved entries like System Volume
                 # Information / $RECYCLE.BIN) and confirm it enumerates cleanly.
-                try { $csvR = Invoke-EnumScanCsv -Root "$($step.Letter):\" -FastEngine 0
+                try {
+                    $csvR = Invoke-EnumScanCsv -Root "$($step.Letter):\" -FastEngine 0
                     $rootLeaves = @(Read-CsvRows -Csv $csvR | ForEach-Object { Split-Path $_.Name -Leaf })
                     Remove-Item $csvR -Force -ErrorAction SilentlyContinue
                     if ('wds-enum-fs' -in $rootLeaves) { Assert-Pass $g "$label volume-root scan enumerates top-level entries" }
                     else { Assert-Fail $g "$label volume-root scan" 'wds-enum-fs not found at volume root' }
-                } catch { Assert-Fail $g "$label volume-root scan" $_.Exception.Message }
-                Remove-Item -LiteralPath "$($step.Letter):\wds-enum-fs" -Recurse -Force -ErrorAction SilentlyContinue }
-        } finally {
+                }
+                catch { Assert-Fail $g "$label volume-root scan" $_.Exception.Message }
+                Remove-Item -LiteralPath "$($step.Letter):\wds-enum-fs" -Recurse -Force -ErrorAction SilentlyContinue
+            }
+        }
+        finally {
             # A test failure or Ctrl+C must not strand a scratch volume as FAT32
             # or ReFS.  Query first to avoid an unnecessary second NTFS format
             # after the normal final steps completed successfully.
-            foreach ($letter in $formattedLetters) { $currentFs = $null
+            foreach ($letter in $formattedLetters) {
+                $currentFs = $null
                 try { $currentFs = (Get-Volume -DriveLetter $letter -ErrorAction Stop).FileSystem } catch {}
                 if ($currentFs -eq 'NTFS') { continue }
-                try { Write-ColoredLine "  Restoring ${letter}: to NTFS ..." DarkGray
+                try {
+                    Write-ColoredLine "  Restoring ${letter}: to NTFS ..." DarkGray
                     Format-Volume -DriveLetter $letter -FileSystem NTFS -NewFileSystemLabel 'WdsEnumNTFS' -Force -Confirm:$false -ErrorAction Stop | Out-Null
                     Assert-Pass $g "Restore ${letter}: to NTFS"
-                } catch { Assert-Fail $g "Restore ${letter}: to NTFS" $_.Exception.Message } }
-            Exit-ScratchDriveLock -Mutex $scratchLock } }
-    try { if (-not (Test-Path -LiteralPath $ExePath)) {
-            Assert-Skip 'PathForms' 'Executable present' "WinDirStat executable not found: $ExePath"; return }
+                }
+                catch { Assert-Fail $g "Restore ${letter}: to NTFS" $_.Exception.Message }
+            }
+            Exit-ScratchDriveLock -Mutex $scratchLock
+        }
+    }
+    try {
+        if (-not (Test-Path -LiteralPath $ExePath)) {
+            Assert-Skip 'PathForms' 'Executable present' "WinDirStat executable not found: $ExePath"; return
+        }
         if (Test-Path -LiteralPath $workRoot) { Remove-Item -LiteralPath $workRoot -Recurse -Force }
         New-Item -ItemType Directory -Force -Path $runRoot | Out-Null
         Copy-Item -LiteralPath $ExePath -Destination $runnerExe -Force
-        $canon    = [System.IO.Path]::GetFullPath($scanRoot).TrimEnd('\'); $expected = New-EnumFixture -Root $canon
+        $canon = [System.IO.Path]::GetFullPath($scanRoot).TrimEnd('\'); $expected = New-EnumFixture -Root $canon
         Write-ColoredLine 'Enumeration suite — path-form, UNC and file-system coverage' Cyan
         Write-LabelValue 'Fixture' $canon; Write-LabelValue 'Entries' "$($expected.Count) (dirs + files)"
         Write-LabelValue 'Exe'     $runnerExe; Write-Host ''; Test-PathForms     -Canon $canon -Expected $expected
         Test-UncForms      -Canon $canon -Expected $expected; Test-RootRedirects -Canon $canon -Expected $expected
         # Rich fixture shared by the cross-engine and size-accuracy groups.
-        $crossRoot = Join-Path $workRoot 'cross-root'; $special   = Add-SpecialFiles -Root $crossRoot
+        $crossRoot = Join-Path $workRoot 'cross-root'; $special = Add-SpecialFiles -Root $crossRoot
         Test-CrossEngine   -Root $crossRoot; Test-Sizes         -Root $crossRoot -Info $special; Test-LargeDir
-        Test-Threads       -Root $canon; Test-Hardlinks; Test-AccessDenied; Test-TrickyNames; Test-FileSystems }
-    finally { Remove-TestArtifacts -Path $workRoot } }
+        Test-Threads       -Root $canon; Test-Hardlinks; Test-AccessDenied; Test-TrickyNames; Test-FileSystems
+    }
+    finally { Remove-TestArtifacts -Path $workRoot }
+}
 
 # #############################################################################
 # UNC SHARE-ROOT SUITE  (regression: issue #538)
@@ -13727,14 +13916,14 @@ function Invoke-EnumerationSuite {
 # Publishing an SMB share requires elevation, so — like the Reparse suite — the
 # suite skips gracefully when not elevated or when the SMB server is unavailable.
 function Invoke-UncSuite {
-    $g        = 'Unc'
+    $g = 'Unc'
     $workRoot = Join-Path $BuildRoot 'unc-scan-test'
-    $runRoot  = Join-Path $workRoot 'runner'
+    $runRoot = Join-Path $workRoot 'runner'
     $dataRoot = Join-Path $workRoot 'share-data'
-    $csvOut   = Join-Path $workRoot 'unc-results.csv'
+    $csvOut = Join-Path $workRoot 'unc-results.csv'
 
     # An unused one-letter hidden share exercises the administrative-share root shape.
-    $shareName    = $null
+    $shareName = $null
     $shareCreated = $false
 
     try {
@@ -13854,7 +14043,7 @@ function Invoke-UncSuite {
             foreach ($pseudoItem in @('<Free Space>', '<Unknown>')) {
                 $pseudoItemCount = @($leafNames | Where-Object { $_ -eq $pseudoItem }).Count
                 Assert-That $g "Administrative-share root shows '$pseudoItem'" `
-                    ($pseudoItemCount -eq 1) "Expected one $pseudoItem row; found $pseudoItemCount"
+                ($pseudoItemCount -eq 1) "Expected one $pseudoItem row; found $pseudoItemCount"
             }
             foreach ($leaf in @('unc_root_file.dat', 'nested.dat')) {
                 if ($names | Where-Object { $_ -match [regex]::Escape($leaf) }) {
@@ -13870,7 +14059,7 @@ function Invoke-UncSuite {
                 Where-Object { $_ -cmatch '^File_\d{5}\.dat$' })
             $missingLargeNames = @($largeListingNames | Where-Object { $_ -cnotin $actualLargeNames })
             Assert-That $g 'CSV contains all 481 files beyond the remote 64 KiB listing boundary' `
-                ($actualLargeNames.Count -eq $largeListingNames.Count -and $missingLargeNames.Count -eq 0) `
+            ($actualLargeNames.Count -eq $largeListingNames.Count -and $missingLargeNames.Count -eq 0) `
                 "Expected 481 unique files; found $($actualLargeNames.Count), missing $($missingLargeNames.Count)"
         }
     }
@@ -13906,18 +14095,18 @@ function Invoke-UncSuite {
 # the ACEs are stamped on freshly created, user-owned temp folders.
 function Invoke-PermissionsSuite {
     $workRoot = Join-Path $BuildRoot 'permissions-test'
-    $runRoot  = Join-Path $workRoot 'runner'
+    $runRoot = Join-Path $workRoot 'runner'
     $scanRoot = Join-Path $workRoot 'scan-root'
 
     # Well-known SIDs are locale-independent for GRANTING; the resolved display
     # names the scan emits may be localized, so name-specific assertions derive
     # their expectations from the scan output itself.
     $sidEveryone = '*S-1-1-0'
-    $sidUsers    = '*S-1-5-32-545'
-    $sidAuth     = '*S-1-5-11'
+    $sidUsers = '*S-1-5-32-545'
+    $sidAuth = '*S-1-5-11'
     $sidInteract = '*S-1-5-4'
-    $sidNetwork  = '*S-1-5-2'
-    $sidAppPkgs  = '*S-1-15-2-1'
+    $sidNetwork = '*S-1-5-2'
+    $sidAppPkgs = '*S-1-15-2-1'
 
     function Invoke-Icacls {
         param([Parameter(Mandatory)] [string[]] $Arguments)
@@ -13943,14 +14132,14 @@ function Invoke-PermissionsSuite {
         Write-PortableIni -Path (Join-Path $runRoot 'WinDirStat.ini') -Sections $sections
         [void] (Invoke-WinDirStatCsv -Exe $runnerExe -Csv $Out -Root $Root -Permissions)
         # Leading comma keeps an empty result an empty array (not $null) across the return.
-        if ($Out -match '\.json$') { return ,@(ConvertFrom-JsonItems ([System.IO.File]::ReadAllText($Out))) }
-        return ,@(Import-Csv -LiteralPath $Out -Encoding UTF8)
+        if ($Out -match '\.json$') { return , @(ConvertFrom-JsonItems ([System.IO.File]::ReadAllText($Out))) }
+        return , @(Import-Csv -LiteralPath $Out -Encoding UTF8)
     }
 
     function Get-RowsForPath {
         param($Rows, [string] $Path)
         $norm = Normalize-ComparePath $Path
-        ,@($Rows | Where-Object { (Normalize-ComparePath $_.Name) -ieq $norm })
+        , @($Rows | Where-Object { (Normalize-ComparePath $_.Name) -ieq $norm })
     }
 
     try {
@@ -13966,13 +14155,13 @@ function Invoke-PermissionsSuite {
         Copy-Item -LiteralPath $ExePath -Destination $runnerExe -Force
 
         # --- Stamp each subfolder with a specific ACE shape ----------------
-        $fExplicit    = Join-Path $scanRoot 'explicit'        # one explicit Everyone ACE
+        $fExplicit = Join-Path $scanRoot 'explicit'        # one explicit Everyone ACE
         $fInheritOnly = Join-Path $scanRoot 'inherited-only'  # no explicit ACEs
-        $fRights      = Join-Path $scanRoot 'rights'          # five distinct rights levels
-        $fApplies     = Join-Path $scanRoot 'applies'         # four inheritance scopes + a file
-        $fProtected   = Join-Path $scanRoot 'protected'       # inheritance disabled
-        $fDeny        = Join-Path $scanRoot 'deny'            # an allow and a deny ACE
-        $fAppPkg      = Join-Path $scanRoot 'apppkg'          # app-package SID
+        $fRights = Join-Path $scanRoot 'rights'          # five distinct rights levels
+        $fApplies = Join-Path $scanRoot 'applies'         # four inheritance scopes + a file
+        $fProtected = Join-Path $scanRoot 'protected'       # inheritance disabled
+        $fDeny = Join-Path $scanRoot 'deny'            # an allow and a deny ACE
+        $fAppPkg = Join-Path $scanRoot 'apppkg'          # app-package SID
         foreach ($d in @($fExplicit, $fInheritOnly, $fRights, $fApplies, $fProtected, $fDeny, $fAppPkg)) {
             New-Item -ItemType Directory -Force -Path $d | Out-Null
         }
@@ -14010,18 +14199,18 @@ function Invoke-PermissionsSuite {
         Write-Host ''
 
         # --- One scan drives the bulk of the assertions --------------------
-        $csv  = Join-Path $workRoot 'perms.csv'
+        $csv = Join-Path $workRoot 'perms.csv'
         $rows = Get-PermRows -Root $scanRoot -Out $csv
 
         # ----- column shape ------------------------------------------------
         $g = 'Perms/Columns'
         $expectedCols = @('Name', 'Account', 'Access', 'Rights', 'Applies To', 'Access Mask', 'Inherited')
-        $actualCols   = @($rows[0].PSObject.Properties.Name)
+        $actualCols = @($rows[0].PSObject.Properties.Name)
         Assert-That $g 'CSV has the expected columns' (@($expectedCols | Where-Object { $_ -notin $actualCols }).Count -eq 0) "got: $($actualCols -join ', ')"
 
         # ----- root lists inherited; children do not -----------------------
         $g = 'Perms/Inheritance scope'
-        $rootRows        = Get-RowsForPath $rows $scanRoot
+        $rootRows = Get-RowsForPath $rows $scanRoot
         $inheritOnlyRows = Get-RowsForPath $rows $fInheritOnly
         Assert-That $g 'Root lists inherited ACEs (more than its one explicit ACE)' ($rootRows.Count -gt 1) "root rows: $($rootRows.Count)"
         Assert-That $g 'Child with only inherited ACEs is omitted' ($inheritOnlyRows.Count -eq 0) "rows: $($inheritOnlyRows.Count)"
@@ -14040,7 +14229,7 @@ function Invoke-PermissionsSuite {
         # ----- rights summarization ----------------------------------------
         $g = 'Perms/Rights mapping'
         $rightsRows = Get-RowsForPath $rows $fRights
-        $rightsSet  = @($rightsRows | ForEach-Object { $_.Rights })
+        $rightsSet = @($rightsRows | ForEach-Object { $_.Rights })
         foreach ($lvl in @('Full Control', 'Modify', 'Read & Execute', 'Read', 'Write')) {
             Assert-That $g "Rights includes '$lvl'" ($rightsSet -contains $lvl) "got: $($rightsSet -join ', ')"
         }
@@ -14050,7 +14239,7 @@ function Invoke-PermissionsSuite {
         # ----- applies-to scope mapping ------------------------------------
         $g = 'Perms/Applies To'
         $appliesRows = Get-RowsForPath $rows $fApplies
-        $appliesSet  = @($appliesRows | ForEach-Object { $_.'Applies To' })
+        $appliesSet = @($appliesRows | ForEach-Object { $_.'Applies To' })
         foreach ($scope in @('This folder, subfolders and files', 'This folder and subfolders', 'Subfolders and files only', 'This folder only')) {
             Assert-That $g "Applies To includes '$scope'" ($appliesSet -contains $scope) "got: $($appliesSet -join ' | ')"
         }
@@ -14078,7 +14267,7 @@ function Invoke-PermissionsSuite {
 
         # ----- account-exclusion regex -------------------------------------
         $g = 'Perms/Exclude regex'
-        $everyoneName  = if ($exRows.Count -eq 1) { $exRows[0].Account } else { 'Everyone' }
+        $everyoneName = if ($exRows.Count -eq 1) { $exRows[0].Account } else { 'Everyone' }
         $everyoneCount = @($rows | Where-Object { $_.Account -eq $everyoneName }).Count
         Assert-That $g "Baseline contains the '$everyoneName' account" ($everyoneCount -ge 1) "count: $everyoneCount"
 
@@ -14093,7 +14282,7 @@ function Invoke-PermissionsSuite {
         Assert-That $g 'Anchored full-name pattern excludes' (@($anchorRows | Where-Object { $_.Account -eq $everyoneName }).Count -eq 0) 'anchored full match did not exclude'
 
         if ($everyoneName.Length -gt 3) {
-            $partialPat  = '^' + [regex]::Escape($everyoneName.Substring(0, 3)) + '$'
+            $partialPat = '^' + [regex]::Escape($everyoneName.Substring(0, 3)) + '$'
             $partialRows = Get-PermRows -Root $scanRoot -Out (Join-Path $workRoot 'perms-partial.csv') -ExcludeRegex $partialPat
             Assert-That $g 'Anchored partial pattern does NOT exclude' (@($partialRows | Where-Object { $_.Account -eq $everyoneName }).Count -ge 1) "pattern '$partialPat' wrongly excluded"
         }
@@ -14103,7 +14292,7 @@ function Invoke-PermissionsSuite {
         $jsonRows = Get-PermRows -Root $scanRoot -Out (Join-Path $workRoot 'perms.json')
         Assert-That $g 'JSON produced rows' ($jsonRows.Count -ge 1) "rows: $($jsonRows.Count)"
         if ($jsonRows.Count -ge 1) {
-            $props    = @($jsonRows[0].PSObject.Properties.Name)
+            $props = @($jsonRows[0].PSObject.Properties.Name)
             $expected = @('Name', 'Account', 'Access', 'Rights', 'Applies To', 'Access Mask', 'Inherited')
             Assert-That $g 'JSON object has all permission fields' (@($expected | Where-Object { $_ -notin $props }).Count -eq 0) "props: $($props -join ', ')"
             $jsonEx = Get-RowsForPath $jsonRows $fExplicit
@@ -14121,9 +14310,9 @@ function Invoke-PermissionsSuite {
 # #############################################################################
 function Invoke-CliSuite {
     $workRoot = Join-Path $BuildRoot 'cli-contract-test'
-    $runRoot  = Join-Path $workRoot 'runner'
-    $rootOne  = Join-Path $workRoot 'root one'
-    $rootTwo  = Join-Path $workRoot 'root two'
+    $runRoot = Join-Path $workRoot 'runner'
+    $rootOne = Join-Path $workRoot 'root one'
+    $rootTwo = Join-Path $workRoot 'root two'
     $runnerExe = Join-Path $runRoot 'WinDirStat.exe'
 
     # Unlike the normal scan helper, this returns a timeout as data.  Invalid
@@ -14174,10 +14363,12 @@ function Invoke-CliSuite {
 
         $stdout = if ($stdoutTask.IsCompletedSuccessfully) {
             $stdoutTask.GetAwaiter().GetResult()
-        } else { '' }
+        }
+        else { '' }
         $stderr = if ($stderrTask.IsCompletedSuccessfully) {
             $stderrTask.GetAwaiter().GetResult()
-        } else { '' }
+        }
+        else { '' }
         if (-not $streamsDrained) {
             try { $process.StandardOutput.Close() } catch {}
             try { $process.StandardError.Close() } catch {}
@@ -14187,12 +14378,12 @@ function Invoke-CliSuite {
         $process.Dispose()
 
         [pscustomobject] @{
-            CommandLine = "`"$runnerExe`" $(Join-ProcessArguments -Arguments $Arguments)"
-            Completed = $completed
-            TimedOut = -not $completed
-            ExitCode = $exitCode
-            StdOut = $stdout
-            StdErr = $stderr
+            CommandLine    = "`"$runnerExe`" $(Join-ProcessArguments -Arguments $Arguments)"
+            Completed      = $completed
+            TimedOut       = -not $completed
+            ExitCode       = $exitCode
+            StdOut         = $stdout
+            StdErr         = $stderr
             ElapsedSeconds = [math]::Round($sw.Elapsed.TotalSeconds, 3)
         }
     }
@@ -14210,7 +14401,7 @@ function Invoke-CliSuite {
         }
 
         $sections = [ordered] @{
-            Options = [ordered] @{
+            Options  = [ordered] @{
                 LanguageId          = 9
                 UseFastScanEngine   = 0
                 UseBackupRestore    = 0
@@ -14330,64 +14521,64 @@ function Invoke-CliSuite {
         $emptyRootOut = Join-Path $workRoot 'empty-root.csv'
         $rejectedInvocations = @(
             [pscustomobject] @{
-                Label = 'Quiet file export without a scan root'
+                Label     = 'Quiet file export without a scan root'
                 Arguments = @('/saveto', $noRootOut)
-                Outputs = @($noRootOut)
+                Outputs   = @($noRootOut)
             },
             [pscustomobject] @{
-                Label = 'Quiet duplicate export without a scan root'
+                Label     = 'Quiet duplicate export without a scan root'
                 Arguments = @('/savedupesto', $noRootDupesOut)
-                Outputs = @($noRootDupesOut)
+                Outputs   = @($noRootDupesOut)
             },
             [pscustomobject] @{
-                Label = 'Quiet permissions export without a scan root'
+                Label     = 'Quiet permissions export without a scan root'
                 Arguments = @('/savepermsto', $noRootPermsOut)
-                Outputs = @($noRootPermsOut)
+                Outputs   = @($noRootPermsOut)
             },
             [pscustomobject] @{
-                Label = 'Quiet export flag without an output value'
+                Label     = 'Quiet export flag without an output value'
                 Arguments = @($rootOne, '/saveto')
-                Outputs = @()
+                Outputs   = @()
             },
             [pscustomobject] @{
-                Label = 'Quiet export with valid then nonexistent roots'
+                Label     = 'Quiet export with valid then nonexistent roots'
                 Arguments = @('/saveto', $mixedOut, $rootOne, $missingRoot)
-                Outputs = @($mixedOut)
+                Outputs   = @($mixedOut)
             },
             [pscustomobject] @{
-                Label = 'Quiet export with nonexistent then valid roots'
+                Label     = 'Quiet export with nonexistent then valid roots'
                 Arguments = @('/saveto', $mixedReverseOut, $missingRoot, $rootOne)
-                Outputs = @($mixedReverseOut)
+                Outputs   = @($mixedReverseOut)
             },
             [pscustomobject] @{
-                Label = 'Quiet export combined with load-from'
+                Label     = 'Quiet export combined with load-from'
                 Arguments = @('/saveto', $mixedModeOut, $rootOne, '/loadfrom', $missingLoad)
-                Outputs = @($mixedModeOut)
+                Outputs   = @($mixedModeOut)
             },
             [pscustomobject] @{
-                Label = 'Multiple quiet export modes'
+                Label     = 'Multiple quiet export modes'
                 Arguments = @('/saveto', $multipleModeOut, '/savedupesto', $multipleModeDupesOut, $rootOne)
-                Outputs = @($multipleModeOut, $multipleModeDupesOut)
+                Outputs   = @($multipleModeOut, $multipleModeDupesOut)
             },
             [pscustomobject] @{
-                Label = 'Quiet export flag interrupted before its value'
+                Label     = 'Quiet export flag interrupted before its value'
                 Arguments = @('/saveto', '/bogus', $interveningFlagOut, $rootOne)
-                Outputs = @($interveningFlagOut)
+                Outputs   = @($interveningFlagOut)
             },
             [pscustomobject] @{
-                Label = 'Load-from combined with a positional scan root'
+                Label     = 'Load-from combined with a positional scan root'
                 Arguments = @('/loadfrom', $ignoredLoadRoot, $rootOne)
-                Outputs = @()
+                Outputs   = @()
             },
             [pscustomobject] @{
-                Label = 'Load-from combined with a nonexistent positional root'
+                Label     = 'Load-from combined with a nonexistent positional root'
                 Arguments = @('/loadfrom', $ignoredLoadRoot, $missingRoot)
-                Outputs = @()
+                Outputs   = @()
             },
             [pscustomobject] @{
-                Label = 'Quiet export with an empty positional root'
+                Label     = 'Quiet export with an empty positional root'
                 Arguments = @('/saveto', $emptyRootOut, '', $rootOne)
-                Outputs = @($emptyRootOut)
+                Outputs   = @($emptyRootOut)
             }
         )
         foreach ($invocation in $rejectedInvocations) {
@@ -14444,15 +14635,15 @@ function Invoke-CliSuite {
                 }
                 $rows = @(Read-CsvRows -Csv $multiOut)
                 $files = @($rows | Where-Object {
-                    ([Convert]::ToUInt32($_.'WinDirStat Attributes', 16) -band 8) -ne 0
-                })
+                        ([Convert]::ToUInt32($_.'WinDirStat Attributes', 16) -band 8) -ne 0
+                    })
                 $actual = @($files | ForEach-Object { Normalize-ComparePath $_.Name } | Sort-Object)
                 $expected = @($case.Files | ForEach-Object { Normalize-ComparePath $_ } | Sort-Object)
                 $expectedSize = ($case.Files | Get-Item | Measure-Object -Property Length -Sum).Sum
                 Assert-That $g "$($case.Name) scans every file once" `
-                    (($actual -join '|') -ieq ($expected -join '|')) "Actual=$($actual -join '|')"
+                (($actual -join '|') -ieq ($expected -join '|')) "Actual=$($actual -join '|')"
                 Assert-That $g "$($case.Name) reports correct totals" `
-                    ([long] $rows[0].Files -eq $expected.Count -and [long] $rows[0].'Logical Size' -eq $expectedSize) `
+                ([long] $rows[0].Files -eq $expected.Count -and [long] $rows[0].'Logical Size' -eq $expectedSize) `
                     "Files=$($rows[0].Files); Logical Size=$($rows[0].'Logical Size'); Expected=$expectedSize"
             }
             catch {
@@ -14493,9 +14684,9 @@ Write-LabelValue 'Elevated'   $(if (Test-IsElevated) { 'yes' } else { 'no' }) Da
 # publish path from silently looking authoritative when it is stale.
 try {
     $latestSource = Get-ChildItem -LiteralPath (Join-Path $RepoRoot 'windirstat') -Recurse -File |
-        Where-Object { $_.Extension -in @('.cpp', '.h', '.rc', '.vcxproj', '.props', '.targets') } |
-        Sort-Object LastWriteTimeUtc -Descending |
-        Select-Object -First 1
+    Where-Object { $_.Extension -in @('.cpp', '.h', '.rc', '.vcxproj', '.props', '.targets') } |
+    Sort-Object LastWriteTimeUtc -Descending |
+    Select-Object -First 1
     $exeInfo = Get-Item -LiteralPath $ExePath
     if ($latestSource -and $exeInfo.LastWriteTimeUtc -lt $latestSource.LastWriteTimeUtc) {
         Set-Suite 'Harness'
@@ -14530,8 +14721,8 @@ if ($unknownSuites.Count -gt 0) {
     exit 2
 }
 $toRun = @($allSuites.Keys | Where-Object {
-    ($onlySet.Count -eq 0 -or $_ -in $onlySet) -and ($_ -notin $skipSet)
-})
+        ($onlySet.Count -eq 0 -or $_ -in $onlySet) -and ($_ -notin $skipSet)
+    })
 if ($toRun.Count -eq 0) {
     Write-ColoredLine 'ERROR: -Only / -Skip selected no suites; refusing to report a zero-check pass.' Red
     exit 2
@@ -14568,7 +14759,7 @@ if (-not $KeepArtifacts -and (Test-Path -LiteralPath $BuildRoot)) {
 $swAll.Stop()
 
 # Tally the unified result registry across every suite that ran.
-$total     = $script:Results.Count
+$total = $script:Results.Count
 $passCount = @($script:Results | Where-Object Status -eq 'PASS').Count
 $failCount = @($script:Results | Where-Object Status -eq 'FAIL').Count
 $skipCount = @($script:Results | Where-Object Status -eq 'SKIP').Count

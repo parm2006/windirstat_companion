@@ -206,6 +206,7 @@
 #define ID_EDIT_COPY_CLIPBOARD          32799
 #define ID_CLEANUP_OPEN_SELECTED        32800
 #define ID_CLEANUP_PROPERTIES           32801
+#define ID_CLEANUP_EXPLAIN_AI           32977
 #define ID_POPUP_TOGGLE                 32802
 #define ID_RUN_ELEVATED                 32803
 #define ID_FILE_SELECT                  32804
@@ -298,7 +299,7 @@
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        306
-#define _APS_NEXT_COMMAND_VALUE         32977
+#define _APS_NEXT_COMMAND_VALUE         32978
 #define _APS_NEXT_CONTROL_VALUE         1149
 #define _APS_NEXT_SYMED_VALUE           110
 #endif
