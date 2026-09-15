@@ -6,6 +6,7 @@ permissions:
   contents: read
 jobs:
   get-version:
+    if: ${{ github.repository == 'windirstat/windirstat' }}
     runs-on: windows-latest
     outputs:
       version: ${{ steps.get-version.outputs.version }}
@@ -28,7 +29,7 @@ jobs:
 
   publish-winget:
     needs: get-version
-    if: ${{ needs.get-version.outputs.skip != 'true' }}
+    if: ${{ github.repository == 'windirstat/windirstat' && needs.get-version.outputs.skip != 'true' }}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -62,7 +63,7 @@ jobs:
 
   publish-chocolatey:
     needs: get-version
-    if: ${{ needs.get-version.outputs.skip != 'true' }}
+    if: ${{ github.repository == 'windirstat/windirstat' && needs.get-version.outputs.skip != 'true' }}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4

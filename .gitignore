@@ -7,6 +7,7 @@
 /build/
 /enc_temp_folder/
 intermediate/
+/handoffs/
 
 # File Masks
 *.aps
@@ -17,3 +18,21 @@ intermediate/
 
 # Specific Files
 /windirstat/res/LangStrings.h
+# Local AI-agent tools and working artifacts
+/.agents/
+/.codex/
+/.claude/
+/.antigravity/
+/.gstack/
+/handoffs/
+/docs/superpowers/
+/docs/plans/
+
+# .NET build artifacts
+**/[Bb]in/
+**/[Oo]bj/
+
+# Agent-specific instruction files
+/AGENTS.md
+/CLAUDE.md
+/GEMINI.md

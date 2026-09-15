@@ -1,5 +1,6 @@
 ﻿// WinDirStat - Directory Statistics
 // Copyright © WinDirStat Team
+// Modified 2026 by parm2006: added the local AI companion context bridge.
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -116,7 +117,7 @@ void CWinDirStatModel::OnUpdateCentralHandler(CCmdUI* pCmdUI)
         { ID_CLEANUP_OPEN_IN_PWSH,    { false, true,  true,  LF_NONE,     IT_DRIVE | IT_DIRECTORY | IT_FILE, filesystemOnly } },
         { ID_CLEANUP_OPEN_SELECTED,   { false, true,  true,  LF_NONE,     shellTypes, hasShellIdentity } },
         { ID_CLEANUP_PROPERTIES,      { false, true,  true,  LF_NONE,     shellTypes, hasShellIdentity } },
-        { ID_CLEANUP_EXPLAIN_AI,      { false, true,  true,  LF_NONE,     shellTypes, hasShellIdentity } },
+        { ID_CLEANUP_EXPLAIN_AI, { false, false, true, LF_NONE, IT_DRIVE | IT_DIRECTORY | IT_FILE, filesystemOnly } },
         { ID_CLEANUP_OPTIMIZE_VHD,    { false, true,  false, LF_NONE,     IT_DRIVE | IT_DIRECTORY | IT_FILE, isVhdFile } },
         { ID_CLEANUP_REMOVE_LOCAL,    { true,  true,  false, LF_NONE,     ITF_ANY, isElevated } },
         { ID_CLEANUP_REMOVE_MOTW,     { false, true,  false, LF_NONE,     IT_DRIVE | IT_DIRECTORY | IT_FILE, filesystemOnly } },
@@ -826,9 +827,389 @@ void CWinDirStatModel::OnCleanupProperties()
     for (const auto& item : selected) OpenItem(item, L"properties");
 }
 
+static std::wstring EscapeJsonString(const std::wstring_view value)
+{
+    std::wstring escaped;
+    escaped.reserve(value.size() + 2);
+    escaped.push_back(L'"');
+
+    for (const wchar_t character : value)
+    {
+        switch (character)
+        {
+        case L'"':
+            escaped += L"\\\"";
+            break;
+
+        case L'\\':
+            escaped += L"\\\\";
+            break;
+
+        case L'\b':
+            escaped += L"\\b";
+            break;
+
+        case L'\f':
+            escaped += L"\\f";
+            break;
+
+        case L'\n':
+            escaped += L"\\n";
+            break;
+
+        case L'\r':
+            escaped += L"\\r";
+            break;
+
+        case L'\t':
+            escaped += L"\\t";
+            break;
+
+        default:
+            if (character < 0x20)
+            {
+                escaped += std::format(
+                    L"\\u{:04x}",
+                    static_cast<unsigned int>(character));
+            }
+            else
+            {
+                escaped.push_back(character);
+            }
+
+            break;
+        }
+    }
+
+    escaped.push_back(L'"');
+    return escaped;
+}
+
+static std::wstring FileTimeToJson(const FILETIME fileTime)
+{
+    if (std::bit_cast<std::uint64_t>(fileTime) == 0)
+    {
+        return L"null";
+    }
+
+    SYSTEMTIME systemTime{};
+
+    if (!FileTimeToSystemTime(&fileTime, &systemTime))
+    {
+        return L"null";
+    }
+
+    return std::format(
+        L"\"{:04}-{:02}-{:02}T{:02}:{:02}:{:02}.{:03}Z\"",
+        systemTime.wYear,
+        systemTime.wMonth,
+        systemTime.wDay,
+        systemTime.wHour,
+        systemTime.wMinute,
+        systemTime.wSecond,
+        systemTime.wMilliseconds);
+}
+
+static std::wstring GetItemTypeJson(const CItem* item)
+{
+    if (item->IsTypeOrFlag(IT_FILE))
+    {
+        return L"\"file\"";
+    }
+
+    if (item->IsTypeOrFlag(IT_DIRECTORY))
+    {
+        return L"\"directory\"";
+    }
+
+    if (item->IsTypeOrFlag(IT_DRIVE))
+    {
+        return L"\"drive\"";
+    }
+
+    return L"\"other\"";
+}
+
+static std::wstring GetAttributesJson(const CItem* item)
+{
+    const DWORD attributes = item->GetAttributes();
+
+    if (attributes == INVALID_FILE_ATTRIBUTES)
+    {
+        return L"null";
+    }
+
+    return std::format(L"{}", attributes);
+}
+
+static std::wstring BuildChildContextJson(const CItem* child)
+{
+    return std::format(
+        L"{{"
+        L"\"fullPath\":{},"
+        L"\"name\":{},"
+        L"\"itemType\":{},"
+        L"\"physicalSize\":{},"
+        L"\"logicalSize\":{},"
+        L"\"fileCount\":{},"
+        L"\"folderCount\":{},"
+        L"\"itemCount\":{},"
+        L"\"parentFraction\":{},"
+        L"\"absoluteFraction\":{}"
+        L"}}",
+        EscapeJsonString(child->GetPath()),
+        EscapeJsonString(child->GetName()),
+        GetItemTypeJson(child),
+        child->GetSizePhysical(),
+        child->GetSizeLogical(),
+        child->GetFilesCount(),
+        child->GetFoldersCount(),
+        child->GetItemsCount(),
+        child->GetFraction(),
+        child->GetAbsoluteFraction());
+}
+
+static std::wstring BuildSelectionContextJson(const CItem* item)
+{
+    constexpr std::size_t maximumChildren = 20;
+
+    std::vector<const CItem*> children;
+
+    if (!item->IsLeaf())
+    {
+        const auto& itemChildren = item->GetChildren();
+        children.assign(itemChildren.begin(), itemChildren.end());
+    }
+
+    const std::size_t immediateChildCount = children.size();
+
+    std::ranges::sort(
+        children,
+        [](const CItem* left, const CItem* right)
+        {
+            return left->GetSizePhysical() > right->GetSizePhysical();
+        });
+
+    if (children.size() > maximumChildren)
+    {
+        children.resize(maximumChildren);
+    }
+
+    std::wstring childrenJson = L"[";
+
+    for (std::size_t index = 0; index < children.size(); index++)
+    {
+        if (index > 0)
+        {
+            childrenJson.push_back(L',');
+        }
+
+        childrenJson += BuildChildContextJson(children[index]);
+    }
+
+    childrenJson.push_back(L']');
+
+    return std::format(
+        L"{{"
+        L"\"schemaVersion\":1,"
+        L"\"fullPath\":{},"
+        L"\"name\":{},"
+        L"\"extension\":{},"
+        L"\"itemType\":{},"
+        L"\"physicalSize\":{},"
+        L"\"logicalSize\":{},"
+        L"\"fileCount\":{},"
+        L"\"folderCount\":{},"
+        L"\"itemCount\":{},"
+        L"\"parentFraction\":{},"
+        L"\"absoluteFraction\":{},"
+        L"\"lastChangedUtc\":{},"
+        L"\"attributes\":{},"
+        L"\"scanComplete\":{},"
+        L"\"immediateChildCount\":{},"
+        L"\"largestChildren\":{}"
+        L"}}",
+        EscapeJsonString(item->GetPath()),
+        EscapeJsonString(item->GetName()),
+        EscapeJsonString(item->GetExtension()),
+        GetItemTypeJson(item),
+        item->GetSizePhysical(),
+        item->GetSizeLogical(),
+        item->GetFilesCount(),
+        item->GetFoldersCount(),
+        item->GetItemsCount(),
+        item->GetFraction(),
+        item->GetAbsoluteFraction(),
+        FileTimeToJson(item->GetLastChange()),
+        GetAttributesJson(item),
+        item->IsDone() ? L"true" : L"false",
+        immediateChildCount,
+        childrenJson);
+}
+
+static std::string ConvertToUtf8(const std::wstring_view value)
+{
+    if (value.empty())
+    {
+        return {};
+    }
+
+    const int requiredBytes = WideCharToMultiByte(
+        CP_UTF8,
+        WC_ERR_INVALID_CHARS,
+        value.data(),
+        static_cast<int>(value.size()),
+        nullptr,
+        0,
+        nullptr,
+        nullptr);
+
+    if (requiredBytes <= 0)
+    {
+        return {};
+    }
+
+    std::string result(
+        static_cast<std::size_t>(requiredBytes),
+        '\0');
+
+    const int convertedBytes = WideCharToMultiByte(
+        CP_UTF8,
+        WC_ERR_INVALID_CHARS,
+        value.data(),
+        static_cast<int>(value.size()),
+        result.data(),
+        requiredBytes,
+        nullptr,
+        nullptr);
+
+    if (convertedBytes != requiredBytes)
+    {
+        return {};
+    }
+
+    return result;
+}
+
+static std::optional<std::filesystem::path> WriteSelectionContextFile(
+    const CItem* item)
+{
+    std::array<wchar_t, MAX_PATH> temporaryDirectory{};
+
+    const DWORD directoryLength = GetTempPath(
+        static_cast<DWORD>(temporaryDirectory.size()),
+        temporaryDirectory.data());
+
+    if (directoryLength == 0 ||
+        directoryLength >= temporaryDirectory.size())
+    {
+        return std::nullopt;
+    }
+
+    std::array<wchar_t, MAX_PATH> temporaryFile{};
+
+    if (GetTempFileName(
+            temporaryDirectory.data(),
+            L"WDA",
+            0,
+            temporaryFile.data()) == 0)
+    {
+        return std::nullopt;
+    }
+
+    const std::filesystem::path contextPath =
+        temporaryFile.data();
+
+    const std::string json =
+        ConvertToUtf8(BuildSelectionContextJson(item));
+
+    if (json.empty())
+    {
+        std::error_code error;
+        std::filesystem::remove(contextPath, error);
+        return std::nullopt;
+    }
+
+    std::ofstream output(
+        contextPath,
+        std::ios::binary | std::ios::trunc);
+
+    if (!output)
+    {
+        std::error_code error;
+        std::filesystem::remove(contextPath, error);
+        return std::nullopt;
+    }
+
+    output.write(
+        json.data(),
+        static_cast<std::streamsize>(json.size()));
+
+    output.close();
+
+    if (!output)
+    {
+        std::error_code error;
+        std::filesystem::remove(contextPath, error);
+        return std::nullopt;
+    }
+
+    return contextPath;
+}
+
 void CWinDirStatModel::OnExplainWithAI()
 {
-    OnCleanupProperties();
+    const auto& selected = GetAllSelected();
+
+    if (selected.size() != 1)
+    {
+        return;
+    }
+
+    const CItem* item = selected.front();
+
+    if (item->GetPath().empty())
+    {
+        return;
+    }
+
+    const std::filesystem::path winDirStatPath =
+        GetAppFileName();
+
+    const std::filesystem::path companionPath =
+        winDirStatPath.parent_path() /
+        L"companion" /
+        L"DiskAssistant.exe";
+
+    if (!std::filesystem::exists(companionPath))
+    {
+        DisplayError(
+            L"Disk Assistant was not found.\n\nExpected location:\n" +
+            companionPath.wstring());
+
+        return;
+    }
+
+    const std::optional<std::filesystem::path> contextPath =
+        WriteSelectionContextFile(item);
+
+    if (!contextPath)
+    {
+        DisplayError(
+            L"WinDirStat could not create the temporary AI context file.");
+
+        return;
+    }
+
+    const std::wstring arguments = std::format(
+        L"--context \"{}\"",
+        contextPath->wstring());
+
+    ShellExecuteWrapper(
+        companionPath.wstring(),
+        arguments,
+        L"open",
+        GetMainWindowHandle());
 }
 
 void CWinDirStatModel::OnComputeHash()

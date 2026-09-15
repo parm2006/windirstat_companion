@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <Version>2.8.5-ai.1</Version>
+    <Authors>parm2006 and WinDirStat contributors</Authors>
+    <Product>WinDirStat AI Disk Assistant</Product>
+    <Copyright>Copyright © 2026 parm2006; original WinDirStat copyright © WinDirStat Team</Copyright>
+    <PackageLicenseExpression>GPL-2.0-only</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/parm2006/windirstat_companion</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+  </PropertyGroup>
+</Project>

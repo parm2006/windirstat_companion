@@ -1,5 +1,6 @@
 ﻿// WinDirStat - Directory Statistics
 // Copyright © WinDirStat Team
+// Modified 2026 by parm2006: identify the source repository for this fork.
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -48,4 +49,4 @@
 #define STRING_COMPANY              WinDirStat Team
 #define STRING_COPYRIGHT            "© WinDirStat Team"
 #define STRING_EXENAME              WinDirStat.exe
-#define SOURCE_REPOSITORY           https://github.com/windirstat/windirstat
+#define SOURCE_REPOSITORY           https://github.com/parm2006/windirstat_companion

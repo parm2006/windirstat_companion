@@ -1,5 +1,20 @@
 # WinDirStat - Windows Directory Statistics
 
+> [!IMPORTANT]
+> This is an unofficial WinDirStat fork maintained by [`parm2006`](https://github.com/parm2006). It adds a local Ollama-powered disk assistant and is not maintained or endorsed by the official WinDirStat project.
+
+## WinDirStat AI Disk Assistant
+
+Select a scanned item and choose **Explain with AI** to send its WinDirStat metadata to a locally configured Ollama model. The companion explains the item's likely purpose, shows guarded deletion guidance, and supports one continuous follow-up conversation per window.
+
+The default Ollama endpoint is local. No project-operated telemetry or cloud service is included. The companion sends paths, names, sizes, scan metadata, and chat messages to the configured endpoint, but does not intentionally send file contents. Read [PRIVACY.md](PRIVACY.md) before configuring a remote endpoint.
+
+Model answers can be wrong. They never override the displayed deterministic deletion conclusion or authorize automatic deletion. Read [AI_SAFETY.md](AI_SAFETY.md).
+
+### Install this fork
+
+Download the latest x64 ZIP from this fork's [GitHub releases](https://github.com/parm2006/windirstat_companion/releases). Extract the complete archive and run `WinDirStat.exe`. Keep the `companion` directory beside the executable. The first AI request opens a terminal setup wizard if Ollama or a model is not ready.
+
 ## Description
 
 WinDirStat is a disk usage analyzer and cleanup assistant for Microsoft Windows. It scans local drives, selected drives, individual folders, and command-line targets, then shows where storage is being used through a sortable directory tree, an extension/type breakdown, and an interactive [treemap](https://en.wikipedia.org/wiki/Treemap) where larger files and folders take up larger areas.
@@ -22,7 +37,7 @@ For more information on the background of WinDirStat and alternative versions on
 
 For changes in recent versions, please check out [the change log](CHANGELOG.md).
 
-### Installation
+### Installing official WinDirStat without the AI companion
 
 The recommended way to install WinDirStat is with a package manager, which also makes future updates easier:
 
@@ -46,6 +61,7 @@ If you prefer a manual installer, need a portable archive, or want to browse old
 ## Copyright / Licenses
 
 * Copyright © WinDirStat Team ([windirstat.net](https://windirstat.net/))
+* Fork modifications copyright © 2026 `parm2006`
 
 The application itself is distributed under the terms of the [GPL v2](windirstat/res/license.txt), but parts of the source code are also available under more lenient license terms.
 
@@ -53,6 +69,17 @@ The application itself is distributed under the terms of the [GPL v2](windirstat
 
 The logo and all derivatives are available under the terms of the Creative
 Commons license [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+
+See [NOTICE.md](NOTICE.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for attribution and bundled dependencies.
+
+## Project policies
+
+- [Security policy](SECURITY.md)
+- [Privacy](PRIVACY.md)
+- [AI safety and disk-operation limits](AI_SAFETY.md)
+- [Contributing](CONTRIBUTING.md)
+- [Code of conduct](CODE_OF_CONDUCT.md)
+- [Support](SUPPORT.md)
 
 ## Compatibility
 

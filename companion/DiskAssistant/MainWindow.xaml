@@ -1,0 +1,357 @@
+<Window x:Class="DiskAssistant.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="WinDirStat Companion — Explain with AI"
+        Width="720"
+        Height="560"
+        MinWidth="560"
+        MinHeight="420"
+        WindowStartupLocation="CenterScreen"
+        Background="#1E1E1E"
+        Foreground="#F2F2F2"
+        FontFamily="Segoe UI"
+        FontSize="12"
+        UseLayoutRounding="True">
+
+    <Window.Resources>
+        <SolidColorBrush x:Key="WindowBackground" Color="#1E1E1E"/>
+        <SolidColorBrush x:Key="PanelBackground" Color="#242424"/>
+        <SolidColorBrush x:Key="SecondaryBackground" Color="#292929"/>
+        <SolidColorBrush x:Key="BorderColor" Color="#484848"/>
+        <SolidColorBrush x:Key="MutedText" Color="#B5B5B5"/>
+        <SolidColorBrush x:Key="SelectionBlue" Color="#0078D4"/>
+
+        <Style x:Key="PanelStyle" TargetType="Border">
+            <Setter Property="Background"
+                    Value="{StaticResource PanelBackground}"/>
+            <Setter Property="BorderBrush"
+                    Value="{StaticResource BorderColor}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12"/>
+        </Style>
+
+        <Style x:Key="SectionLabelStyle" TargetType="TextBlock">
+            <Setter Property="Foreground"
+                    Value="{StaticResource MutedText}"/>
+            <Setter Property="FontSize" Value="11"/>
+        </Style>
+
+        <Style x:Key="SectionHeadingStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+
+        <Style x:Key="InputStyle" TargetType="TextBox">
+            <Setter Property="Background"
+                    Value="{StaticResource SecondaryBackground}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush"
+                    Value="{StaticResource BorderColor}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="CaretBrush" Value="White"/>
+        </Style>
+
+        <Style x:Key="ActionButtonStyle" TargetType="Button">
+            <Setter Property="Background"
+                    Value="{StaticResource SelectionBlue}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#4AA3DF"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="18,7"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="4"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Application heading -->
+        <Grid Grid.Row="0"
+              Height="52"
+              Background="#202020"
+              Margin="0">
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0"
+                    Width="30"
+                    Height="30"
+                    Margin="12,0,10,0"
+                    VerticalAlignment="Center"
+                    Background="#70A900"
+                    BorderBrush="#94CF18"
+                    BorderThickness="1">
+
+                <TextBlock Text="AI"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Foreground="Black"
+                           FontWeight="Bold"/>
+            </Border>
+
+            <StackPanel Grid.Column="1"
+                        VerticalAlignment="Center">
+
+                <TextBlock Text="Explain with AI"
+                           FontSize="17"
+                           FontWeight="SemiBold"/>
+
+                <TextBlock Text="WinDirStat Companion"
+                           Foreground="{StaticResource MutedText}"
+                           FontSize="11"/>
+            </StackPanel>
+
+            <StackPanel Grid.Column="2"
+                        Margin="12,0"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal">
+
+                <Ellipse Width="7"
+                         Height="7"
+                         Margin="0,0,6,0"
+                         VerticalAlignment="Center"
+                         Fill="#6FBE44"/>
+
+                <TextBlock Text="Local"
+                           VerticalAlignment="Center"
+                           Foreground="#C8EAB6"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Treemap-inspired color strip -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*"/>
+                <ColumnDefinition Width="2*"/>
+                <ColumnDefinition Width="4*"/>
+                <ColumnDefinition Width="2*"/>
+                <ColumnDefinition Width="3*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="#D34A4A"/>
+            <Border Grid.Column="1" Background="#36B85A"/>
+            <Border Grid.Column="2" Background="#0078D4"/>
+            <Border Grid.Column="3" Background="#F0D900"/>
+            <Border Grid.Column="4" Background="#B841C8"/>
+        </Grid>
+
+        <!-- Selected path -->
+        <Border Grid.Row="2"
+                Background="#0078D4"
+                BorderBrush="#58A9E1"
+                BorderThickness="0,0,0,1"
+                Padding="12,8">
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0"
+                           Text="Selected item:"
+                           Margin="0,0,10,0"
+                           VerticalAlignment="Center"
+                           FontWeight="SemiBold"/>
+
+                <TextBlock x:Name="SelectedPathText"
+                           Grid.Column="1"
+                           Text="No path received."
+                           VerticalAlignment="Center"
+                           FontFamily="Consolas"
+                           TextWrapping="Wrap"/>
+            </Grid>
+        </Border>
+
+        <!-- Purpose and risk -->
+        <Grid Grid.Row="3" Margin="10,10,10,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*"/>
+                <ColumnDefinition Width="8"/>
+                <ColumnDefinition Width="2*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0"
+                    Style="{StaticResource PanelStyle}">
+
+                <StackPanel>
+                    <TextBlock Text="Purpose"
+                               Style="{StaticResource SectionHeadingStyle}"/>
+
+                    <Border Height="1"
+                            Margin="0,7"
+                            Background="{StaticResource BorderColor}"/>
+
+                    <TextBlock x:Name="PurposeText"
+                               Text="Waiting for analysis..."
+                               Foreground="#E5E5E5"
+                               TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="2"
+                    Style="{StaticResource PanelStyle}">
+
+                <StackPanel>
+                    <TextBlock Text="AI-estimated importance"
+                               Style="{StaticResource SectionHeadingStyle}"/>
+
+                    <Border Height="1"
+                            Margin="0,7"
+                            Background="{StaticResource BorderColor}"/>
+
+                    <TextBlock x:Name="RiskText"
+                               Text="Not analyzed"
+                               Foreground="#F4CE46"
+                               FontWeight="SemiBold"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Recommendation and chat history -->
+        <Border Grid.Row="4"
+                Margin="10,8,10,0"
+                Style="{StaticResource PanelStyle}">
+
+            <ScrollViewer x:Name="ConversationScrollViewer"
+                        VerticalScrollBarVisibility="Auto"
+                        HorizontalScrollBarVisibility="Disabled">
+
+                <StackPanel>
+                    <TextBlock Text="Recommendation"
+                            Style="{StaticResource SectionHeadingStyle}"/>
+
+                    <Border Height="1"
+                            Margin="0,7"
+                            Background="{StaticResource BorderColor}"/>
+
+                    <TextBlock x:Name="RecommendationText"
+                            Margin="0,2,0,14"
+                            Text="The local model's recommendation will appear here."
+                            Foreground="#E5E5E5"
+                            TextWrapping="Wrap"/>
+
+                    <StackPanel x:Name="ChatHistoryPanel">
+                        <TextBlock Text="Conversation"
+                                Margin="0,0,0,7"
+                                Style="{StaticResource SectionLabelStyle}"/>
+
+                        <Border Background="#303030"
+                                BorderBrush="#454545"
+                                BorderThickness="1"
+                                Padding="10">
+
+                            <TextBlock Text="Ask what uses this item, why it exists, or how it can be cleaned safely."
+                                    Foreground="#C8C8C8"
+                                    TextWrapping="Wrap"/>
+                        </Border>
+                    </StackPanel>
+
+                    <Border Margin="0,14,0,0"
+                            Padding="8"
+                            Background="#292929"
+                            BorderBrush="#484848"
+                            BorderThickness="1">
+
+                        <TextBlock Text="AI can make mistakes. Verify before deleting files."
+                                Foreground="#F4CE46"
+                                FontSize="11"
+                                TextWrapping="Wrap"/>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <!-- Chat controls -->
+        <Grid Grid.Row="5" Margin="10,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBox x:Name="ChatInput"
+                     Grid.Column="0"
+                     Height="46"
+                     Style="{StaticResource InputStyle}"
+                     Padding="9,5"
+                     VerticalContentAlignment="Center"
+                     AcceptsReturn="True"
+                     TextWrapping="Wrap"
+                     MaxLength="2000"
+                     ToolTip="Ask a follow-up question. Enter sends; Shift+Enter adds a new line."
+                     PreviewKeyDown="ChatInput_PreviewKeyDown"
+                     IsEnabled="False"/>
+
+            <Button x:Name="SendButton"
+                    Grid.Column="1"
+                    Width="82"
+                    Height="38"
+                    Margin="8,0,0,0"
+                    Style="{StaticResource ActionButtonStyle}"
+                    Content="Send"
+                    Click="SendButton_Click"
+                    IsEnabled="False"/>
+        </Grid>
+
+        <!-- WinDirStat-style status bar -->
+        <Border Grid.Row="6"
+                Height="23"
+                Background="#202020"
+                BorderBrush="#484848"
+                BorderThickness="0,1,0,0">
+
+            <Grid Margin="8,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock x:Name="StatusText"
+                           Grid.Column="0"
+                           Text="Ready"
+                           VerticalAlignment="Center"
+                           Foreground="#C8C8C8"
+                           FontSize="11"/>
+
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center">
+
+                    <TextBlock x:Name="ProviderStatusText"
+                               Text="Ollama: not connected"
+                               VerticalAlignment="Center"
+                               Foreground="#C8C8C8"
+                               FontSize="11"
+                               Margin="0,0,8,0"/>
+
+                    <Button x:Name="ChangeModelButton"
+                            Content="Change model"
+                            FontSize="10"
+                            Padding="6,1"
+                            Height="18"
+                            VerticalAlignment="Center"
+                            Background="#2E2E2E"
+                            Foreground="#D0D0D0"
+                            BorderBrush="#555555"
+                            BorderThickness="1"
+                            Cursor="Hand"
+                            Click="ChangeModelButton_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

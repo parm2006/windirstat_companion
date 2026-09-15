@@ -1,3 +1,22 @@
+<a name="windirstat-ai-2.8.5-ai.1"></a>
+# WinDirStat AI Disk Assistant 2.8.5-ai.1 (2026-09-14)
+
+First public preview of the unofficial local-AI companion fork, based on WinDirStat 2.8.5.
+
+Enhancements
+- Added **Explain with AI** for the selected WinDirStat item using a local Ollama-compatible model
+- Added a versioned temporary JSON context bridge with selected-item and scan metadata
+- Added guarded deletion guidance that model chat cannot broaden
+- Added one continuous, bounded in-memory follow-up conversation per assistant window
+- Added a terminal setup wizard for Ollama installation checks, model installation, and model switching
+- Added low-, mid-, and higher-capability local model suggestions
+- Added public privacy, security, AI safety, support, contribution, and third-party notices
+
+Known limitations
+- This preview release provides an x64 portable archive only
+- Ollama and AI models must be installed separately
+- Local-model answers may be inaccurate and must not be treated as permission to delete data
+
 <a name="windirstat-2.8.x"></a>
 # WinDirStat 2.8.x (Upcoming)
 
