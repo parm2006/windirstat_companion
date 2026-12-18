@@ -7,6 +7,7 @@ public sealed class ConversationSession
     public const int MaximumUserMessageLength = 2_000;
     public const int DefaultMaximumHistoryMessages = 12;
     public const int DefaultMaximumHistoryCharacters = 12_000;
+    public const int MaximumFocusedItems = 10;
 
     private static readonly string[] DeletionTerms =
     [
@@ -27,11 +28,12 @@ public sealed class ConversationSession
         "uninstall"
     ];
 
-    private readonly FileSystemItemMetadata metadata;
-    private readonly FileExplanation initialExplanation;
+    private FileSystemItemMetadata metadata;
+    private FileExplanation initialExplanation;
     private readonly int maxHistoryMessages;
     private readonly int maxHistoryCharacters;
     private readonly List<ChatMessage> messages = [];
+    private readonly List<FileSystemItemMetadata> focusedItems = [];
 
     public ConversationSession(
         FileSystemItemMetadata metadata,
@@ -55,7 +57,13 @@ public sealed class ConversationSession
 
         this.maxHistoryMessages = maxHistoryMessages;
         this.maxHistoryCharacters = maxHistoryCharacters;
+        focusedItems.Add(this.metadata);
     }
+
+    public FileSystemItemMetadata ActiveMetadata => metadata;
+    public FileExplanation ActiveExplanation => initialExplanation;
+    public IReadOnlyList<FileSystemItemMetadata> FocusedItems => focusedItems;
+    public IReadOnlyList<ChatMessage> Messages => messages;
 
     public string DeletionSafetySummary
     {
@@ -69,15 +77,55 @@ public sealed class ConversationSession
         }
     }
 
+    public void SwitchFocus(
+        FileSystemItemMetadata newMetadata,
+        FileExplanation newExplanation)
+    {
+        ArgumentNullException.ThrowIfNull(newMetadata);
+        ArgumentNullException.ThrowIfNull(newExplanation);
+
+        metadata = newMetadata;
+        initialExplanation = newExplanation;
+
+        focusedItems.RemoveAll(item =>
+            string.Equals(item.FullPath, newMetadata.FullPath, StringComparison.OrdinalIgnoreCase));
+        focusedItems.Add(newMetadata);
+
+        while (focusedItems.Count > MaximumFocusedItems)
+        {
+            focusedItems.RemoveAt(0);
+        }
+    }
+
+    public void LoadHistory(IEnumerable<ChatMessage> priorMessages)
+    {
+        ArgumentNullException.ThrowIfNull(priorMessages);
+        messages.Clear();
+        foreach (ChatMessage msg in priorMessages)
+        {
+            if (!string.IsNullOrWhiteSpace(msg.Content))
+            {
+                messages.Add(msg with { Content = msg.Content.Trim() });
+            }
+        }
+        TrimHistory();
+    }
+
     public ConversationRequest CreateRequest(string userMessage)
     {
         string normalized = NormalizeUserMessage(userMessage);
+
+        string[] previousPaths = focusedItems
+            .Where(item => !string.Equals(item.FullPath, metadata.FullPath, StringComparison.OrdinalIgnoreCase))
+            .Select(item => item.FullPath)
+            .ToArray();
 
         return new ConversationRequest(
             metadata,
             initialExplanation,
             messages.ToArray(),
-            normalized);
+            normalized,
+            previousPaths.Length > 0 ? previousPaths : null);
     }
 
     public void CompleteExchange(

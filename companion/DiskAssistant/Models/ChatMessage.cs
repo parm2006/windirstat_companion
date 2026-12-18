@@ -14,4 +14,5 @@ public sealed record ConversationRequest(
     FileSystemItemMetadata Metadata,
     FileExplanation InitialExplanation,
     IReadOnlyList<ChatMessage> PreviousMessages,
-    string UserMessage);
+    string UserMessage,
+    IReadOnlyList<string>? PreviouslyFocusedPaths = null);

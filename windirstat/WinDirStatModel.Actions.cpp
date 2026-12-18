@@ -28,6 +28,7 @@
 #include "SearchDlg.h"
 #include "ProgressDlg.h"
 #include "Filtering.h"
+#include <queue>
 
 static std::optional<std::wstring> ChooseReportPath(const CDialog::FilePickerMode mode)
 {
@@ -118,6 +119,7 @@ void CWinDirStatModel::OnUpdateCentralHandler(CCmdUI* pCmdUI)
         { ID_CLEANUP_OPEN_SELECTED,   { false, true,  true,  LF_NONE,     shellTypes, hasShellIdentity } },
         { ID_CLEANUP_PROPERTIES,      { false, true,  true,  LF_NONE,     shellTypes, hasShellIdentity } },
         { ID_CLEANUP_EXPLAIN_AI, { false, false, true, LF_NONE, IT_DRIVE | IT_DIRECTORY | IT_FILE, filesystemOnly } },
+        { ID_CLEANUP_AUDIT_AI,   { false, false, true, LF_NONE, IT_DRIVE | IT_DIRECTORY, filesystemOnly } },
         { ID_CLEANUP_OPTIMIZE_VHD,    { false, true,  false, LF_NONE,     IT_DRIVE | IT_DIRECTORY | IT_FILE, isVhdFile } },
         { ID_CLEANUP_REMOVE_LOCAL,    { true,  true,  false, LF_NONE,     ITF_ANY, isElevated } },
         { ID_CLEANUP_REMOVE_MOTW,     { false, true,  false, LF_NONE,     IT_DRIVE | IT_DIRECTORY | IT_FILE, filesystemOnly } },
@@ -1091,8 +1093,8 @@ static std::string ConvertToUtf8(const std::wstring_view value)
     return result;
 }
 
-static std::optional<std::filesystem::path> WriteSelectionContextFile(
-    const CItem* item)
+static std::optional<std::filesystem::path> WriteTempUtf8JsonFile(
+    const std::wstring_view jsonContent)
 {
     std::array<wchar_t, MAX_PATH> temporaryDirectory{};
 
@@ -1121,7 +1123,7 @@ static std::optional<std::filesystem::path> WriteSelectionContextFile(
         temporaryFile.data();
 
     const std::string json =
-        ConvertToUtf8(BuildSelectionContextJson(item));
+        ConvertToUtf8(jsonContent);
 
     if (json.empty())
     {
@@ -1157,6 +1159,140 @@ static std::optional<std::filesystem::path> WriteSelectionContextFile(
     return contextPath;
 }
 
+static std::optional<std::filesystem::path> WriteSelectionContextFile(
+    const CItem* item)
+{
+    return WriteTempUtf8JsonFile(BuildSelectionContextJson(item));
+}
+
+static std::wstring BuildAuditContextJson(const CItem* root)
+{
+    constexpr std::size_t maximumTopItems = 40;
+    constexpr std::size_t maximumVisitedNodes = 8000;
+
+    struct FrontierNode
+    {
+        ULONGLONG size;
+        const CItem* item;
+        bool operator<(const FrontierNode& other) const
+        {
+            return size < other.size;
+        }
+    };
+
+    std::priority_queue<FrontierNode> frontier;
+    frontier.push({ root->GetSizePhysical(), root });
+
+    std::vector<const CItem*> candidates;
+    std::size_t visited = 0;
+
+    while (!frontier.empty() && visited < maximumVisitedNodes)
+    {
+        const CItem* current = frontier.top().item;
+        frontier.pop();
+        visited++;
+
+        if (current != root &&
+            (current->IsTypeOrFlag(IT_DIRECTORY) || current->IsTypeOrFlag(IT_FILE)) &&
+            !current->GetPath().empty())
+        {
+            candidates.push_back(current);
+        }
+
+        if (!current->IsLeaf())
+        {
+            for (const CItem* child : current->GetChildren())
+            {
+                if (child != nullptr && child->GetSizePhysical() > 0)
+                {
+                    frontier.push({ child->GetSizePhysical(), child });
+                }
+            }
+        }
+    }
+
+    std::ranges::sort(
+        candidates,
+        [](const CItem* left, const CItem* right)
+        {
+            return left->GetSizePhysical() > right->GetSizePhysical();
+        });
+
+    if (candidates.size() > maximumTopItems)
+    {
+        candidates.resize(maximumTopItems);
+    }
+
+    std::wstring itemsJson = L"[";
+    for (std::size_t index = 0; index < candidates.size(); index++)
+    {
+        if (index > 0)
+        {
+            itemsJson.push_back(L',');
+        }
+
+        const CItem* entry = candidates[index];
+        itemsJson += std::format(
+            L"{{"
+            L"\"fullPath\":{},"
+            L"\"name\":{},"
+            L"\"itemType\":{},"
+            L"\"physicalSize\":{},"
+            L"\"logicalSize\":{},"
+            L"\"fileCount\":{},"
+            L"\"folderCount\":{},"
+            L"\"absoluteFraction\":{}"
+            L"}}",
+            EscapeJsonString(entry->GetPath()),
+            EscapeJsonString(entry->GetName()),
+            GetItemTypeJson(entry),
+            entry->GetSizePhysical(),
+            entry->GetSizeLogical(),
+            entry->GetFilesCount(),
+            entry->GetFoldersCount(),
+            entry->GetAbsoluteFraction());
+    }
+    itemsJson.push_back(L']');
+
+    return std::format(
+        L"{{"
+        L"\"schemaVersion\":1,"
+        L"\"rootPath\":{},"
+        L"\"rootName\":{},"
+        L"\"totalPhysicalSize\":{},"
+        L"\"totalLogicalSize\":{},"
+        L"\"totalFiles\":{},"
+        L"\"totalFolders\":{},"
+        L"\"topItems\":{}"
+        L"}}",
+        EscapeJsonString(root->GetPath()),
+        EscapeJsonString(root->GetName()),
+        root->GetSizePhysical(),
+        root->GetSizeLogical(),
+        root->GetFilesCount(),
+        root->GetFoldersCount(),
+        itemsJson);
+}
+
+static std::optional<std::filesystem::path> ResolveCompanionPath()
+{
+    const std::filesystem::path winDirStatPath = GetAppFileName();
+    const std::filesystem::path companionPath =
+        winDirStatPath.parent_path() /
+        L"companion" /
+        L"DiskAssistant.exe";
+
+    if (!std::filesystem::exists(companionPath))
+    {
+        DisplayError(
+            L"Disk Assistant was not found.\n\nExpected location:\n" +
+            companionPath.wstring());
+        return std::nullopt;
+    }
+
+    return companionPath;
+}
+
 void CWinDirStatModel::OnExplainWithAI()
 {
     const auto& selected = GetAllSelected();
@@ -1173,20 +1309,10 @@ void CWinDirStatModel::OnExplainWithAI()
         return;
     }
 
-    const std::filesystem::path winDirStatPath =
-        GetAppFileName();
-
-    const std::filesystem::path companionPath =
-        winDirStatPath.parent_path() /
-        L"companion" /
-        L"DiskAssistant.exe";
-
-    if (!std::filesystem::exists(companionPath))
+    const std::optional<std::filesystem::path> companionPath =
+        ResolveCompanionPath();
+    if (!companionPath)
     {
-        DisplayError(
-            L"Disk Assistant was not found.\n\nExpected location:\n" +
-            companionPath.wstring());
-
         return;
     }
 
@@ -1201,12 +1327,72 @@ void CWinDirStatModel::OnExplainWithAI()
         return;
     }
 
+    POINT cursorPos{};
+    std::wstring cursorArg;
+    if (GetCursorPos(&cursorPos))
+    {
+        cursorArg = std::format(L" --cursor {},{}", cursorPos.x, cursorPos.y);
+    }
+
     const std::wstring arguments = std::format(
-        L"--context \"{}\"",
-        contextPath->wstring());
+        L"--context \"{}\"{}",
+        contextPath->wstring(),
+        cursorArg);
 
     ShellExecuteWrapper(
-        companionPath.wstring(),
+        companionPath->wstring(),
+        arguments,
+        L"open",
+        GetMainWindowHandle());
+}
+
+void CWinDirStatModel::OnAuditWithAI()
+{
+    const auto& selected = GetAllSelected();
+
+    if (selected.size() != 1)
+    {
+        return;
+    }
+
+    const CItem* item = selected.front();
+
+    if (item->GetPath().empty())
+    {
+        return;
+    }
+
+    const std::optional<std::filesystem::path> companionPath =
+        ResolveCompanionPath();
+    if (!companionPath)
+    {
+        return;
+    }
+
+    const std::optional<std::filesystem::path> auditPath =
+        WriteTempUtf8JsonFile(BuildAuditContextJson(item));
+
+    if (!auditPath)
+    {
+        DisplayError(
+            L"WinDirStat could not create the temporary AI audit file.");
+        return;
+    }
+
+    POINT cursorPos{};
+    std::wstring cursorArg;
+    if (GetCursorPos(&cursorPos))
+    {
+        cursorArg = std::format(L" --cursor {},{}", cursorPos.x, cursorPos.y);
+    }
+
+    const std::wstring arguments = std::format(
+        L"--audit \"{}\"{}",
+        auditPath->wstring(),
+        cursorArg);
+
+    ShellExecuteWrapper(
+        companionPath->wstring(),
         arguments,
         L"open",
         GetMainWindowHandle());

@@ -240,6 +240,7 @@ protected:
     void OnCleanupOpenTarget();
     void OnCleanupProperties();
     void OnExplainWithAI();
+    void OnAuditWithAI();
     void OnComputeHash();
     void OnCleanupCompress(UINT id);
     void OnCleanupOptimizeVhd();
@@ -341,6 +342,8 @@ inline std::span<const RouteEntry> CWinDirStatModel::Routes()
         Route::Update<&OnUpdateCentralHandler>(ID_CLEANUP_PROPERTIES),
         Route::Command<&OnExplainWithAI>(ID_CLEANUP_EXPLAIN_AI),
         Route::Update<&OnUpdateCentralHandler>(ID_CLEANUP_EXPLAIN_AI),
+        Route::Command<&OnAuditWithAI>(ID_CLEANUP_AUDIT_AI),
+        Route::Update<&OnUpdateCentralHandler>(ID_CLEANUP_AUDIT_AI),
         Route::Command<&OnComputeHash>(ID_COMPUTE_HASH),
         Route::Update<&OnUpdateCentralHandler>(ID_COMPUTE_HASH),
         Route::Update<&OnUpdateCompressionHandler>(ID_COMPRESS_NONE, ID_COMPRESS_LZX),

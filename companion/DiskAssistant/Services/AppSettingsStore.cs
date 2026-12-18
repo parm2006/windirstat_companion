@@ -1,17 +1,14 @@
 using System.IO;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using DiskAssistant.Models;
 
 namespace DiskAssistant.Services;
 
 public sealed class AppSettingsStore
 {
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        WriteIndented = true,
-        PropertyNameCaseInsensitive = true
-    };
+    private static readonly JsonSerializerOptions JsonOptions = CreateJsonOptions();
 
     private readonly string settingsFilePath;
 
@@ -116,6 +113,10 @@ public sealed class AppSettingsStore
 
     private static AppSettings Sanitize(AppSettings settings)
     {
+        LlmProviderType providerType = Enum.IsDefined(settings.ProviderType)
+            ? settings.ProviderType
+            : LlmProviderType.Ollama;
+
         string endpoint = string.IsNullOrWhiteSpace(settings.Endpoint)
             ? AppSettings.DefaultEndpoint
             : settings.Endpoint.Trim();
@@ -124,10 +125,29 @@ public sealed class AppSettingsStore
             ? AppSettings.DefaultModel
             : settings.Model.Trim();
 
+        string? encryptedApiKey = string.IsNullOrWhiteSpace(settings.EncryptedApiKey)
+            ? null
+            : settings.EncryptedApiKey.Trim();
+
         return new AppSettings
         {
+            ProviderType = providerType,
             Endpoint = endpoint,
-            Model = model
+            Model = model,
+            EncryptedApiKey = encryptedApiKey,
+            CloudConsentGiven = settings.CloudConsentGiven,
+            RedactCloudMetadata = settings.RedactCloudMetadata
         };
+    }
+
+    private static JsonSerializerOptions CreateJsonOptions()
+    {
+        var options = new JsonSerializerOptions
+        {
+            WriteIndented = true,
+            PropertyNameCaseInsensitive = true
+        };
+        options.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
+        return options;
     }
 }

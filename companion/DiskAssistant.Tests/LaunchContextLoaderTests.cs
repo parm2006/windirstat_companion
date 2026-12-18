@@ -58,6 +58,42 @@ public sealed class LaunchContextLoaderTests
         Assert.Contains("context-file path", exception.Message);
     }
 
+    [Fact]
+    public void LoadLaunchOptions_parses_cursor_coordinates_and_audit_mode()
+    {
+        string auditPath = Path.Combine(Path.GetTempPath(), $"WDA{Guid.NewGuid():N}.tmp");
+        try
+        {
+            var auditContext = new WinDirStatAuditContext
+            {
+                SchemaVersion = 1,
+                RootPath = @"C:\",
+                RootName = "C:",
+                TotalPhysicalSize = 1000,
+                TopItems = []
+            };
+            File.WriteAllText(
+                auditPath,
+                JsonSerializer.Serialize(auditContext, new JsonSerializerOptions(JsonSerializerDefaults.Web)));
+
+            LaunchOptions options = new LaunchContextLoader().LoadLaunchOptions(
+                ["DiskAssistant.exe", "--audit", auditPath, "--cursor", "640,480"]);
+
+            Assert.Equal(LaunchMode.DriveAudit, options.Mode);
+            Assert.NotNull(options.AuditContext);
+            Assert.Equal(640, options.CursorPhysicalX);
+            Assert.Equal(480, options.CursorPhysicalY);
+            Assert.False(File.Exists(auditPath));
+        }
+        finally
+        {
+            if (File.Exists(auditPath))
+            {
+                File.Delete(auditPath);
+            }
+        }
+    }
+
     private static string WriteContext(string selectedPath)
     {
         string contextPath = Path.Combine(

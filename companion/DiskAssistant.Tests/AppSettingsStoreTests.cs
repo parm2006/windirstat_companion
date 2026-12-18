@@ -18,8 +18,13 @@ public sealed class AppSettingsStoreTests
 
             AppSettings settings = store.Load();
 
+            Assert.Equal(LlmProviderType.Ollama, settings.ProviderType);
             Assert.Equal(AppSettings.DefaultEndpoint, settings.Endpoint);
             Assert.Equal(AppSettings.DefaultModel, settings.Model);
+            Assert.Null(settings.EncryptedApiKey);
+            Assert.False(settings.CloudConsentGiven);
+            Assert.True(settings.RedactCloudMetadata);
+            Assert.False(settings.IsCloudProvider);
         }
         finally
         {
@@ -38,15 +43,24 @@ public sealed class AppSettingsStoreTests
 
             var original = new AppSettings
             {
-                Endpoint = "http://127.0.0.1:11434/",
-                Model = "qwen3:0.6b"
+                ProviderType = LlmProviderType.OpenAiCompatible,
+                Endpoint = "https://api.openai.com/v1/",
+                Model = "gpt-4.1-mini",
+                EncryptedApiKey = "encrypted-blob-123",
+                CloudConsentGiven = true,
+                RedactCloudMetadata = true
             };
 
             store.Save(original);
             AppSettings loaded = store.Load();
 
-            Assert.Equal("http://127.0.0.1:11434/", loaded.Endpoint);
-            Assert.Equal("qwen3:0.6b", loaded.Model);
+            Assert.Equal(LlmProviderType.OpenAiCompatible, loaded.ProviderType);
+            Assert.Equal("https://api.openai.com/v1/", loaded.Endpoint);
+            Assert.Equal("gpt-4.1-mini", loaded.Model);
+            Assert.Equal("encrypted-blob-123", loaded.EncryptedApiKey);
+            Assert.True(loaded.CloudConsentGiven);
+            Assert.True(loaded.RedactCloudMetadata);
+            Assert.True(loaded.IsCloudProvider);
         }
         finally
         {
@@ -145,7 +159,7 @@ public sealed class AppSettingsStoreTests
     }
 
     [Fact]
-    public void Load_partially_valid_json_fills_defaults()
+    public void Load_partially_valid_legacy_json_fills_defaults()
     {
         string tempDir = CreateTestDirectory();
         try
@@ -156,8 +170,11 @@ public sealed class AppSettingsStoreTests
 
             AppSettings settings = store.Load();
 
+            Assert.Equal(LlmProviderType.Ollama, settings.ProviderType);
             Assert.Equal("http://custom-host:11434/", settings.Endpoint);
             Assert.Equal(AppSettings.DefaultModel, settings.Model);
+            Assert.True(settings.RedactCloudMetadata);
+            Assert.False(settings.CloudConsentGiven);
         }
         finally
         {

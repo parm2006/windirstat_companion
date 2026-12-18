@@ -135,9 +135,9 @@ public static class Program
                 new Markup(
                     $"[bold red]Ollama is not running or not reachable at[/] [yellow]{Markup.Escape(endpoint)}[/]\n\n" +
                     "WinDirStat Companion requires Ollama to run local AI models.\n\n" +
+                    "• [bold]Quick Install:[/]     [cyan]irm https://ollama.com/install.ps1 | iex[/]\n" +
                     $"• [bold]Official Download:[/] [link={OfficialDownloadUrl}]{OfficialDownloadUrl}[/]\n" +
-                    $"• [bold]Model Library:[/]     [link={OfficialLibraryUrl}]{OfficialLibraryUrl}[/]\n\n" +
-                    "[dim]Never run internet install scripts; install Ollama from the official link above.[/]"))
+                    $"• [bold]Model Library:[/]     [link={OfficialLibraryUrl}]{OfficialLibraryUrl}[/]"))
             {
                 Border = BoxBorder.Rounded,
                 BorderStyle = new Style(Color.Red),
@@ -150,11 +150,17 @@ public static class Program
                 new SelectionPrompt<string>()
                     .Title("[bold white]Choose an action to proceed:[/]")
                     .AddChoices(
+                        "Install Ollama now (PowerShell: irm https://ollama.com/install.ps1 | iex)",
                         "Retry connection",
                         "Open official download page in browser",
                         "Change endpoint URL",
                         "Exit setup"));
 
+            if (action.StartsWith("Install Ollama now", StringComparison.OrdinalIgnoreCase))
+            {
+                await InstallOllamaViaPowerShellAsync();
+                continue;
+            }
             if (action == "Retry connection")
             {
                 continue;
@@ -470,6 +476,43 @@ public static class Program
         {
             AnsiConsole.MarkupLine($"[bold red]Error running ollama pull: {Markup.Escape(exception.Message)}[/]");
             return false;
+        }
+    }
+
+    private static async Task InstallOllamaViaPowerShellAsync()
+    {
+        AnsiConsole.WriteLine();
+        AnsiConsole.MarkupLine("[cyan]Running Ollama installer via PowerShell:[/] [dim]irm https://ollama.com/install.ps1 | iex[/]");
+
+        try
+        {
+            var startInfo = new ProcessStartInfo
+            {
+                FileName = "powershell.exe",
+                Arguments = "-NoProfile -ExecutionPolicy Bypass -Command \"irm https://ollama.com/install.ps1 | iex\"",
+                UseShellExecute = false
+            };
+
+            using var process = Process.Start(startInfo);
+            if (process is null)
+            {
+                AnsiConsole.MarkupLine("[red]Failed to launch PowerShell.[/]");
+                return;
+            }
+
+            await process.WaitForExitAsync();
+            if (process.ExitCode == 0)
+            {
+                AnsiConsole.MarkupLine("[green]✓ Ollama installation completed. Re-checking service...[/]");
+            }
+            else
+            {
+                AnsiConsole.MarkupLine($"[yellow]! Installer exited with code {process.ExitCode}. Re-checking service...[/]");
+            }
+        }
+        catch (Exception exception)
+        {
+            AnsiConsole.MarkupLine($"[red]Could not run Ollama PowerShell installer: {Markup.Escape(exception.Message)}[/]");
         }
     }
 

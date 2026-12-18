@@ -139,6 +139,34 @@ public sealed class ConversationSessionTests
         Assert.Contains("Verify the item", session.DeletionSafetySummary);
     }
 
+    [Fact]
+    public void SwitchFocus_preserves_chat_history_and_tracks_previously_focused_paths()
+    {
+        FileSystemItemMetadata firstMeta = CreateMetadata();
+        var session = new ConversationSession(firstMeta, CreateExplanation());
+        Complete(session, "What made image.png?", "An image editor.");
+
+        var secondMeta = new FileSystemItemMetadata(
+            @"C:\Projects\app\node_modules",
+            "node_modules",
+            string.Empty,
+            true,
+            null,
+            FileAttributes.Directory,
+            DateTime.UnixEpoch,
+            DateTime.UnixEpoch,
+            CloudFileState.Local);
+
+        session.SwitchFocus(secondMeta, CreateExplanation());
+        ConversationRequest request = session.CreateRequest("Compare it with the previous file");
+
+        Assert.Equal(@"C:\Projects\app\node_modules", request.Metadata.FullPath);
+        Assert.Equal(2, request.PreviousMessages.Count);
+        Assert.NotNull(request.PreviouslyFocusedPaths);
+        Assert.Contains(@"D:\Downloads\image.png", request.PreviouslyFocusedPaths!);
+        Assert.Equal(2, session.FocusedItems.Count);
+    }
+
     private static void Complete(
         ConversationSession session,
         string question,
