@@ -1096,7 +1096,10 @@
     const scanText = document.getElementById('scanSummaryText');
     if (state.scan) {
       const rootLabel = (state.scan.rootPath || state.scan.rootName || '').trim();
-      scanText.textContent = `${rootLabel} · ${formatBytes(state.scan.totalPhysicalSize)} scanned · ${formatBytes(state.scan.estimatedRecoverableBytes)} safe`;
+      const safeSuffix = state.scan.estimatedRecoverableBytes > 0
+        ? ` · ${formatBytes(state.scan.estimatedRecoverableBytes)} safe`
+        : '';
+      scanText.textContent = `${rootLabel} · ${formatBytes(state.scan.totalPhysicalSize)} scanned${safeSuffix}`;
     } else {
       scanText.textContent = 'Ready · Select or scan a drive in WinDirStat';
     }
@@ -1350,7 +1353,22 @@
     document.getElementById('setRedact').checked = !!s.redactCloudMetadata;
     document.getElementById('setAutoRun').checked = !!s.autoRunAgentActions;
     clearApiKeyFlag = false;
+    populateDefaultModelSuggestions(s.presetId || 'ollama');
     toggleApiKeyVisibility();
+  }
+
+  function populateDefaultModelSuggestions(presetId) {
+    const defaultsByPreset = {
+      gemini: ['gemini-3-flash-preview', 'gemini-3.1-flash-lite', 'gemini-3.1-flash-lite-preview'],
+      openai: ['gpt-4.1-mini', 'gpt-4.1', 'gpt-4o-mini'],
+      anthropic: ['claude-sonnet-4-5', 'claude-3-5-haiku-latest'],
+      groq: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'],
+      openrouter: ['google/gemini-2.5-flash', 'anthropic/claude-sonnet-4'],
+      ollama: ['qwen3:1.7b', 'qwen3:4b-instruct', 'qwen3:0.6b']
+    };
+    const list = defaultsByPreset[presetId] || [];
+    document.getElementById('modelSuggestions').innerHTML =
+      list.map(m => `<option value="${escapeHtml(m)}"></option>`).join('');
   }
 
   function toggleApiKeyVisibility() {
@@ -1363,6 +1381,7 @@
     if (preset) {
       document.getElementById('setEndpoint').value = preset.defaultBaseUrl;
       document.getElementById('setModel').value = preset.defaultModel;
+      populateDefaultModelSuggestions(preset.id);
     }
     toggleApiKeyVisibility();
   };

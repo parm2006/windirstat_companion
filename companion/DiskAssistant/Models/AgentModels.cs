@@ -18,7 +18,8 @@ public sealed record AgentToolDefinition(
 public sealed record AgentToolCall(
     string Id,
     string ToolName,
-    string ArgumentsJson);
+    string ArgumentsJson,
+    string? ExtraContentJson = null);
 
 public sealed record AgentToolResult(
     string CallId,

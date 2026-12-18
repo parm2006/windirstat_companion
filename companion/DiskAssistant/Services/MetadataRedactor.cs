@@ -149,12 +149,16 @@ public sealed partial class MetadataRedactor
         string text = input;
         if (!string.IsNullOrEmpty(currentUserName))
         {
-            text = text.Replace("<USER>", currentUserName, StringComparison.Ordinal);
+            text = text
+                .Replace("<USER>", currentUserName, StringComparison.Ordinal)
+                .Replace("\\u003cUSER\\u003e", currentUserName, StringComparison.OrdinalIgnoreCase);
         }
 
         if (!string.IsNullOrEmpty(machineName))
         {
-            text = text.Replace("<MACHINE>", machineName, StringComparison.Ordinal);
+            text = text
+                .Replace("<MACHINE>", machineName, StringComparison.Ordinal)
+                .Replace("\\u003cMACHINE\\u003e", machineName, StringComparison.OrdinalIgnoreCase);
         }
 
         return text;

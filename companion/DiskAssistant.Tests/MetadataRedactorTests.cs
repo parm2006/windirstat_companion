@@ -216,6 +216,17 @@ public sealed class MetadataRedactorTests
         Assert.Equal(original, redactor.RestoreRedactedText(scrubbed));
     }
 
+    [Fact]
+    public void RestoreRedactedText_restores_json_escaped_user_and_machine_placeholders()
+    {
+        var redactor = new MetadataRedactor(currentUserName: "alexdev", machineName: "DEVBOX-01");
+        string escapedArgs = """{"path":"C:\\Users\\\u003cUSER\u003e\\AppData\\Local","host":"\u003CMACHINE\u003E"}""";
+
+        string restored = redactor.RestoreRedactedText(escapedArgs);
+
+        Assert.Equal("""{"path":"C:\\Users\\alexdev\\AppData\\Local","host":"DEVBOX-01"}""", restored);
+    }
+
     private static FileSystemItemMetadata CreateMetadata(
         string fullPath,
         string name,

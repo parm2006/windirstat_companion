@@ -171,15 +171,31 @@ public sealed class OpenAiCompatibleProvider : ILlmProvider, IDisposable
                 case AgentTurnRole.Assistant:
                     if (msg.ToolCalls is { Count: > 0 })
                     {
-                        var mappedCalls = msg.ToolCalls.Select(tc => new
+                        var mappedCalls = msg.ToolCalls.Select(tc =>
                         {
-                            id = tc.Id,
-                            type = "function",
-                            function = new
+                            var callDict = new Dictionary<string, object?>
                             {
-                                name = tc.ToolName,
-                                arguments = Scrub(tc.ArgumentsJson)
+                                ["id"] = tc.Id,
+                                ["type"] = "function",
+                                ["function"] = new
+                                {
+                                    name = tc.ToolName,
+                                    arguments = Scrub(tc.ArgumentsJson)
+                                }
+                            };
+
+                            if (!string.IsNullOrWhiteSpace(tc.ExtraContentJson))
+                            {
+                                try
+                                {
+                                    callDict["extra_content"] = JsonSerializer.Deserialize<JsonElement>(tc.ExtraContentJson);
+                                }
+                                catch (JsonException)
+                                {
+                                }
                             }
+
+                            return callDict;
                         }).ToArray();
 
                         openAiMessages.Add(new
@@ -224,14 +240,14 @@ public sealed class OpenAiCompatibleProvider : ILlmProvider, IDisposable
                 tools = openAiTools,
                 tool_choice = "auto",
                 temperature = 0.2,
-                max_tokens = 1600
+                max_tokens = 4096
             }
             : new
             {
                 model,
                 messages = openAiMessages,
                 temperature = 0.2,
-                max_tokens = 1600
+                max_tokens = 4096
             };
 
         using HttpResponseMessage response = await CloudHttpHelper.SendWithMappedErrorsAsync(
@@ -270,7 +286,10 @@ public sealed class OpenAiCompatibleProvider : ILlmProvider, IDisposable
 
                 string args = string.IsNullOrWhiteSpace(tc.Function?.Arguments) ? "{}" : tc.Function.Arguments;
                 string id = string.IsNullOrWhiteSpace(tc.Id) ? $"call_{Guid.NewGuid():N}"[..16] : tc.Id;
-                parsedCalls.Add(new AgentToolCall(id, name.Trim(), args));
+                string? extraJson = tc.ExtraContent is { ValueKind: JsonValueKind.Object } elem
+                    ? elem.GetRawText()
+                    : null;
+                parsedCalls.Add(new AgentToolCall(id, name.Trim(), args, extraJson));
             }
         }
 
@@ -479,7 +498,8 @@ public sealed class OpenAiCompatibleProvider : ILlmProvider, IDisposable
     private sealed record OpenAiToolCall(
         [property: JsonPropertyName("id")] string? Id,
         [property: JsonPropertyName("type")] string? Type,
-        [property: JsonPropertyName("function")] OpenAiToolFunction? Function);
+        [property: JsonPropertyName("function")] OpenAiToolFunction? Function,
+        [property: JsonPropertyName("extra_content")] JsonElement? ExtraContent = null);
 
     private sealed record OpenAiToolFunction(
         [property: JsonPropertyName("name")] string? Name,

@@ -22,7 +22,7 @@ public sealed record ProviderPreset(
             "Google Gemini (OpenAI-Compatible)",
             LlmProviderType.OpenAiCompatible,
             "https://generativelanguage.googleapis.com/v1beta/openai/",
-            "gemini-flash-latest",
+            "gemini-3-flash-preview",
             RequiresApiKey: true),
         new(
             "openai",

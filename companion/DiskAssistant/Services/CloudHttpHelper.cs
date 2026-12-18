@@ -62,25 +62,46 @@ internal static class CloudHttpHelper
         string providerName,
         CancellationToken cancellationToken)
     {
-        using HttpRequestMessage request = requestFactory();
-        HttpResponseMessage response;
+        const int maxAttempts = 2;
+        HttpResponseMessage? response = null;
 
-        try
+        for (int attempt = 1; attempt <= maxAttempts; attempt++)
         {
-            response = await httpClient.SendAsync(request, cancellationToken);
+            using HttpRequestMessage request = requestFactory();
+            try
+            {
+                response = await httpClient.SendAsync(request, cancellationToken);
+            }
+            catch (TaskCanceledException exception)
+                when (!cancellationToken.IsCancellationRequested)
+            {
+                throw new LlmTimeoutException(
+                    $"{providerName} timed out waiting for a response. If this persists, try another model (e.g., gemini-3-flash-preview or gemini-3.1-flash-lite) in Settings.",
+                    exception);
+            }
+            catch (HttpRequestException exception)
+            {
+                throw new LlmConnectionException(
+                    $"Could not connect to {providerName}. Check your internet connection and endpoint URL.",
+                    exception);
+            }
+
+            if (response.StatusCode == HttpStatusCode.ServiceUnavailable && attempt < maxAttempts)
+            {
+                response.Dispose();
+                response = null;
+                await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
+                continue;
+            }
+
+            break;
         }
-        catch (TaskCanceledException exception)
-            when (!cancellationToken.IsCancellationRequested)
-        {
-            throw new LlmTimeoutException(
-                $"{providerName} took too long to respond. Try again shortly.",
-                exception);
-        }
-        catch (HttpRequestException exception)
+
+        if (response is null)
         {
             throw new LlmConnectionException(
-                $"Could not connect to {providerName}. Check your internet connection and endpoint URL.",
-                exception);
+                $"Could not connect to {providerName}.",
+                new HttpRequestException($"No HTTP response received from {providerName}."));
         }
 
         if (!response.IsSuccessStatusCode)
@@ -110,6 +131,9 @@ internal static class CloudHttpHelper
             HttpStatusCode.NotFound =>
                 new LlmResponseException(
                     $"{providerName} endpoint or model was not found (HTTP 404). Check the Endpoint URL and Model name.{detailsSuffix}"),
+            HttpStatusCode.ServiceUnavailable =>
+                new LlmResponseException(
+                    $"{providerName} is temporarily overloaded (HTTP 503). Try again or switch to another model (e.g., gemini-3-flash-preview or gemini-3.1-flash-lite) in Settings.{detailsSuffix}"),
             _ =>
                 new LlmResponseException(
                     string.IsNullOrEmpty(snippet)

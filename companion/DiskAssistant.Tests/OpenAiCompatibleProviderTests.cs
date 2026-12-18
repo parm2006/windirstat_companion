@@ -266,6 +266,57 @@ public sealed class OpenAiCompatibleProviderTests
         Assert.Contains("missing-model", ex.Message);
     }
 
+    [Fact]
+    public async Task RunAgentStepAsync_preserves_and_echoes_gemini_extra_content_thought_signature()
+    {
+        const string step1Response = """
+            {
+              "choices": [{
+                "message": {
+                  "content": null,
+                  "tool_calls": [{
+                    "id": "call_sig_1",
+                    "type": "function",
+                    "function": { "name": "get_system_storage", "arguments": "{}" },
+                    "extra_content": { "google": { "thought_signature": "sig-abc-123" } }
+                  }]
+                }
+              }]
+            }
+            """;
+
+        var handler = new CaptureHandler(step1Response);
+        using var client = new HttpClient(handler)
+        {
+            BaseAddress = new Uri("https://generativelanguage.googleapis.com/v1beta/openai/")
+        };
+        var provider = new OpenAiCompatibleProvider(client, "gemini-3-flash-preview", "sk-test", providerDisplayName: "Gemini");
+
+        AgentModelResponse step1 = await provider.RunAgentStepAsync(
+            "system",
+            [new AgentTurnMessage(AgentTurnRole.User, "Check storage")],
+            [new AgentToolDefinition("get_system_storage", "Get storage", """{"type":"object","properties":{}}""", false, "Read-only")]);
+
+        Assert.Single(step1.ToolCalls);
+        Assert.NotNull(step1.ToolCalls[0].ExtraContentJson);
+        Assert.Contains("sig-abc-123", step1.ToolCalls[0].ExtraContentJson);
+
+        // Echo step 1 assistant message + tool result into step 2 and verify extra_content is preserved
+        await provider.RunAgentStepAsync(
+            "system",
+            [
+                new AgentTurnMessage(AgentTurnRole.User, "Check storage"),
+                new AgentTurnMessage(AgentTurnRole.Assistant, null, step1.ToolCalls),
+                new AgentTurnMessage(AgentTurnRole.Tool, "C:\\ 35 GiB free", ToolCallId: "call_sig_1", ToolName: "get_system_storage")
+            ],
+            [new AgentToolDefinition("get_system_storage", "Get storage", """{"type":"object","properties":{}}""", false, "Read-only")]);
+
+        Assert.Equal(2, handler.RequestBodies.Count);
+        Assert.Contains("extra_content", handler.RequestBodies[1]);
+        Assert.Contains("thought_signature", handler.RequestBodies[1]);
+        Assert.Contains("sig-abc-123", handler.RequestBodies[1]);
+    }
+
     private static FileSystemItemMetadata CreateMetadata(
         string fullPath,
         string name,
