@@ -37,6 +37,9 @@
       <ComponentRef Id="Component_DesktopShortcut"/>
       <ComponentRef Id="Component_AddToPath"/>
     </Feature>
+    <!-- Close Running Instances (including elevated) -->
+    <util:CloseApplication Id="CloseWinDirStat" Target="WinDirStat.exe" CloseMessage="yes" ElevatedCloseMessage="yes" TerminateProcess="1" Timeout="5" RebootPrompt="no"/>
+    <util:CloseApplication Id="CloseDiskAssistant" Target="DiskAssistant.exe" CloseMessage="yes" ElevatedCloseMessage="yes" TerminateProcess="1" Timeout="5" RebootPrompt="no"/>
     <!-- Custom Actions -->
     <CustomAction Id="DoLegacyUninstall" FileRef="File_Main" ExeCommand="/LegacyUninstall" Execute="deferred" Impersonate="no" Return="ignore"/>
     <InstallExecuteSequence>
