@@ -205,6 +205,17 @@ public sealed class MetadataRedactorTests
         Assert.Equal("What about <EMAIL> backup inside Temp?", scrubbed.UserMessage);
     }
 
+    [Fact]
+    public void RestoreRedactedText_restores_username_and_machine_name_round_trip()
+    {
+        var redactor = new MetadataRedactor(currentUserName: "alexdev", machineName: "DEVBOX-01");
+        string original = @"C:\Users\alexdev\Documents\report.txt on DEVBOX-01";
+        string scrubbed = redactor.RedactText(original);
+
+        Assert.Equal(@"C:\Users\<USER>\Documents\report.txt on <MACHINE>", scrubbed);
+        Assert.Equal(original, redactor.RestoreRedactedText(scrubbed));
+    }
+
     private static FileSystemItemMetadata CreateMetadata(
         string fullPath,
         string name,

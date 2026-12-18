@@ -29,6 +29,9 @@ public sealed record AppSettings
     [JsonPropertyName("redactCloudMetadata")]
     public bool RedactCloudMetadata { get; init; } = true;
 
+    [JsonPropertyName("autoRunAgentActions")]
+    public bool AutoRunAgentActions { get; init; } = false;
+
     [JsonIgnore]
     public bool IsCloudProvider => ProviderType != LlmProviderType.Ollama;
 }

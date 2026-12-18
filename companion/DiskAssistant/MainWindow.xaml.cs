@@ -40,6 +40,7 @@ public partial class MainWindow : Window
     private readonly AppSettingsStore settingsStore = new();
     private readonly ChatHistoryStore historyStore = new();
     private readonly OllamaSetupStatusService setupStatusService = new();
+    private readonly AgentToolRegistry agentToolRegistry = new();
     private AppSettings currentSettings = new();
 
     private readonly SemaphoreSlim analysisGate = new(1, 1);
@@ -47,6 +48,10 @@ public partial class MainWindow : Window
     private CancellationTokenSource? currentChatCts;
     private ConversationSession? conversationSession;
     private ChatCoordinator? chatCoordinator;
+    private AgentLoopCoordinator? agentCoordinator;
+    private SidePanelDockController? dockController;
+    private IntPtr lastOwnerHwnd;
+    private TaskCompletionSource<bool>? pendingApprovalTcs;
     private string activeSessionId = Guid.NewGuid().ToString("N");
     private DateTime activeSessionCreatedUtc = DateTime.UtcNow;
     private ulong sessionFreedBytes;
@@ -55,6 +60,9 @@ public partial class MainWindow : Window
     private bool hasSavedApiKey;
     private int activeOperations;
     private bool isClosed;
+    private bool autoScrollPinned = true;
+    private bool suppressAutoRunToggleEvent;
+    private bool suppressDockToggleEvent;
     private readonly object disposeLock = new();
     private bool isDisposed;
 
@@ -113,7 +121,16 @@ public partial class MainWindow : Window
                 WindowState = WindowState.Normal;
             }
 
-            if (PinButton.IsChecked != true)
+            if (incoming.OwnerHwnd is long incomingOwner && incomingOwner > 0)
+            {
+                lastOwnerHwnd = new IntPtr(incomingOwner);
+            }
+
+            if (lastOwnerHwnd != IntPtr.Zero && DockButton.IsChecked == true)
+            {
+                EnsureDockedToOwner();
+            }
+            else if (PinButton.IsChecked != true)
             {
                 ApplyCursorAnchoringIfRequested();
             }
@@ -130,6 +147,12 @@ public partial class MainWindow : Window
             if (incoming.Mode == LaunchMode.DriveAudit)
             {
                 StatusText.Text = "Drive audit ready · Verify before deleting";
+                return;
+            }
+
+            if (incoming.IsStandaloneGeneralMode)
+            {
+                await InitializeStandaloneAgentAsync();
                 return;
             }
 
@@ -197,6 +220,8 @@ public partial class MainWindow : Window
 
         AuditConfirmBanner.Visibility = Visibility.Collapsed;
         AuditAiSummaryCard.Visibility = Visibility.Collapsed;
+        AuditAgentThreadPanel.Children.Clear();
+        AuditAgentThreadPanel.Visibility = Visibility.Collapsed;
         RenderAuditItems(driveAuditReport);
     }
 
@@ -480,7 +505,22 @@ public partial class MainWindow : Window
 
     private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
-        ApplyCursorAnchoringIfRequested();
+        if (launchOptions?.OwnerHwnd is long ownerHwnd && ownerHwnd > 0)
+        {
+            lastOwnerHwnd = new IntPtr(ownerHwnd);
+        }
+
+        if (lastOwnerHwnd != IntPtr.Zero && DockButton.IsChecked == true)
+        {
+            EnsureDockedToOwner();
+        }
+        else
+        {
+            suppressDockToggleEvent = true;
+            DockButton.IsChecked = false;
+            suppressDockToggleEvent = false;
+            ApplyCursorAnchoringIfRequested();
+        }
 
         if (isClosed)
         {
@@ -488,6 +528,7 @@ public partial class MainWindow : Window
         }
 
         currentSettings = settingsStore.Load();
+        SyncAutoRunToggleUi(currentSettings.AutoRunAgentActions);
         UpdateProviderPill(currentSettings);
         PopulateSettingsUi(currentSettings);
 
@@ -502,7 +543,115 @@ public partial class MainWindow : Window
             return;
         }
 
+        if (launchOptions?.IsStandaloneGeneralMode == true)
+        {
+            await InitializeStandaloneAgentAsync();
+            return;
+        }
+
         await RunActiveAnalysisPipelineAsync();
+    }
+
+    private void EnsureDockedToOwner()
+    {
+        if (lastOwnerHwnd == IntPtr.Zero)
+        {
+            return;
+        }
+
+        if (dockController is null)
+        {
+            dockController = new SidePanelDockController(this);
+            dockController.OwnerClosed += () =>
+            {
+                if (!isClosed)
+                {
+                    Dispatcher.BeginInvoke(() =>
+                    {
+                        if (!isClosed)
+                        {
+                            Close();
+                        }
+                    });
+                }
+            };
+        }
+
+        if (!dockController.Attach(lastOwnerHwnd))
+        {
+            suppressDockToggleEvent = true;
+            DockButton.IsChecked = false;
+            suppressDockToggleEvent = false;
+            ApplyCursorAnchoringIfRequested();
+        }
+    }
+
+    private void DockButton_Changed(object sender, RoutedEventArgs e)
+    {
+        if (suppressDockToggleEvent || !IsLoaded)
+        {
+            return;
+        }
+
+        if (DockButton.IsChecked == true)
+        {
+            if (lastOwnerHwnd != IntPtr.Zero)
+            {
+                EnsureDockedToOwner();
+            }
+            else
+            {
+                suppressDockToggleEvent = true;
+                DockButton.IsChecked = false;
+                suppressDockToggleEvent = false;
+                ShowActionFeedback("Launch from WinDirStat (Ctrl+Space) to dock side-by-side.");
+            }
+        }
+        else
+        {
+            dockController?.UndockAndRestoreOwner();
+        }
+    }
+
+    private void MainWindow_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (IsLoaded && dockController?.IsDocked == true)
+        {
+            dockController.UpdatePanelWidthFromUser(ActualWidth);
+        }
+    }
+
+    private async Task InitializeStandaloneAgentAsync()
+    {
+        if (selectedMetadata is null || isClosed)
+        {
+            return;
+        }
+
+        FileExplanation generalExplanation = new(
+            "General Disk & System Agent",
+            "Inspect drives, find duplicates or bloat, clean to Recycle Bin, and run PowerShell tasks.",
+            "medium",
+            "Windows",
+            "Windows",
+            "Active drive",
+            [],
+            "Standing by in general agent mode.",
+            new DeletionGuidance(
+                DeletionLevel.NoDeletionRecommended,
+                DeletionConclusion.InsufficientEvidence,
+                DeletionTarget.None,
+                "Verify before deleting.",
+                "Ask the agent to inspect a folder or run a drive check.",
+                [],
+                [],
+                []));
+
+        DisplayExplanation(generalExplanation);
+        BindSessionExplanation(selectedMetadata, generalExplanation);
+        UpdateQuickChipsState();
+        StatusText.Text = "Agent ready · Ask anything or launch Ctrl+Space from WinDirStat";
+        await InitializeProviderForFollowUpOrCloudAsync(runInitialLlmAnalysis: false);
     }
 
     private void ApplyCursorAnchoringIfRequested()
@@ -673,7 +822,7 @@ public partial class MainWindow : Window
             }
             else if (llmProvider is not null && conversationSession is not null)
             {
-                chatCoordinator = new ChatCoordinator(conversationSession, llmProvider);
+                BindCoordinators(conversationSession, llmProvider);
                 EnableChat();
             }
         }
@@ -744,10 +893,10 @@ public partial class MainWindow : Window
             BindSessionExplanation(selectedMetadata, explanation);
             UpdateQuickChipsState();
 
-            chatCoordinator = new ChatCoordinator(conversationSession!, llmProvider);
+            BindCoordinators(conversationSession!, llmProvider);
             SaveCurrentSessionToHistory();
 
-            StatusText.Text = "Verify before deleting · No file contents read";
+            StatusText.Text = "Agent ready · Verify before deleting";
             EnableChat();
         }
         catch (OperationCanceledException)
@@ -791,6 +940,16 @@ public partial class MainWindow : Window
             Interlocked.Decrement(ref activeOperations);
             TryDisposeResources();
         }
+    }
+
+    private void BindCoordinators(ConversationSession session, ILlmProvider provider)
+    {
+        chatCoordinator = new ChatCoordinator(session, provider);
+        agentCoordinator = new AgentLoopCoordinator(
+            session,
+            provider,
+            agentToolRegistry,
+            new MetadataRedactor());
     }
 
     private void BindSessionExplanation(
@@ -1034,9 +1193,69 @@ public partial class MainWindow : Window
         ChipBiggestFiles.Visibility = selectedMetadata?.IsDirectory == true
             ? Visibility.Visible
             : Visibility.Collapsed;
+        ChipFindDuplicates.Visibility = selectedMetadata?.IsDirectory == true
+            ? Visibility.Visible
+            : Visibility.Collapsed;
         ChipComparePrev.Visibility = conversationSession?.FocusedItems.Count > 1
             ? Visibility.Visible
             : Visibility.Collapsed;
+    }
+
+    private void ContextDetailsToggle_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!IsLoaded)
+        {
+            return;
+        }
+
+        bool expanded = ContextDetailsToggle.IsChecked == true;
+        ContextDetailsPanel.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
+        ContextDetailsToggleLabel.Text = expanded ? "Details ▴" : "Details ▾";
+    }
+
+    private void SyncAutoRunToggleUi(bool autoRun)
+    {
+        suppressAutoRunToggleEvent = true;
+        AutoRunToggle.IsChecked = autoRun;
+        AutoRunToggleLabel.Text = autoRun ? "Auto-run ON" : "Ask before changes";
+        suppressAutoRunToggleEvent = false;
+    }
+
+    private void AutoRunToggle_Changed(object sender, RoutedEventArgs e)
+    {
+        if (suppressAutoRunToggleEvent || !IsLoaded)
+        {
+            return;
+        }
+
+        bool enabled = AutoRunToggle.IsChecked == true;
+        AutoRunToggleLabel.Text = enabled ? "Auto-run ON" : "Ask before changes";
+        currentSettings = currentSettings with { AutoRunAgentActions = enabled };
+        settingsStore.Save(currentSettings);
+    }
+
+    private void ChatInput_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        ChatInputPlaceholder.Visibility = string.IsNullOrEmpty(ChatInput.Text)
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+    }
+
+    private void ConversationScrollViewer_ScrollChanged(object sender, ScrollChangedEventArgs e)
+    {
+        if (e.ExtentHeightChange == 0)
+        {
+            autoScrollPinned = ConversationScrollViewer.VerticalOffset >=
+                ConversationScrollViewer.ScrollableHeight - 28;
+        }
+    }
+
+    private void ScrollChatToBottomIfPinned()
+    {
+        if (autoScrollPinned)
+        {
+            ConversationScrollViewer.ScrollToEnd();
+        }
     }
 
     private void ApplyVerdictVisuals(DeletionGuidance guidance)
@@ -1608,8 +1827,18 @@ public partial class MainWindow : Window
 
     private async void AuditChatInput_PreviewKeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key != Key.Enter || Keyboard.Modifiers.HasFlag(ModifierKeys.Shift))
+        if (e.Key != Key.Enter)
         {
+            return;
+        }
+
+        if (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift))
+        {
+            int caret = AuditChatInput.CaretIndex;
+            string current = AuditChatInput.Text ?? string.Empty;
+            AuditChatInput.Text = current.Insert(caret, Environment.NewLine);
+            AuditChatInput.CaretIndex = caret + Environment.NewLine.Length;
+            e.Handled = true;
             return;
         }
 
@@ -1626,7 +1855,7 @@ public partial class MainWindow : Window
 
     private async Task RunAuditQuestionAsync(string? userQuestion)
     {
-        if (driveAuditReport is null)
+        if (driveAuditReport is null || isClosed)
         {
             return;
         }
@@ -1636,6 +1865,12 @@ public partial class MainWindow : Window
             AuditAiSummaryCard.Visibility = Visibility.Visible;
             AuditAiSummaryText.Text =
                 "Cloud consent has not been enabled yet. Open Settings and save a cloud provider or switch to Local Ollama.";
+            return;
+        }
+
+        if (!string.IsNullOrWhiteSpace(userQuestion))
+        {
+            await RunAuditAgentTurnAsync(userQuestion);
             return;
         }
 
@@ -1656,45 +1891,14 @@ public partial class MainWindow : Window
                 new MetadataRedactor(),
                 currentSettings.RedactCloudMetadata);
 
-            string prompt = string.IsNullOrWhiteSpace(userQuestion)
-                ? basePrompt
-                : $"{basePrompt}\n\nUser question about this drive audit: {userQuestion}";
-
-            var syntheticMeta = new FileSystemItemMetadata(
-                driveAuditReport.Context.RootPath,
-                driveAuditReport.Context.RootName,
-                string.Empty,
-                true,
-                (long)driveAuditReport.Context.TotalPhysicalSize,
-                FileAttributes.Directory,
-                DateTime.UtcNow,
-                DateTime.UtcNow,
-                CloudFileState.Local);
-
-            var placeholderExplanation = new FileExplanation(
-                "Drive Audit Summary",
-                "Prioritized storage audit",
-                "medium",
-                "WinDirStat",
-                "WinDirStat",
-                "No live dependency",
-                [],
-                "Summary generated from scan totals.",
-                new DeletionGuidance(
-                    DeletionLevel.NoDeletionRecommended,
-                    DeletionConclusion.InsufficientEvidence,
-                    DeletionTarget.None,
-                    "Review each item individually before removing.",
-                    "Use the safe action buttons next to each item.",
-                    [],
-                    [],
-                    []));
+            var syntheticMeta = CreateSyntheticAuditMetadata(driveAuditReport);
+            var placeholderExplanation = CreateSyntheticAuditExplanation();
 
             var request = new ConversationRequest(
                 syntheticMeta,
                 placeholderExplanation,
                 [],
-                prompt);
+                basePrompt);
 
             var accumulated = new StringBuilder();
             await foreach (string delta in llmProvider!.StreamChatAsync(request))
@@ -1719,6 +1923,124 @@ public partial class MainWindow : Window
         }
     }
 
+    private async Task RunAuditAgentTurnAsync(string userQuestion)
+    {
+        if (driveAuditReport is null || isClosed)
+        {
+            return;
+        }
+
+        AuditAiSummaryButton.IsEnabled = false;
+        AuditSendButton.IsEnabled = false;
+        AuditStopButton.Visibility = Visibility.Visible;
+
+        var cts = new CancellationTokenSource();
+        currentChatCts = cts;
+        Interlocked.Increment(ref activeOperations);
+
+        try
+        {
+            if (llmProvider is null || activeProviderSettings != currentSettings)
+            {
+                await ReplaceProviderAsync(currentSettings);
+            }
+
+            if (conversationSession is null)
+            {
+                conversationSession = new ConversationSession(
+                    CreateSyntheticAuditMetadata(driveAuditReport),
+                    CreateSyntheticAuditExplanation());
+            }
+            BindCoordinators(conversationSession, llmProvider!);
+
+            AuditAgentThreadPanel.Visibility = Visibility.Visible;
+            AddChatCardToPanel(AuditAgentThreadPanel, AuditScrollViewer, "You", userQuestion, isUser: true);
+            StatusText.Text = $"Agent working ({currentSettings.Model})...";
+
+            var toolCards = new Dictionary<string, (Expander Expander, TextBlock Header, TextBlock Body)>(StringComparer.Ordinal);
+            AgentRunResult result = await agentCoordinator!.RunAsync(
+                userQuestion,
+                autoRunEnabled: currentSettings.AutoRunAgentActions,
+                restoreRedactedToolArguments: currentSettings.IsCloudProvider && currentSettings.RedactCloudMetadata,
+                requestApprovalAsync: (req, ct) => ShowInlineApprovalCardAsync(AuditAgentThreadPanel, AuditScrollViewer, req, ct),
+                onEvent: evt => HandleAgentUiEvent(AuditAgentThreadPanel, AuditScrollViewer, toolCards, evt),
+                activeAuditReport: driveAuditReport,
+                cancellationToken: cts.Token);
+
+            if (!isClosed && !cts.IsCancellationRequested)
+            {
+                AddChatCardToPanel(AuditAgentThreadPanel, AuditScrollViewer, "Agent", result.AssistantMessage, isUser: false);
+                UpdateScrubbedPayloadView();
+                if (result.TotalFreedBytes > 0)
+                {
+                    AddSessionFreedBytes(result.TotalFreedBytes);
+                }
+                StatusText.Text = "Drive audit agent ready";
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            if (!isClosed)
+            {
+                AddChatCardToPanel(AuditAgentThreadPanel, AuditScrollViewer, "Stopped", "Agent run canceled.", isUser: false, isWarning: true);
+                StatusText.Text = "Agent canceled";
+            }
+        }
+        catch (Exception exception)
+        {
+            if (!isClosed)
+            {
+                AddChatCardToPanel(AuditAgentThreadPanel, AuditScrollViewer, "Agent error", exception.Message, isUser: false, isWarning: true);
+                StatusText.Text = "Audit agent error";
+            }
+        }
+        finally
+        {
+            cts.Dispose();
+            if (ReferenceEquals(currentChatCts, cts))
+            {
+                currentChatCts = null;
+            }
+            AuditStopButton.Visibility = Visibility.Collapsed;
+            AuditAiSummaryButton.IsEnabled = true;
+            AuditSendButton.IsEnabled = true;
+            Interlocked.Decrement(ref activeOperations);
+            TryDisposeResources();
+        }
+    }
+
+    private static FileSystemItemMetadata CreateSyntheticAuditMetadata(DriveAuditReport report) =>
+        new(
+            report.Context.RootPath,
+            report.Context.RootName,
+            string.Empty,
+            true,
+            (long)report.Context.TotalPhysicalSize,
+            FileAttributes.Directory,
+            DateTime.UtcNow,
+            DateTime.UtcNow,
+            CloudFileState.Local);
+
+    private static FileExplanation CreateSyntheticAuditExplanation() =>
+        new(
+            "Drive Audit Summary",
+            "Prioritized storage audit",
+            "medium",
+            "WinDirStat",
+            "WinDirStat",
+            "No live dependency",
+            [],
+            "Summary generated from scan totals.",
+            new DeletionGuidance(
+                DeletionLevel.NoDeletionRecommended,
+                DeletionConclusion.InsufficientEvidence,
+                DeletionTarget.None,
+                "Review each item individually before removing.",
+                "Use the safe action buttons next to each item.",
+                [],
+                [],
+                []));
+
     private async void QuickChip_Click(object sender, RoutedEventArgs e)
     {
         if (sender is Button btn && btn.Tag is string prompt && !string.IsNullOrWhiteSpace(prompt))
@@ -1741,10 +2063,26 @@ public partial class MainWindow : Window
     private async void SendButton_Click(object sender, RoutedEventArgs e) =>
         await SendChatMessageAsync();
 
+    private void StopButton_Click(object sender, RoutedEventArgs e)
+    {
+        CancelOngoingChat();
+        StatusText.Text = "Stopping agent...";
+    }
+
     private async void ChatInput_PreviewKeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key != Key.Enter || Keyboard.Modifiers.HasFlag(ModifierKeys.Shift))
+        if (e.Key != Key.Enter)
         {
+            return;
+        }
+
+        if (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift))
+        {
+            int caret = ChatInput.CaretIndex;
+            string current = ChatInput.Text ?? string.Empty;
+            ChatInput.Text = current.Insert(caret, Environment.NewLine);
+            ChatInput.CaretIndex = caret + Environment.NewLine.Length;
+            e.Handled = true;
             return;
         }
 
@@ -1755,8 +2093,8 @@ public partial class MainWindow : Window
     private async Task SendChatMessageAsync(string? overrideMessage = null)
     {
         if (conversationSession is null ||
-            chatCoordinator is null ||
-            chatCoordinator.IsSending ||
+            agentCoordinator is null ||
+            agentCoordinator.IsRunning ||
             isClosed)
         {
             return;
@@ -1775,55 +2113,50 @@ public partial class MainWindow : Window
             return;
         }
 
+        autoScrollPinned = true;
         Border userCard = AddChatCard("You", normalizedInput, isUser: true);
         if (overrideMessage is null)
         {
             ChatInput.Clear();
         }
         DisableChat();
-        StatusText.Text = $"Streaming from {currentSettings.Model}...";
-
-        Border aiCard = AddChatCard("AI", "...", isUser: false, out TextBlock aiTextBlock);
-        var accumulated = new StringBuilder();
+        StopButton.Visibility = Visibility.Visible;
+        StatusText.Text = $"Agent thinking ({currentSettings.Model})...";
 
         var cts = new CancellationTokenSource();
         currentChatCts = cts;
         Interlocked.Increment(ref activeOperations);
 
+        var toolCards = new Dictionary<string, (Expander Expander, TextBlock Header, TextBlock Body)>(StringComparer.Ordinal);
+
         try
         {
-            ChatTurnResult result = await chatCoordinator.SendStreamingAsync(
+            AgentRunResult result = await agentCoordinator.RunAsync(
                 normalizedInput,
-                delta =>
-                {
-                    if (isClosed)
-                    {
-                        return;
-                    }
-
-                    accumulated.Append(delta);
-                    _ = Dispatcher.InvokeAsync(() =>
-                    {
-                        if (!isClosed)
-                        {
-                            aiTextBlock.Text = accumulated.ToString();
-                            ConversationScrollViewer.ScrollToEnd();
-                        }
-                    });
-                },
-                cts.Token);
+                autoRunEnabled: currentSettings.AutoRunAgentActions,
+                restoreRedactedToolArguments: currentSettings.IsCloudProvider && currentSettings.RedactCloudMetadata,
+                requestApprovalAsync: (req, ct) => ShowInlineApprovalCardAsync(ChatHistoryPanel, ConversationScrollViewer, req, ct),
+                onEvent: evt => HandleAgentUiEvent(ChatHistoryPanel, ConversationScrollViewer, toolCards, evt),
+                activeAuditReport: null,
+                cancellationToken: cts.Token);
 
             if (isClosed || cts.IsCancellationRequested)
             {
                 return;
             }
 
-            MarkdownBlockRenderer.ApplyFormattedText(aiTextBlock, result.AssistantMessage);
-            ConversationScrollViewer.ScrollToEnd();
+            AddChatCard("Agent", result.AssistantMessage, isUser: false);
+            ScrollChatToBottomIfPinned();
             UpdateScrubbedPayloadView();
+
+            if (result.TotalFreedBytes > 0)
+            {
+                AddSessionFreedBytes(result.TotalFreedBytes);
+            }
+
             SaveCurrentSessionToHistory();
 
-            if (result.ShowDeletionSafetyReminder)
+            if (result.ShowDeletionSafetyReminder && result.ToolCallsExecuted == 0)
             {
                 AddChatCard(
                     "Verified safety boundary",
@@ -1832,19 +2165,20 @@ public partial class MainWindow : Window
                     isWarning: true);
             }
 
-            StatusText.Text = "Verify before deleting · No file contents read";
+            StatusText.Text = result.ToolCallsExecuted > 0
+                ? $"Agent finished · {result.ToolCallsExecuted} tool call(s)"
+                : "Agent ready · Verify before deleting";
         }
         catch (OperationCanceledException)
         {
             if (!isClosed)
             {
-                ChatHistoryPanel.Children.Remove(aiCard);
-                ChatHistoryPanel.Children.Remove(userCard);
-                if (overrideMessage is null)
+                AddChatCard("Stopped", "Agent run canceled.", isUser: false, isWarning: true);
+                if (overrideMessage is null && string.IsNullOrEmpty(ChatInput.Text))
                 {
                     ChatInput.Text = pendingInput;
                 }
-                StatusText.Text = "Question canceled";
+                StatusText.Text = "Agent stopped";
             }
         }
         catch (Exception exception) when (
@@ -1852,14 +2186,21 @@ public partial class MainWindow : Window
         {
             if (!isClosed)
             {
-                ChatHistoryPanel.Children.Remove(aiCard);
                 ChatHistoryPanel.Children.Remove(userCard);
                 if (overrideMessage is null)
                 {
                     ChatInput.Text = pendingInput;
                 }
                 AddChatCard("Could not send", exception.Message, isUser: false, isWarning: true);
-                StatusText.Text = "Chat failed — retry when ready";
+                StatusText.Text = "Agent failed — retry when ready";
+            }
+        }
+        catch (Exception exception)
+        {
+            if (!isClosed)
+            {
+                AddChatCard("Agent error", exception.Message, isUser: false, isWarning: true);
+                StatusText.Text = "Agent error";
             }
         }
         finally
@@ -1870,7 +2211,8 @@ public partial class MainWindow : Window
                 currentChatCts = null;
             }
 
-            if (!isClosed && chatCoordinator is not null)
+            StopButton.Visibility = Visibility.Collapsed;
+            if (!isClosed && agentCoordinator is not null)
             {
                 EnableChat();
                 ChatInput.Focus();
@@ -1881,8 +2223,304 @@ public partial class MainWindow : Window
         }
     }
 
+    private void HandleAgentUiEvent(
+        StackPanel targetPanel,
+        ScrollViewer scroller,
+        Dictionary<string, (Expander Expander, TextBlock Header, TextBlock Body)> toolCards,
+        AgentUiEvent evt)
+    {
+        if (isClosed)
+        {
+            return;
+        }
+
+        _ = Dispatcher.InvokeAsync(() =>
+        {
+            if (isClosed)
+            {
+                return;
+            }
+
+            switch (evt.Kind)
+            {
+                case AgentUiEventKind.StepStatus:
+                    StatusText.Text = evt.Message;
+                    break;
+
+                case AgentUiEventKind.ToolStarted when evt.ToolCall is not null:
+                {
+                    targetPanel.Visibility = Visibility.Visible;
+                    if (ReferenceEquals(targetPanel, ChatHistoryPanel))
+                    {
+                        ChatWelcomeCard.Visibility = Visibility.Collapsed;
+                    }
+
+                    var headerText = new TextBlock
+                    {
+                        Text = $"⟳ Running {evt.ToolCall.ToolName}...",
+                        FontFamily = new FontFamily("Cascadia Mono, Consolas, Courier New"),
+                        FontSize = 11,
+                        Foreground = new SolidColorBrush(Color.FromRgb(0x79, 0xB8, 0xFF))
+                    };
+
+                    var bodyText = new TextBlock
+                    {
+                        Text = $"Args: {evt.ToolCall.ArgumentsJson}",
+                        FontFamily = new FontFamily("Cascadia Mono, Consolas, Courier New"),
+                        FontSize = 10.5,
+                        Foreground = new SolidColorBrush(Color.FromRgb(0x9B, 0x9B, 0xA3)),
+                        TextWrapping = TextWrapping.Wrap,
+                        Margin = new Thickness(0, 5, 0, 0)
+                    };
+
+                    var expander = new Expander
+                    {
+                        Header = headerText,
+                        Content = bodyText,
+                        IsExpanded = false,
+                        Foreground = new SolidColorBrush(Color.FromRgb(0x9B, 0x9B, 0xA3))
+                    };
+
+                    var card = new Border
+                    {
+                        Background = new SolidColorBrush(Color.FromRgb(0x16, 0x18, 0x1F)),
+                        BorderBrush = new SolidColorBrush(Color.FromRgb(0x28, 0x2E, 0x3D)),
+                        BorderThickness = new Thickness(1),
+                        CornerRadius = new CornerRadius(5),
+                        Padding = new Thickness(8, 5, 8, 5),
+                        Margin = new Thickness(0, 0, 0, 6),
+                        Child = expander
+                    };
+
+                    toolCards[evt.ToolCall.Id] = (expander, headerText, bodyText);
+                    targetPanel.Children.Add(card);
+                    if (ReferenceEquals(scroller, ConversationScrollViewer)) ScrollChatToBottomIfPinned();
+                    else scroller.ScrollToEnd();
+                    break;
+                }
+
+                case AgentUiEventKind.ToolCompleted when evt.ToolCall is not null && evt.ToolResult is not null:
+                {
+                    AgentToolResult res = evt.ToolResult;
+                    string icon = res.WasDenied ? "⊘" : res.Success ? "✓" : "✕";
+                    Color color = res.WasDenied
+                        ? Color.FromRgb(0xD2, 0x99, 0x22)
+                        : res.Success
+                            ? Color.FromRgb(0x3F, 0xB9, 0x50)
+                            : Color.FromRgb(0xF8, 0x51, 0x49);
+
+                    string firstLine = res.Output.Replace("\r", string.Empty, StringComparison.Ordinal)
+                        .Split('\n', StringSplitOptions.RemoveEmptyEntries)
+                        .FirstOrDefault() ?? (res.Success ? "done" : "failed");
+                    if (firstLine.Length > 48)
+                    {
+                        firstLine = firstLine[..48] + "…";
+                    }
+
+                    string summaryHeader = $"{icon} {evt.ToolCall.ToolName} · {firstLine} ({evt.DurationMs}ms)";
+
+                    if (toolCards.TryGetValue(evt.ToolCall.Id, out var entry))
+                    {
+                        entry.Header.Text = summaryHeader;
+                        entry.Header.Foreground = new SolidColorBrush(color);
+                        entry.Body.Text = $"Args: {evt.ToolCall.ArgumentsJson}\n\nOutput:\n{res.Output}";
+                    }
+                    else
+                    {
+                        targetPanel.Visibility = Visibility.Visible;
+                        var card = new Border
+                        {
+                            Background = new SolidColorBrush(Color.FromRgb(0x16, 0x18, 0x1F)),
+                            BorderBrush = new SolidColorBrush(Color.FromRgb(0x28, 0x2E, 0x3D)),
+                            BorderThickness = new Thickness(1),
+                            CornerRadius = new CornerRadius(5),
+                            Padding = new Thickness(8, 5, 8, 5),
+                            Margin = new Thickness(0, 0, 0, 6),
+                            Child = new TextBlock
+                            {
+                                Text = summaryHeader,
+                                FontFamily = new FontFamily("Cascadia Mono, Consolas, Courier New"),
+                                FontSize = 11,
+                                Foreground = new SolidColorBrush(color)
+                            }
+                        };
+                        targetPanel.Children.Add(card);
+                    }
+
+                    if (ReferenceEquals(scroller, ConversationScrollViewer)) ScrollChatToBottomIfPinned();
+                    else scroller.ScrollToEnd();
+                    break;
+                }
+
+                case AgentUiEventKind.AssistantText:
+                    AddChatCardToPanel(targetPanel, scroller, "Agent", evt.Message, isUser: false);
+                    break;
+            }
+        });
+    }
+
+    private Task<bool> ShowInlineApprovalCardAsync(
+        StackPanel targetPanel,
+        ScrollViewer scroller,
+        AgentToolApprovalRequest req,
+        CancellationToken ct)
+    {
+        var tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        pendingApprovalTcs = tcs;
+
+        CancellationTokenRegistration reg = ct.Register(() => tcs.TrySetCanceled(ct));
+
+        _ = Dispatcher.InvokeAsync(() =>
+        {
+            if (isClosed || ct.IsCancellationRequested)
+            {
+                tcs.TrySetCanceled(ct);
+                return;
+            }
+
+            targetPanel.Visibility = Visibility.Visible;
+            if (ReferenceEquals(targetPanel, ChatHistoryPanel))
+            {
+                ChatWelcomeCard.Visibility = Visibility.Collapsed;
+            }
+
+            var stack = new StackPanel();
+
+            var topRow = new Grid { Margin = new Thickness(0, 0, 0, 4) };
+            topRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            topRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+            var titleTb = new TextBlock
+            {
+                Text = req.Title,
+                FontSize = 12,
+                FontWeight = FontWeights.SemiBold,
+                Foreground = new SolidColorBrush(Color.FromRgb(0xF0, 0xE6, 0xD2)),
+                TextWrapping = TextWrapping.Wrap
+            };
+            Grid.SetColumn(titleTb, 0);
+            topRow.Children.Add(titleTb);
+
+            var badge = new Border
+            {
+                Background = new SolidColorBrush(Color.FromRgb(0x2D, 0x22, 0x12)),
+                BorderBrush = new SolidColorBrush(Color.FromRgb(0x7A, 0x5C, 0x22)),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(3),
+                Padding = new Thickness(6, 1, 6, 1),
+                Margin = new Thickness(8, 0, 0, 0),
+                VerticalAlignment = VerticalAlignment.Center,
+                Child = new TextBlock
+                {
+                    Text = req.RiskLabel,
+                    FontSize = 10,
+                    FontFamily = new FontFamily("Cascadia Mono, Consolas, Courier New"),
+                    Foreground = new SolidColorBrush(Color.FromRgb(0xF0, 0xB8, 0x5B))
+                }
+            };
+            Grid.SetColumn(badge, 1);
+            topRow.Children.Add(badge);
+            stack.Children.Add(topRow);
+
+            stack.Children.Add(new TextBlock
+            {
+                Text = req.Summary,
+                FontSize = 11.2,
+                Foreground = new SolidColorBrush(Color.FromRgb(0xB8, 0xB8, 0xC2)),
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 0, 0, 6)
+            });
+
+            var targetBox = new TextBox
+            {
+                Text = req.CommandOrTarget,
+                IsReadOnly = true,
+                Background = new SolidColorBrush(Color.FromRgb(0x11, 0x11, 0x15)),
+                BorderBrush = new SolidColorBrush(Color.FromRgb(0x2C, 0x2C, 0x34)),
+                BorderThickness = new Thickness(1),
+                Foreground = new SolidColorBrush(Color.FromRgb(0x9F, 0xD6, 0xA8)),
+                FontFamily = new FontFamily("Cascadia Mono, Consolas, Courier New"),
+                FontSize = 11,
+                Padding = new Thickness(7, 5, 7, 5),
+                MaxHeight = 110,
+                TextWrapping = TextWrapping.Wrap,
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                Margin = new Thickness(0, 0, 0, 8)
+            };
+            stack.Children.Add(targetBox);
+
+            var btnRow = new StackPanel { Orientation = Orientation.Horizontal };
+            var approveBtn = new Button
+            {
+                Content = "Approve & Run",
+                Style = (Style)FindResource("SuccessActionButtonStyle"),
+                Margin = new Thickness(0, 0, 8, 0)
+            };
+            var denyBtn = new Button
+            {
+                Content = "Deny",
+                Style = (Style)FindResource("SubtleButtonStyle")
+            };
+            var statusLabel = new TextBlock
+            {
+                FontSize = 11,
+                FontFamily = new FontFamily("Cascadia Mono, Consolas, Courier New"),
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(8, 0, 0, 0),
+                Visibility = Visibility.Collapsed
+            };
+
+            void Resolve(bool decision)
+            {
+                approveBtn.IsEnabled = false;
+                denyBtn.IsEnabled = false;
+                statusLabel.Text = decision ? "Approved" : "Denied";
+                statusLabel.Foreground = new SolidColorBrush(decision
+                    ? Color.FromRgb(0x3F, 0xB9, 0x50)
+                    : Color.FromRgb(0xD2, 0x99, 0x22));
+                statusLabel.Visibility = Visibility.Visible;
+                tcs.TrySetResult(decision);
+            }
+
+            approveBtn.Click += (_, _) => Resolve(true);
+            denyBtn.Click += (_, _) => Resolve(false);
+
+            btnRow.Children.Add(approveBtn);
+            btnRow.Children.Add(denyBtn);
+            btnRow.Children.Add(statusLabel);
+            stack.Children.Add(btnRow);
+
+            var card = new Border
+            {
+                Background = new SolidColorBrush(Color.FromRgb(0x1E, 0x1D, 0x19)),
+                BorderBrush = new SolidColorBrush(Color.FromRgb(0x7A, 0x5C, 0x22)),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(6),
+                Padding = new Thickness(10, 9, 10, 9),
+                Margin = new Thickness(0, 0, 0, 7),
+                Child = stack
+            };
+
+            targetPanel.Children.Add(card);
+            if (ReferenceEquals(scroller, ConversationScrollViewer)) ScrollChatToBottomIfPinned();
+            else scroller.ScrollToEnd();
+        });
+
+        tcs.Task.ContinueWith(_ =>
+        {
+            reg.Dispose();
+            if (ReferenceEquals(pendingApprovalTcs, tcs))
+            {
+                pendingApprovalTcs = null;
+            }
+        }, TaskScheduler.Default);
+
+        return tcs.Task;
+    }
+
     private void AddFocusSwitchDivider(string path)
     {
+        ChatWelcomeCard.Visibility = Visibility.Collapsed;
         ChatHistoryPanel.Visibility = Visibility.Visible;
         var divider = new Border
         {
@@ -1902,63 +2540,95 @@ public partial class MainWindow : Window
             }
         };
         ChatHistoryPanel.Children.Add(divider);
-        ConversationScrollViewer.ScrollToEnd();
+        ScrollChatToBottomIfPinned();
     }
 
     private Border AddChatCard(string heading, string content, bool isUser, bool isWarning = false) =>
-        AddChatCard(heading, content, isUser, out _, isWarning);
+        AddChatCardToPanel(ChatHistoryPanel, ConversationScrollViewer, heading, content, isUser, isWarning);
 
-    private Border AddChatCard(
+    private Border AddChatCardToPanel(
+        StackPanel targetPanel,
+        ScrollViewer scroller,
         string heading,
         string content,
         bool isUser,
-        out TextBlock contentBlock,
         bool isWarning = false)
     {
-        ChatHistoryPanel.Visibility = Visibility.Visible;
+        if (ReferenceEquals(targetPanel, ChatHistoryPanel))
+        {
+            ChatWelcomeCard.Visibility = Visibility.Collapsed;
+        }
+        targetPanel.Visibility = Visibility.Visible;
 
         Color bg = isWarning
             ? Color.FromRgb(0x2D, 0x25, 0x1A)
             : isUser
-                ? Color.FromRgb(0x20, 0x24, 0x2C)
-                : Color.FromRgb(0x1D, 0x1D, 0x21);
+                ? Color.FromRgb(0x1E, 0x27, 0x36)
+                : Color.FromRgb(0x1C, 0x1C, 0x21);
 
         Color border = isWarning
             ? Color.FromRgb(0x7A, 0x5C, 0x22)
-            : Color.FromRgb(0x2E, 0x2E, 0x33);
+            : isUser
+                ? Color.FromRgb(0x2F, 0x42, 0x5E)
+                : Color.FromRgb(0x2B, 0x2B, 0x33);
 
         var body = new StackPanel();
-        body.Children.Add(new TextBlock
+        var headerGrid = new Grid { Margin = new Thickness(0, 0, 0, 4) };
+        headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+        var headingBlock = new TextBlock
         {
             Text = heading,
-            FontSize = 11,
+            FontSize = 10.8,
             FontWeight = FontWeights.SemiBold,
-            Foreground = new SolidColorBrush(Color.FromRgb(0x9B, 0x9B, 0xA3)),
-            Margin = new Thickness(0, 0, 0, 3)
-        });
-
-        contentBlock = new TextBlock
-        {
-            FontSize = 12,
-            Foreground = new SolidColorBrush(Color.FromRgb(0xEC, 0xEC, 0xEF)),
-            TextWrapping = TextWrapping.Wrap
+            Foreground = new SolidColorBrush(isUser
+                ? Color.FromRgb(0x88, 0xB4, 0xE6)
+                : Color.FromRgb(0x9B, 0x9B, 0xA3)),
+            VerticalAlignment = VerticalAlignment.Center
         };
-        MarkdownBlockRenderer.ApplyFormattedText(contentBlock, content);
-        body.Children.Add(contentBlock);
+        Grid.SetColumn(headingBlock, 0);
+        headerGrid.Children.Add(headingBlock);
+
+        if (!isUser)
+        {
+            var copyBtn = new Button
+            {
+                Content = "Copy",
+                Style = (Style)FindResource("IconButtonStyle"),
+                Padding = new Thickness(5, 1, 5, 1),
+                FontSize = 10
+            };
+            copyBtn.Click += (_, _) =>
+            {
+                try
+                {
+                    Clipboard.SetText(content);
+                    copyBtn.Content = "Copied";
+                }
+                catch { }
+            };
+            Grid.SetColumn(copyBtn, 1);
+            headerGrid.Children.Add(copyBtn);
+        }
+
+        body.Children.Add(headerGrid);
+        body.Children.Add(MarkdownBlockRenderer.BuildBlocks(content));
 
         var card = new Border
         {
             Background = new SolidColorBrush(bg),
             BorderBrush = new SolidColorBrush(border),
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(4),
-            Padding = new Thickness(9, 7, 9, 7),
-            Margin = new Thickness(0, 0, 0, 6),
+            CornerRadius = new CornerRadius(6),
+            Padding = new Thickness(10, 8, 10, 8),
+            Margin = isUser ? new Thickness(28, 0, 0, 7) : new Thickness(0, 0, 0, 7),
             Child = body
         };
 
-        ChatHistoryPanel.Children.Add(card);
-        ConversationScrollViewer.ScrollToEnd();
+        targetPanel.Children.Add(card);
+        if (ReferenceEquals(scroller, ConversationScrollViewer)) ScrollChatToBottomIfPinned();
+        else scroller.ScrollToEnd();
         return card;
     }
 
@@ -1966,12 +2636,14 @@ public partial class MainWindow : Window
     {
         conversationSession = null;
         chatCoordinator = null;
+        agentCoordinator = null;
         activeSessionId = Guid.NewGuid().ToString("N");
         activeSessionCreatedUtc = DateTime.UtcNow;
         DisableChat();
         ChatInput.Clear();
         ChatHistoryPanel.Children.Clear();
         ChatHistoryPanel.Visibility = Visibility.Collapsed;
+        ChatWelcomeCard.Visibility = Visibility.Visible;
     }
 
     private async void SettingsSetupWizardButton_Click(object sender, RoutedEventArgs e)
@@ -2063,19 +2735,21 @@ public partial class MainWindow : Window
         ChatInput.IsEnabled = false;
         SendButton.IsEnabled = false;
         ChipSafeDelete.IsEnabled = false;
+        ChipFindDuplicates.IsEnabled = false;
         ChipCleanSafely.IsEnabled = false;
         ChipComparePrev.IsEnabled = false;
     }
 
     private void EnableChat()
     {
-        bool canChat = chatCoordinator is not null &&
-            !chatCoordinator.IsSending &&
+        bool canChat = agentCoordinator is not null &&
+            !agentCoordinator.IsRunning &&
             !isClosed &&
             !isSetupRunning;
         ChatInput.IsEnabled = canChat;
         SendButton.IsEnabled = canChat;
         ChipSafeDelete.IsEnabled = canChat;
+        ChipFindDuplicates.IsEnabled = canChat;
         ChipCleanSafely.IsEnabled = canChat;
         ChipComparePrev.IsEnabled = canChat;
     }
@@ -2108,7 +2782,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (PinButton.IsChecked != true)
+        if (PinButton.IsChecked != true && DockButton.IsChecked != true)
         {
             Close();
             e.Handled = true;
@@ -2123,6 +2797,7 @@ public partial class MainWindow : Window
 
     private void CancelOngoingChat()
     {
+        try { pendingApprovalTcs?.TrySetCanceled(); } catch { }
         try { currentChatCts?.Cancel(); } catch { }
         currentChatCts = null;
     }
@@ -2189,6 +2864,8 @@ public partial class MainWindow : Window
         SaveCurrentSessionToHistory();
         CancelOngoingAnalysis();
         CancelOngoingChat();
+        dockController?.Dispose();
+        dockController = null;
         ILlmProvider? providerToRelease = llmProvider;
         llmProvider = null;
         if (providerToRelease is not null)

@@ -139,6 +139,27 @@ public sealed partial class MetadataRedactor
         return text;
     }
 
+    public string RestoreRedactedText(string input)
+    {
+        if (string.IsNullOrEmpty(input))
+        {
+            return input;
+        }
+
+        string text = input;
+        if (!string.IsNullOrEmpty(currentUserName))
+        {
+            text = text.Replace("<USER>", currentUserName, StringComparison.Ordinal);
+        }
+
+        if (!string.IsNullOrEmpty(machineName))
+        {
+            text = text.Replace("<MACHINE>", machineName, StringComparison.Ordinal);
+        }
+
+        return text;
+    }
+
     public RedactionResult Redact(FileSystemItemMetadata metadata)
     {
         ArgumentNullException.ThrowIfNull(metadata);

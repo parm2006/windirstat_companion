@@ -3,6 +3,7 @@ using System.Net.Http;
 using System.Net.Http.Json;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using DiskAssistant.Models;
 
 namespace DiskAssistant.Services;
@@ -159,6 +160,174 @@ public sealed class OllamaProvider : ILlmProvider, IDisposable
         }
 
         return content.Trim();
+    }
+
+    public async Task<AgentModelResponse> RunAgentStepAsync(
+        string systemPrompt,
+        IReadOnlyList<AgentTurnMessage> messages,
+        IReadOnlyList<AgentToolDefinition> tools,
+        FileSystemItemMetadata? activeMetadata = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(messages);
+        ArgumentNullException.ThrowIfNull(tools);
+
+        var ollamaMessages = new List<object>
+        {
+            new { role = "system", content = systemPrompt }
+        };
+
+        foreach (AgentTurnMessage msg in messages)
+        {
+            switch (msg.Role)
+            {
+                case AgentTurnRole.User:
+                    ollamaMessages.Add(new { role = "user", content = msg.Content ?? string.Empty });
+                    break;
+                case AgentTurnRole.Assistant:
+                    if (msg.ToolCalls is { Count: > 0 })
+                    {
+                        var mapped = msg.ToolCalls.Select(tc => new
+                        {
+                            function = new
+                            {
+                                name = tc.ToolName,
+                                arguments = AgentToolParsingHelper.ParseSchemaElement(tc.ArgumentsJson)
+                            }
+                        }).ToArray();
+
+                        ollamaMessages.Add(new
+                        {
+                            role = "assistant",
+                            content = msg.Content ?? string.Empty,
+                            tool_calls = mapped
+                        });
+                    }
+                    else
+                    {
+                        ollamaMessages.Add(new { role = "assistant", content = msg.Content ?? string.Empty });
+                    }
+                    break;
+                case AgentTurnRole.Tool:
+                    ollamaMessages.Add(new
+                    {
+                        role = "tool",
+                        content = msg.Content ?? string.Empty
+                    });
+                    break;
+            }
+        }
+
+        var ollamaTools = tools.Select(t => new
+        {
+            type = "function",
+            function = new
+            {
+                name = t.Name,
+                description = t.Description,
+                parameters = AgentToolParsingHelper.ParseSchemaElement(t.ParametersJsonSchema)
+            }
+        }).ToArray();
+
+        var body = new
+        {
+            model,
+            messages = ollamaMessages,
+            tools = ollamaTools,
+            stream = false,
+            think = false,
+            keep_alive = "10m",
+            options = new
+            {
+                temperature = 0.2,
+                num_ctx = 8192,
+                num_predict = 1200
+            }
+        };
+
+        HttpResponseMessage response;
+        try
+        {
+            response = await httpClient.PostAsJsonAsync("api/chat", body, cancellationToken);
+        }
+        catch (TaskCanceledException exception)
+            when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new LlmTimeoutException(
+                "Ollama took too long to respond. Try again or use a smaller model.",
+                exception);
+        }
+        catch (HttpRequestException exception)
+        {
+            throw new LlmConnectionException(
+                "Could not connect to Ollama. Confirm that Ollama is running.",
+                exception);
+        }
+
+        if (!response.IsSuccessStatusCode)
+        {
+            string error = await response.Content.ReadAsStringAsync(cancellationToken);
+            throw new LlmResponseException($"Ollama returned {(int)response.StatusCode}: {error}");
+        }
+
+        OllamaChatResponse? ollamaResponse;
+        try
+        {
+            ollamaResponse = await response.Content.ReadFromJsonAsync<OllamaChatResponse>(
+                ExplanationResponseHelper.JsonOptions,
+                cancellationToken);
+        }
+        catch (JsonException exception)
+        {
+            throw new LlmResponseException("Ollama returned malformed agent JSON.", exception);
+        }
+
+        string? rawText = string.IsNullOrWhiteSpace(ollamaResponse?.Message?.Content)
+            ? null
+            : ollamaResponse.Message.Content.Trim();
+
+        var calls = new List<AgentToolCall>();
+        if (ollamaResponse?.Message?.ToolCalls is { Count: > 0 } nativeCalls)
+        {
+            foreach (OllamaToolCall tc in nativeCalls)
+            {
+                string? name = tc.Function?.Name;
+                if (string.IsNullOrWhiteSpace(name))
+                {
+                    continue;
+                }
+
+                string argsJson = "{}";
+                if (tc.Function?.Arguments is JsonElement argsEl)
+                {
+                    argsJson = argsEl.ValueKind == JsonValueKind.String
+                        ? argsEl.GetString() ?? "{}"
+                        : argsEl.GetRawText();
+                }
+
+                calls.Add(new AgentToolCall(
+                    $"call_{Guid.NewGuid():N}"[..16],
+                    name.Trim(),
+                    argsJson));
+            }
+        }
+
+        if (calls.Count == 0 && !string.IsNullOrWhiteSpace(rawText))
+        {
+            IReadOnlyList<AgentToolCall> fenced = AgentToolParsingHelper.ExtractFencedToolCalls(rawText, out string? cleaned);
+            if (fenced.Count > 0)
+            {
+                calls.AddRange(fenced);
+                rawText = cleaned;
+            }
+        }
+
+        if (calls.Count == 0 && string.IsNullOrWhiteSpace(rawText))
+        {
+            throw new LlmResponseException("Ollama returned an empty agent response.");
+        }
+
+        return new AgentModelResponse(rawText, calls);
     }
 
     public async IAsyncEnumerable<string> StreamChatAsync(
@@ -432,5 +601,13 @@ public sealed class OllamaProvider : ILlmProvider, IDisposable
         string? Error);
 
     private sealed record OllamaMessage(
-        string Content);
+        [property: JsonPropertyName("content")] string? Content,
+        [property: JsonPropertyName("tool_calls")] IReadOnlyList<OllamaToolCall>? ToolCalls = null);
+
+    private sealed record OllamaToolCall(
+        [property: JsonPropertyName("function")] OllamaToolFunction? Function);
+
+    private sealed record OllamaToolFunction(
+        [property: JsonPropertyName("name")] string? Name,
+        [property: JsonPropertyName("arguments")] JsonElement? Arguments);
 }

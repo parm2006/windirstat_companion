@@ -132,6 +132,180 @@ public sealed class AnthropicProvider : ILlmProvider, IDisposable
         return content.Trim();
     }
 
+    public async Task<AgentModelResponse> RunAgentStepAsync(
+        string systemPrompt,
+        IReadOnlyList<AgentTurnMessage> messages,
+        IReadOnlyList<AgentToolDefinition> tools,
+        FileSystemItemMetadata? activeMetadata = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(messages);
+        ArgumentNullException.ThrowIfNull(tools);
+
+        if (activeMetadata is not null)
+        {
+            FileSystemItemMetadata snapshot = redactMetadata
+                ? redactor.Redact(activeMetadata).RedactedMetadata
+                : activeMetadata;
+            LastRedactedPayloadJson = CloudHttpHelper.SerializeMetadataSnapshot(snapshot);
+        }
+
+        string Scrub(string? value) =>
+            value is null ? string.Empty : (redactMetadata ? redactor.RedactText(value) : value);
+
+        var anthropicMessages = new List<object>();
+        var pendingToolResults = new List<object>();
+
+        void FlushToolResults()
+        {
+            if (pendingToolResults.Count == 0)
+            {
+                return;
+            }
+
+            anthropicMessages.Add(new
+            {
+                role = "user",
+                content = pendingToolResults.ToArray()
+            });
+            pendingToolResults.Clear();
+        }
+
+        foreach (AgentTurnMessage msg in messages)
+        {
+            if (msg.Role == AgentTurnRole.Tool)
+            {
+                pendingToolResults.Add(new
+                {
+                    type = "tool_result",
+                    tool_use_id = msg.ToolCallId ?? "toolu_0",
+                    content = Scrub(msg.Content)
+                });
+                continue;
+            }
+
+            FlushToolResults();
+
+            if (msg.Role == AgentTurnRole.User)
+            {
+                anthropicMessages.Add(new { role = "user", content = Scrub(msg.Content) });
+            }
+            else if (msg.Role == AgentTurnRole.Assistant)
+            {
+                if (msg.ToolCalls is { Count: > 0 })
+                {
+                    var blocks = new List<object>();
+                    if (!string.IsNullOrWhiteSpace(msg.Content))
+                    {
+                        blocks.Add(new { type = "text", text = Scrub(msg.Content) });
+                    }
+
+                    foreach (AgentToolCall tc in msg.ToolCalls)
+                    {
+                        blocks.Add(new
+                        {
+                            type = "tool_use",
+                            id = tc.Id,
+                            name = tc.ToolName,
+                            input = AgentToolParsingHelper.ParseSchemaElement(Scrub(tc.ArgumentsJson))
+                        });
+                    }
+
+                    anthropicMessages.Add(new { role = "assistant", content = blocks });
+                }
+                else
+                {
+                    anthropicMessages.Add(new { role = "assistant", content = Scrub(msg.Content) });
+                }
+            }
+        }
+
+        FlushToolResults();
+
+        var anthropicTools = tools.Select(t => new
+        {
+            name = t.Name,
+            description = t.Description,
+            input_schema = AgentToolParsingHelper.ParseSchemaElement(t.ParametersJsonSchema)
+        }).ToArray();
+
+        object body = anthropicTools.Length > 0
+            ? new
+            {
+                model,
+                max_tokens = 1600,
+                temperature = 0.2,
+                system = Scrub(systemPrompt),
+                messages = anthropicMessages,
+                tools = anthropicTools
+            }
+            : new
+            {
+                model,
+                max_tokens = 1600,
+                temperature = 0.2,
+                system = Scrub(systemPrompt),
+                messages = anthropicMessages
+            };
+
+        using HttpResponseMessage response = await CloudHttpHelper.SendWithMappedErrorsAsync(
+            httpClient,
+            () => CreatePostRequest("messages", body),
+            "Anthropic",
+            cancellationToken);
+
+        AnthropicMessagesResponse? messageResponse;
+        try
+        {
+            messageResponse = await response.Content.ReadFromJsonAsync<AnthropicMessagesResponse>(
+                ExplanationResponseHelper.JsonOptions,
+                cancellationToken);
+        }
+        catch (JsonException exception)
+        {
+            throw new LlmResponseException(
+                "Anthropic returned malformed agent JSON.",
+                exception);
+        }
+
+        string text = ExtractTextContent(messageResponse);
+        string? cleanedText = string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+
+        var calls = new List<AgentToolCall>();
+        if (messageResponse?.Content is not null)
+        {
+            foreach (AnthropicContentBlock block in messageResponse.Content)
+            {
+                if (string.Equals(block.Type, "tool_use", StringComparison.OrdinalIgnoreCase) &&
+                    !string.IsNullOrWhiteSpace(block.Name))
+                {
+                    string id = string.IsNullOrWhiteSpace(block.Id) ? $"toolu_{Guid.NewGuid():N}"[..16] : block.Id;
+                    string argsJson = block.Input is { ValueKind: JsonValueKind.Object } inputEl
+                        ? inputEl.GetRawText()
+                        : "{}";
+                    calls.Add(new AgentToolCall(id, block.Name.Trim(), argsJson));
+                }
+            }
+        }
+
+        if (calls.Count == 0 && !string.IsNullOrWhiteSpace(cleanedText))
+        {
+            IReadOnlyList<AgentToolCall> fenced = AgentToolParsingHelper.ExtractFencedToolCalls(cleanedText, out string? stripped);
+            if (fenced.Count > 0)
+            {
+                calls.AddRange(fenced);
+                cleanedText = stripped;
+            }
+        }
+
+        if (calls.Count == 0 && string.IsNullOrWhiteSpace(cleanedText))
+        {
+            throw new LlmResponseException("Anthropic returned an empty agent response.");
+        }
+
+        return new AgentModelResponse(cleanedText, calls);
+    }
+
     public async IAsyncEnumerable<string> StreamChatAsync(
         ConversationRequest request,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
@@ -345,7 +519,10 @@ public sealed class AnthropicProvider : ILlmProvider, IDisposable
 
     private sealed record AnthropicContentBlock(
         [property: JsonPropertyName("type")] string? Type,
-        [property: JsonPropertyName("text")] string? Text);
+        [property: JsonPropertyName("text")] string? Text,
+        [property: JsonPropertyName("id")] string? Id = null,
+        [property: JsonPropertyName("name")] string? Name = null,
+        [property: JsonPropertyName("input")] JsonElement? Input = null);
 
     private sealed record AnthropicStreamEvent(
         [property: JsonPropertyName("type")] string? Type,

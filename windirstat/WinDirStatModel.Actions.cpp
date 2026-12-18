@@ -1289,6 +1289,26 @@ static std::optional<std::filesystem::path> ResolveCompanionPath()
     return companionPath;
 }
 
+static std::wstring BuildCompanionExtraArgs(HWND ownerHwnd)
+{
+    std::wstring extra;
+
+    POINT cursorPos{};
+    if (GetCursorPos(&cursorPos))
+    {
+        extra += std::format(L" --cursor {},{}", cursorPos.x, cursorPos.y);
+    }
+
+    if (ownerHwnd != nullptr)
+    {
+        extra += std::format(
+            L" --owner-hwnd {}",
+            reinterpret_cast<std::uintptr_t>(ownerHwnd));
+    }
+
+    return extra;
+}
+
 void CWinDirStatModel::OnExplainWithAI()
 {
     const auto& selected = GetAllSelected();
@@ -1323,23 +1343,17 @@ void CWinDirStatModel::OnExplainWithAI()
         return;
     }
 
-    POINT cursorPos{};
-    std::wstring cursorArg;
-    if (GetCursorPos(&cursorPos))
-    {
-        cursorArg = std::format(L" --cursor {},{}", cursorPos.x, cursorPos.y);
-    }
-
+    HWND ownerHwnd = GetMainWindowHandle();
     const std::wstring arguments = std::format(
         L"--context \"{}\"{}",
         contextPath->wstring(),
-        cursorArg);
+        BuildCompanionExtraArgs(ownerHwnd));
 
     ShellExecuteWrapper(
         companionPath->wstring(),
         arguments,
         L"open",
-        GetMainWindowHandle());
+        ownerHwnd);
 }
 
 void CWinDirStatModel::OnAuditWithAI()
@@ -1375,23 +1389,17 @@ void CWinDirStatModel::OnAuditWithAI()
         return;
     }
 
-    POINT cursorPos{};
-    std::wstring cursorArg;
-    if (GetCursorPos(&cursorPos))
-    {
-        cursorArg = std::format(L" --cursor {},{}", cursorPos.x, cursorPos.y);
-    }
-
+    HWND ownerHwnd = GetMainWindowHandle();
     const std::wstring arguments = std::format(
         L"--audit \"{}\"{}",
         auditPath->wstring(),
-        cursorArg);
+        BuildCompanionExtraArgs(ownerHwnd));
 
     ShellExecuteWrapper(
         companionPath->wstring(),
         arguments,
         L"open",
-        GetMainWindowHandle());
+        ownerHwnd);
 }
 
 void CWinDirStatModel::OnComputeHash()

@@ -4,8 +4,21 @@ namespace DiskAssistant.Services;
 
 public readonly record struct WindowPoint(double Left, double Top);
 
+public readonly record struct PixelRect(int Left, int Top, int Right, int Bottom)
+{
+    public int Width => Math.Max(0, Right - Left);
+    public int Height => Math.Max(0, Bottom - Top);
+}
+
+public sealed record DockedPanelLayout(
+    PixelRect OwnerTargetRect,
+    PixelRect PanelTargetRect,
+    bool ShouldResizeOwner);
+
 public static class WindowPlacementHelper
 {
+    public const int DefaultMinPanelWidth = 360;
+
     private const uint MonitorDefaultToNearest = 2;
 
     [StructLayout(LayoutKind.Sequential)]
@@ -116,5 +129,97 @@ public static class WindowPlacementHelper
         workWidth = 0;
         workHeight = 0;
         return false;
+    }
+
+    public static DockedPanelLayout ComputeDockedLayout(
+        PixelRect ownerRect,
+        PixelRect workArea,
+        int desiredPanelWidth,
+        int minOwnerWidth,
+        bool ownerWasMaximized,
+        int minPanelWidth = DefaultMinPanelWidth)
+    {
+        int safeWorkWidth = Math.Max(200, workArea.Width);
+        int safeWorkHeight = Math.Max(200, workArea.Height);
+        int clampedMinPanel = Math.Clamp(minPanelWidth, 240, safeWorkWidth / 2);
+        int maxPanelWidth = Math.Max(clampedMinPanel, (int)(safeWorkWidth * 0.45));
+        int panelWidth = Math.Clamp(desiredPanelWidth, clampedMinPanel, maxPanelWidth);
+        int safeMinOwnerWidth = Math.Clamp(minOwnerWidth, 320, Math.Max(320, safeWorkWidth - clampedMinPanel));
+
+        if (ownerWasMaximized)
+        {
+            int ownerWidth = Math.Max(safeMinOwnerWidth, safeWorkWidth - panelWidth);
+            if (ownerWidth + panelWidth > safeWorkWidth)
+            {
+                panelWidth = Math.Max(240, safeWorkWidth - ownerWidth);
+            }
+
+            int ownerRight = workArea.Left + ownerWidth;
+            return new DockedPanelLayout(
+                OwnerTargetRect: new PixelRect(workArea.Left, workArea.Top, ownerRight, workArea.Bottom),
+                PanelTargetRect: new PixelRect(ownerRight, workArea.Top, workArea.Right, workArea.Bottom),
+                ShouldResizeOwner: true);
+        }
+
+        int ownerTop = Math.Clamp(ownerRect.Top, workArea.Top, Math.Max(workArea.Top, workArea.Bottom - 200));
+        int ownerBottom = Math.Clamp(ownerRect.Bottom, ownerTop + 200, workArea.Bottom);
+        if (ownerBottom - ownerTop > safeWorkHeight)
+        {
+            ownerTop = workArea.Top;
+            ownerBottom = workArea.Bottom;
+        }
+
+        // If there's ample space on the right, snap without resizing WinDirStat.
+        if (ownerRect.Left >= workArea.Left &&
+            ownerRect.Right + panelWidth <= workArea.Right)
+        {
+            var panelRect = new PixelRect(
+                ownerRect.Right,
+                ownerTop,
+                ownerRect.Right + panelWidth,
+                ownerBottom);
+            return new DockedPanelLayout(
+                OwnerTargetRect: ownerRect,
+                PanelTargetRect: panelRect,
+                ShouldResizeOwner: false);
+        }
+
+        // Squish/shift owner so both fit side-by-side inside workArea.
+        int currentOwnerWidth = Math.Max(safeMinOwnerWidth, ownerRect.Width);
+        int targetOwnerLeft = Math.Clamp(ownerRect.Left, workArea.Left, Math.Max(workArea.Left, workArea.Right - safeMinOwnerWidth - clampedMinPanel));
+
+        int availableFromOwnerLeft = workArea.Right - targetOwnerLeft;
+        if (currentOwnerWidth + panelWidth > availableFromOwnerLeft)
+        {
+            // First try shifting owner left toward workArea.Left before shrinking its width too aggressively.
+            int desiredTotal = currentOwnerWidth + panelWidth;
+            if (desiredTotal <= safeWorkWidth)
+            {
+                targetOwnerLeft = Math.Max(workArea.Left, workArea.Right - desiredTotal);
+            }
+            else
+            {
+                targetOwnerLeft = workArea.Left;
+                int remainingForOwner = safeWorkWidth - panelWidth;
+                if (remainingForOwner >= safeMinOwnerWidth)
+                {
+                    currentOwnerWidth = remainingForOwner;
+                }
+                else
+                {
+                    currentOwnerWidth = safeMinOwnerWidth;
+                    panelWidth = Math.Max(240, safeWorkWidth - currentOwnerWidth);
+                }
+            }
+        }
+
+        int finalOwnerRight = targetOwnerLeft + currentOwnerWidth;
+        var squishedOwner = new PixelRect(targetOwnerLeft, ownerTop, finalOwnerRight, ownerBottom);
+        var dockedPanel = new PixelRect(finalOwnerRight, ownerTop, Math.Min(workArea.Right, finalOwnerRight + panelWidth), ownerBottom);
+
+        return new DockedPanelLayout(
+            OwnerTargetRect: squishedOwner,
+            PanelTargetRect: dockedPanel,
+            ShouldResizeOwner: true);
     }
 }

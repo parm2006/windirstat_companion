@@ -1,8 +1,10 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using System.IO.Compression;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.RegularExpressions;
 using DiskAssistant.Models;
 
 namespace DiskAssistant.Services;
@@ -17,7 +19,18 @@ public static class SafeFileActionExecutor
 
     private const int MaxByteEstimateFiles = 5000;
     private const int MaxCommandOutputChars = 4096;
+    private const int MaxPowerShellOutputChars = 12288;
     private static readonly TimeSpan CliCommandTimeout = TimeSpan.FromSeconds(120);
+
+    private static readonly Regex[] CatastrophicCommandPatterns =
+    [
+        new(@"\b(?:Format-Volume|Clear-Disk|Initialize-Disk|Remove-Partition|diskpart)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled),
+        new(@"\bbcdedit\b[^\r\n]*\/delete", RegexOptions.IgnoreCase | RegexOptions.Compiled),
+        new(@"\bcipher\s+\/w\s*:\s*[A-Za-z]:\\", RegexOptions.IgnoreCase | RegexOptions.Compiled),
+        new(@"\b(?:Remove-Item|ri|rm|rmdir|rd|del|erase)\b[^\r\n]*?(?:[""']?[A-Za-z]:\\(?:Windows|Program Files(?: \(x86\))?|System32|Users)?[""']?(?:\s|$|\\\*|\*))", RegexOptions.IgnoreCase | RegexOptions.Compiled),
+        new(@"\bformat\s+[A-Za-z]:", RegexOptions.IgnoreCase | RegexOptions.Compiled),
+        new(@"\bvssadmin\s+delete\s+shadows\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)
+    ];
 
     private static readonly HashSet<string> RootProtectedFileNames = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -140,6 +153,420 @@ public static class SafeFileActionExecutor
         }
 
         return false;
+    }
+
+    public static bool IsCatastrophicCommand(string? command)
+    {
+        if (string.IsNullOrWhiteSpace(command))
+        {
+            return true;
+        }
+
+        string trimmed = command.Trim();
+        foreach (Regex pattern in CatastrophicCommandPatterns)
+        {
+            if (pattern.IsMatch(trimmed))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public static async Task<FileActionExecutionResult> MoveOrRenameAsync(
+        string sourcePath,
+        string destinationPath,
+        CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        if (IsProtectedPath(sourcePath))
+        {
+            return new FileActionExecutionResult(false, $"Refused to move protected path: {sourcePath}", 0, 0, 1);
+        }
+
+        if (string.IsNullOrWhiteSpace(destinationPath) || IsProtectedPath(destinationPath))
+        {
+            return new FileActionExecutionResult(false, $"Refused protected or empty destination path: {destinationPath}", 0, 0, 1);
+        }
+
+        string fullSource;
+        string fullDest;
+        try
+        {
+            fullSource = TrimTrailingSeparators(Path.GetFullPath(sourcePath.Trim()));
+            fullDest = TrimTrailingSeparators(Path.GetFullPath(destinationPath.Trim()));
+        }
+        catch (Exception ex)
+        {
+            return new FileActionExecutionResult(false, $"Invalid path: {ex.Message}", 0, 0, 1);
+        }
+
+        if (string.Equals(fullSource, fullDest, StringComparison.OrdinalIgnoreCase))
+        {
+            return new FileActionExecutionResult(false, "Source and destination paths are identical.", 0, 0, 1);
+        }
+
+        if (!File.Exists(fullSource) && !Directory.Exists(fullSource))
+        {
+            return new FileActionExecutionResult(false, $"Source does not exist: {fullSource}", 0, 0, 1);
+        }
+
+        if (File.Exists(fullDest) || Directory.Exists(fullDest))
+        {
+            return new FileActionExecutionResult(false, $"Destination already exists: {fullDest}", 0, 0, 1);
+        }
+
+        return await Task.Run(() =>
+        {
+            ct.ThrowIfCancellationRequested();
+            try
+            {
+                string? destParent = Path.GetDirectoryName(fullDest);
+                if (!string.IsNullOrWhiteSpace(destParent) && !Directory.Exists(destParent))
+                {
+                    Directory.CreateDirectory(destParent);
+                }
+
+                if (File.Exists(fullSource))
+                {
+                    File.Move(fullSource, fullDest);
+                }
+                else
+                {
+                    try
+                    {
+                        Directory.Move(fullSource, fullDest);
+                    }
+                    catch (IOException)
+                    {
+                        // Cross-volume directory move fallback: copy then recycle original.
+                        CopyDirectoryRecursive(fullSource, fullDest, ct);
+                        (bool recycled, int err, _) = TryMoveSingleToRecycleBin(fullSource);
+                        if (!recycled)
+                        {
+                            return new FileActionExecutionResult(
+                                true,
+                                $"Copied \"{fullSource}\" to \"{fullDest}\" across volumes, but failed to move original to Recycle Bin (error 0x{err:X}).",
+                                0,
+                                1,
+                                0);
+                        }
+                    }
+                }
+
+                return new FileActionExecutionResult(true, $"Moved \"{fullSource}\" to \"{fullDest}\".", 0, 1, 0);
+            }
+            catch (Exception ex)
+            {
+                return new FileActionExecutionResult(false, $"Move failed: {ex.Message}", 0, 0, 1);
+            }
+        }, ct).ConfigureAwait(false);
+    }
+
+    public static async Task<FileActionExecutionResult> CompressToZipAsync(
+        string sourcePath,
+        string? zipPath,
+        bool recycleOriginal = false,
+        CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        if (IsProtectedPath(sourcePath))
+        {
+            return new FileActionExecutionResult(false, $"Refused to compress protected path: {sourcePath}", 0, 0, 1);
+        }
+
+        string fullSource;
+        string fullZip;
+        try
+        {
+            fullSource = TrimTrailingSeparators(Path.GetFullPath(sourcePath.Trim()));
+            fullZip = string.IsNullOrWhiteSpace(zipPath)
+                ? fullSource + ".zip"
+                : Path.GetFullPath(zipPath.Trim());
+        }
+        catch (Exception ex)
+        {
+            return new FileActionExecutionResult(false, $"Invalid path: {ex.Message}", 0, 0, 1);
+        }
+
+        if (IsProtectedPath(fullZip))
+        {
+            return new FileActionExecutionResult(false, $"Refused protected zip destination: {fullZip}", 0, 0, 1);
+        }
+
+        bool isFile = File.Exists(fullSource);
+        bool isDir = Directory.Exists(fullSource);
+        if (!isFile && !isDir)
+        {
+            return new FileActionExecutionResult(false, $"Source does not exist: {fullSource}", 0, 0, 1);
+        }
+
+        if (File.Exists(fullZip))
+        {
+            return new FileActionExecutionResult(false, $"Archive already exists: {fullZip}", 0, 0, 1);
+        }
+
+        return await Task.Run(() =>
+        {
+            ct.ThrowIfCancellationRequested();
+            try
+            {
+                string? zipParent = Path.GetDirectoryName(fullZip);
+                if (!string.IsNullOrWhiteSpace(zipParent) && !Directory.Exists(zipParent))
+                {
+                    Directory.CreateDirectory(zipParent);
+                }
+
+                ulong sourceBytes = EstimatePathBytes(fullSource, MaxByteEstimateFiles, ct);
+                if (isDir)
+                {
+                    ZipFile.CreateFromDirectory(fullSource, fullZip, CompressionLevel.Optimal, includeBaseDirectory: false);
+                }
+                else
+                {
+                    using ZipArchive archive = ZipFile.Open(fullZip, ZipArchiveMode.Create);
+                    archive.CreateEntryFromFile(fullSource, Path.GetFileName(fullSource), CompressionLevel.Optimal);
+                }
+
+                var zipInfo = new FileInfo(fullZip);
+                if (!zipInfo.Exists || zipInfo.Length <= 0)
+                {
+                    return new FileActionExecutionResult(false, "Archive creation did not produce a valid non-empty zip file.", 0, 0, 1);
+                }
+
+                ulong freedBytes = 0;
+                string suffix = string.Empty;
+                if (recycleOriginal)
+                {
+                    (bool recycled, int err, _) = TryMoveSingleToRecycleBin(fullSource);
+                    if (recycled)
+                    {
+                        freedBytes = sourceBytes > (ulong)zipInfo.Length ? sourceBytes - (ulong)zipInfo.Length : 0;
+                        suffix = " Original moved to Recycle Bin.";
+                    }
+                    else
+                    {
+                        suffix = $" Warning: original could not be moved to Recycle Bin (error 0x{err:X}).";
+                    }
+                }
+
+                return new FileActionExecutionResult(
+                    true,
+                    $"Created archive \"{fullZip}\" ({zipInfo.Length:N0} bytes).{suffix}",
+                    freedBytes,
+                    1,
+                    0);
+            }
+            catch (Exception ex)
+            {
+                return new FileActionExecutionResult(false, $"Compression failed: {ex.Message}", 0, 0, 1);
+            }
+        }, ct).ConfigureAwait(false);
+    }
+
+    public static FileActionExecutionResult CreateDirectorySafe(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path) || IsProtectedPath(path))
+        {
+            return new FileActionExecutionResult(false, $"Refused to create protected or empty directory: {path}", 0, 0, 1);
+        }
+
+        try
+        {
+            string fullPath = Path.GetFullPath(path.Trim());
+            if (Directory.Exists(fullPath))
+            {
+                return new FileActionExecutionResult(true, $"Directory already exists: {fullPath}", 0, 0, 0);
+            }
+
+            Directory.CreateDirectory(fullPath);
+            return new FileActionExecutionResult(true, $"Created directory \"{fullPath}\".", 0, 1, 0);
+        }
+        catch (Exception ex)
+        {
+            return new FileActionExecutionResult(false, $"Create directory failed: {ex.Message}", 0, 0, 1);
+        }
+    }
+
+    public static async Task<FileActionExecutionResult> RunPowerShellAsync(
+        string command,
+        string? workingDirectory = null,
+        bool elevated = false,
+        int timeoutSeconds = 120,
+        CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        if (string.IsNullOrWhiteSpace(command))
+        {
+            return new FileActionExecutionResult(false, "PowerShell command cannot be empty.", 0, 0, 1);
+        }
+
+        if (IsCatastrophicCommand(command))
+        {
+            return new FileActionExecutionResult(
+                false,
+                "Blocked catastrophic command (destructive OS/disk wipe patterns are never permitted).",
+                0,
+                0,
+                1);
+        }
+
+        int clampedTimeout = Math.Clamp(timeoutSeconds, 5, 300);
+        string encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(command));
+        string args = $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand {encoded}";
+
+        string? validWorkingDir = !string.IsNullOrWhiteSpace(workingDirectory) && Directory.Exists(workingDirectory)
+            ? Path.GetFullPath(workingDirectory)
+            : null;
+
+        if (elevated)
+        {
+            try
+            {
+                var elevatedInfo = new ProcessStartInfo
+                {
+                    FileName = "powershell.exe",
+                    Arguments = args,
+                    UseShellExecute = true,
+                    Verb = "runas",
+                    WorkingDirectory = validWorkingDir ?? Environment.SystemDirectory
+                };
+                using Process? elevatedProc = Process.Start(elevatedInfo);
+                if (elevatedProc is null)
+                {
+                    return new FileActionExecutionResult(false, "Failed to start elevated PowerShell.", 0, 0, 1);
+                }
+
+                using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                timeoutCts.CancelAfter(TimeSpan.FromSeconds(clampedTimeout));
+                await elevatedProc.WaitForExitAsync(timeoutCts.Token).ConfigureAwait(false);
+                bool ok = elevatedProc.ExitCode == 0;
+                return new FileActionExecutionResult(
+                    ok,
+                    ok ? "Elevated PowerShell command completed (exit 0)." : $"Elevated PowerShell exited with code {elevatedProc.ExitCode}.",
+                    0,
+                    ok ? 1 : 0,
+                    0);
+            }
+            catch (Win32Exception ex)
+            {
+                return new FileActionExecutionResult(false, $"Elevated PowerShell canceled or failed: {ex.Message}", 0, 0, 1);
+            }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+            {
+                return new FileActionExecutionResult(false, $"Elevated PowerShell timed out after {clampedTimeout}s.", 0, 0, 1);
+            }
+        }
+
+        var startInfo = new ProcessStartInfo
+        {
+            FileName = "powershell.exe",
+            Arguments = args,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true
+        };
+        if (validWorkingDir is not null)
+        {
+            startInfo.WorkingDirectory = validWorkingDir;
+        }
+
+        Process? process;
+        try
+        {
+            process = Process.Start(startInfo);
+        }
+        catch (Exception ex)
+        {
+            return new FileActionExecutionResult(false, $"Could not start PowerShell: {ex.Message}", 0, 0, 1);
+        }
+
+        if (process is null)
+        {
+            return new FileActionExecutionResult(false, "Failed to start PowerShell.", 0, 0, 1);
+        }
+
+        using (process)
+        using (var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct))
+        {
+            timeoutCts.CancelAfter(TimeSpan.FromSeconds(clampedTimeout));
+
+            Task<string> stdoutTask = ReadCappedStreamAsync(process.StandardOutput, MaxPowerShellOutputChars, timeoutCts.Token);
+            Task<string> stderrTask = ReadCappedStreamAsync(process.StandardError, MaxPowerShellOutputChars, timeoutCts.Token);
+
+            try
+            {
+                await process.WaitForExitAsync(timeoutCts.Token).ConfigureAwait(false);
+                await Task.WhenAll(stdoutTask, stderrTask).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+            {
+                TryKillProcessTree(process);
+                string? partial = CombineAndCapOutput(
+                    stdoutTask.IsCompletedSuccessfully ? stdoutTask.Result : string.Empty,
+                    stderrTask.IsCompletedSuccessfully ? stderrTask.Result : string.Empty,
+                    MaxPowerShellOutputChars);
+                return new FileActionExecutionResult(
+                    false,
+                    $"PowerShell command timed out after {clampedTimeout} seconds.",
+                    0,
+                    0,
+                    1,
+                    partial);
+            }
+            catch (OperationCanceledException)
+            {
+                TryKillProcessTree(process);
+                throw;
+            }
+
+            string? combined = CombineAndCapOutput(stdoutTask.Result, stderrTask.Result, MaxPowerShellOutputChars);
+            bool success = process.ExitCode == 0;
+            return new FileActionExecutionResult(
+                success,
+                success ? "PowerShell command succeeded (exit 0)." : $"PowerShell exited with code {process.ExitCode}.",
+                0,
+                success ? 1 : 0,
+                success ? 0 : 1,
+                combined);
+        }
+    }
+
+    public static (ulong SizeBytes, ulong ItemCount) QueryRecycleBin(string? rootPath = null)
+    {
+        var info = new SHQUERYRBINFO { cbSize = Marshal.SizeOf<SHQUERYRBINFO>() };
+        int hr = SHQueryRecycleBin(rootPath, ref info);
+        if (hr != 0)
+        {
+            return (0, 0);
+        }
+
+        return ((ulong)Math.Max(0L, info.i64Size), (ulong)Math.Max(0L, info.i64NumItems));
+    }
+
+    private static void CopyDirectoryRecursive(string sourceDir, string destDir, CancellationToken ct)
+    {
+        Directory.CreateDirectory(destDir);
+        foreach (string file in Directory.EnumerateFiles(sourceDir))
+        {
+            ct.ThrowIfCancellationRequested();
+            File.Copy(file, Path.Combine(destDir, Path.GetFileName(file)), overwrite: false);
+        }
+
+        foreach (string subDir in Directory.EnumerateDirectories(sourceDir))
+        {
+            ct.ThrowIfCancellationRequested();
+            var dirInfo = new DirectoryInfo(subDir);
+            if (!dirInfo.Attributes.HasFlag(FileAttributes.ReparsePoint))
+            {
+                CopyDirectoryRecursive(subDir, Path.Combine(destDir, dirInfo.Name), ct);
+            }
+        }
     }
 
     public static Task<FileActionExecutionResult> ExecuteAsync(
@@ -694,7 +1121,7 @@ public static class SafeFileActionExecutor
         return sb.ToString();
     }
 
-    private static string? CombineAndCapOutput(string stdout, string stderr)
+    private static string? CombineAndCapOutput(string stdout, string stderr, int maxChars = MaxCommandOutputChars)
     {
         string combined = string.IsNullOrWhiteSpace(stderr)
             ? stdout.Trim()
@@ -707,13 +1134,13 @@ public static class SafeFileActionExecutor
             return null;
         }
 
-        if (combined.Length <= MaxCommandOutputChars)
+        if (combined.Length <= maxChars)
         {
             return combined;
         }
 
         const string suffix = "\n... (output truncated)";
-        int keepLength = Math.Max(0, MaxCommandOutputChars - suffix.Length);
+        int keepLength = Math.Max(0, maxChars - suffix.Length);
         return string.Concat(combined.AsSpan(0, keepLength), suffix);
     }
 
@@ -785,6 +1212,17 @@ public static class SafeFileActionExecutor
 
     [DllImport("shell32.dll", CharSet = CharSet.Unicode, EntryPoint = "SHFileOperationW")]
     private static extern int SHFileOperation(ref SHFILEOPSTRUCT lpFileOp);
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode, EntryPoint = "SHQueryRecycleBinW")]
+    private static extern int SHQueryRecycleBin(string? pszRootPath, ref SHQUERYRBINFO pSHQueryRBInfo);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct SHQUERYRBINFO
+    {
+        public int cbSize;
+        public long i64Size;
+        public long i64NumItems;
+    }
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     private struct SHFILEOPSTRUCT

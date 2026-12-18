@@ -2,16 +2,17 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="WinDirStat AI Companion"
-        Width="520"
-        Height="660"
-        MinWidth="440"
-        MinHeight="480"
+        Width="460"
+        Height="820"
+        MinWidth="380"
+        MinHeight="520"
         WindowStartupLocation="CenterScreen"
         Background="#18181B"
         Foreground="#ECECEF"
         FontFamily="Segoe UI"
         FontSize="12"
         UseLayoutRounding="True"
+        SizeChanged="MainWindow_SizeChanged"
         PreviewKeyDown="Window_PreviewKeyDown">
 
     <Window.Resources>
@@ -87,6 +88,44 @@
                                 <Setter TargetName="Bd" Property="BorderBrush" Value="#3B5170"/>
                                 <Setter Property="Foreground" Value="#79B8FF"/>
                             </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="AutoRunToggleStyle" TargetType="ToggleButton">
+            <Setter Property="Background" Value="#18181D"/>
+            <Setter Property="Foreground" Value="#9B9BA3"/>
+            <Setter Property="BorderBrush" Value="#2A2A32"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,3"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#42424C"/>
+                                <Setter Property="Foreground" Value="#ECECEF"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#2D2212"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#8A6120"/>
+                                <Setter Property="Foreground" Value="#F0B85B"/>
+                            </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -154,6 +193,36 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="#3879F0"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DangerButtonStyle" TargetType="Button" BasedOn="{StaticResource SubtleButtonStyle}">
+            <Setter Property="Background" Value="#3A1A1D"/>
+            <Setter Property="BorderBrush" Value="#7A2D34"/>
+            <Setter Property="Foreground" Value="#FF9BA3"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#4D2226"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#A33E47"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.45"/>
@@ -345,24 +414,24 @@
                 Background="{StaticResource HeaderBg}"
                 BorderBrush="{StaticResource BorderBrushSubtle}"
                 BorderThickness="0,0,0,1"
-                Padding="14,10">
+                Padding="12,8">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                <StackPanel Grid.Column="0" Margin="0,0,8,0" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock x:Name="ItemTitleText"
-                                   Text="Inspecting..."
-                                   FontSize="13.5"
+                                   Text="Disk Agent"
+                                   FontSize="13"
                                    FontWeight="SemiBold"
                                    Foreground="{StaticResource TextPrimary}"
                                    TextTrimming="CharacterEllipsis"
-                                   MaxWidth="150"/>
+                                   MaxWidth="135"/>
                         <Border x:Name="ItemBadgeBorder"
-                                Margin="6,0,0,0"
+                                Margin="5,0,0,0"
                                 Padding="5,1"
                                 CornerRadius="3"
                                 Background="#242429"
@@ -375,7 +444,7 @@
                                        Foreground="{StaticResource TextSecondary}"/>
                         </Border>
                         <Border x:Name="FreedBadgeBorder"
-                                Margin="6,0,0,0"
+                                Margin="5,0,0,0"
                                 Padding="5,1"
                                 CornerRadius="3"
                                 Background="#142419"
@@ -390,7 +459,7 @@
                     </StackPanel>
                     <TextBlock x:Name="ItemStatsText"
                                Text=""
-                               FontSize="11.5"
+                               FontSize="11"
                                FontFamily="Cascadia Mono, Consolas, Courier New"
                                Foreground="{StaticResource TextSecondary}"
                                Margin="0,2,0,0"
@@ -416,23 +485,23 @@
                     <Button x:Name="HistoryButton"
                             Style="{StaticResource IconButtonStyle}"
                             Click="HistoryButton_Click"
-                            Margin="0,0,4,0"
+                            Margin="0,0,3,0"
                             ToolTip="Chat history">
                         <Path Data="M8,4 V8.2 L10.8,9.8 M2.4,8 A5.6,5.6 0 1 1 4,12"
                               Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                               StrokeThickness="1.3"
                               StrokeStartLineCap="Round"
                               StrokeEndLineCap="Round"
-                              Width="13"
-                              Height="13"
+                              Width="12.5"
+                              Height="12.5"
                               Stretch="Uniform"/>
                     </Button>
 
                     <Button x:Name="ProviderPillButton"
                             Style="{StaticResource SubtleButtonStyle}"
                             Click="ProviderPillButton_Click"
-                            Padding="8,4"
-                            Margin="0,0,4,0"
+                            Padding="7,3"
+                            Margin="0,0,3,0"
                             ToolTip="AI Provider &amp; Privacy Settings">
                         <StackPanel Orientation="Horizontal">
                             <Ellipse x:Name="ProviderDot"
@@ -440,29 +509,45 @@
                                      Height="6"
                                      Fill="#3FB950"
                                      VerticalAlignment="Center"
-                                     Margin="0,0,6,0"/>
+                                     Margin="0,0,5,0"/>
                             <TextBlock x:Name="ProviderLabelText"
                                        Text="Local · qwen3:1.7b"
-                                       FontSize="11"
+                                       FontSize="10.5"
                                        FontFamily="Cascadia Mono, Consolas, Courier New"
                                        Foreground="#C8C8D0"
-                                       MaxWidth="135"
+                                       MaxWidth="105"
                                        TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </Button>
+
+                    <ToggleButton x:Name="DockButton"
+                                  Style="{StaticResource PinToggleStyle}"
+                                  IsChecked="True"
+                                  Checked="DockButton_Changed"
+                                  Unchecked="DockButton_Changed"
+                                  Margin="0,0,2,0"
+                                  ToolTip="Dock side-by-side with WinDirStat (auto-squishes and tracks window)">
+                        <Path Data="M2,3 H14 V13 H2 Z M10,3 V13"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
+                              StrokeThickness="1.3"
+                              StrokeLineJoin="Round"
+                              Width="13"
+                              Height="13"
+                              Stretch="Uniform"/>
+                    </ToggleButton>
 
                     <ToggleButton x:Name="PinButton"
                                   Style="{StaticResource PinToggleStyle}"
                                   Checked="PinButton_Changed"
                                   Unchecked="PinButton_Changed"
                                   Margin="0,0,2,0"
-                                  ToolTip="Pin window open (keeps on top and disables Esc close)">
+                                  ToolTip="Keep on top and disable Esc close">
                         <Path Data="M9.5,2.5 L13.5,6.5 L11.5,8.5 L10.5,11.5 L8.5,9.5 L4.5,13.5 L6.5,9.5 L4.5,7.5 L7.5,6.5 Z"
                               Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
                               StrokeThickness="1.3"
                               StrokeLineJoin="Round"
-                              Width="13"
-                              Height="13"
+                              Width="12.5"
+                              Height="12.5"
                               Stretch="Uniform"/>
                     </ToggleButton>
 
@@ -475,8 +560,8 @@
                               StrokeThickness="1.3"
                               StrokeStartLineCap="Round"
                               StrokeEndLineCap="Round"
-                              Width="13"
-                              Height="13"
+                              Width="12.5"
+                              Height="12.5"
                               Stretch="Uniform"/>
                     </Button>
                 </StackPanel>
@@ -485,7 +570,7 @@
 
         <!-- Main View Area -->
         <Grid Grid.Row="1">
-            <!-- 1. Single Item Analysis View -->
+            <!-- 1. Agent Side-Panel View (Single Item / General Agent) -->
             <Grid x:Name="SingleItemView">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -503,7 +588,7 @@
                         Background="#1D222B"
                         BorderBrush="#2E3847"
                         BorderThickness="0,0,0,1"
-                        Padding="14,10"
+                        Padding="12,9"
                         Visibility="Collapsed">
                     <StackPanel>
                         <TextBlock x:Name="ConsentTitleText"
@@ -529,45 +614,14 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Path Bar -->
-                <Border Grid.Row="1"
-                        Background="{StaticResource RecessedBg}"
-                        BorderBrush="{StaticResource BorderBrushHairline}"
-                        BorderThickness="0,0,0,1"
-                        Padding="14,7">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBox x:Name="SelectedPathText"
-                                 Grid.Column="0"
-                                 IsReadOnly="True"
-                                 BorderThickness="0"
-                                 Background="Transparent"
-                                 Foreground="#B4B4BC"
-                                 FontFamily="Cascadia Mono, Consolas, Courier New"
-                                 FontSize="11.5"
-                                 VerticalContentAlignment="Center"
-                                 Margin="0,0,8,0"/>
-                        <Button x:Name="CopyPathButton"
-                                Grid.Column="1"
-                                Content="Copy"
-                                Style="{StaticResource SubtleButtonStyle}"
-                                Padding="8,2"
-                                FontSize="11"
-                                Click="CopyPathButton_Click"/>
-                    </Grid>
-                </Border>
-
-                <!-- Verdict Strip (Neutral 1px border + 3px left semantic accent bar + Primary & Confirm Action Buttons) -->
+                <!-- Compact Collapsible Context Card (~54px collapsed, leaving 75%+ for Chat) -->
                 <Border x:Name="VerdictStripBorder"
-                        Grid.Row="2"
-                        Margin="14,12,14,0"
+                        Grid.Row="1"
+                        Margin="12,8,12,0"
                         Background="#1E1E23"
                         BorderBrush="#2A2A30"
                         BorderThickness="1"
-                        CornerRadius="4"
+                        CornerRadius="5"
                         Padding="0">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -579,18 +633,19 @@
                         <Border x:Name="VerdictAccentBar"
                                 Grid.Column="0"
                                 Background="#8B8B94"
-                                CornerRadius="3,0,0,3"/>
+                                CornerRadius="4,0,0,4"/>
 
-                        <StackPanel Grid.Column="1" Margin="11,9,8,9" VerticalAlignment="Center">
+                        <StackPanel Grid.Column="1" Margin="10,7,8,7" VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <Ellipse x:Name="VerdictDot"
                                          Width="6"
                                          Height="6"
                                          Fill="#8B8B94"
                                          VerticalAlignment="Center"
-                                         Margin="0,0,7,0"/>
+                                         Margin="0,0,6,0"/>
                                 <TextBlock x:Name="VerdictTitleText"
                                            Text="Analyzing..."
+                                           FontSize="12"
                                            FontWeight="SemiBold"
                                            Foreground="{StaticResource TextPrimary}"/>
                             </StackPanel>
@@ -598,32 +653,159 @@
                                        Text="Collecting filesystem metadata..."
                                        FontSize="11"
                                        Foreground="{StaticResource TextSecondary}"
-                                       TextWrapping="Wrap"
-                                       Margin="0,3,0,0"/>
+                                       TextTrimming="CharacterEllipsis"
+                                       Margin="0,2,0,0"/>
                         </StackPanel>
 
-                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
                             <Button x:Name="ConfirmActionButton"
                                     Content="Clean"
                                     Style="{StaticResource SuccessActionButtonStyle}"
-                                    Margin="0,0,6,0"
+                                    Padding="8,3"
+                                    FontSize="11"
+                                    Margin="0,0,4,0"
                                     Click="ConfirmActionButton_Click"
                                     Visibility="Collapsed"/>
                             <Button x:Name="SafeActionButton"
-                                    Content="Open in Explorer"
+                                    Content="Explorer"
                                     Style="{StaticResource SubtleButtonStyle}"
+                                    Padding="8,3"
+                                    FontSize="11"
+                                    Margin="0,0,4,0"
                                     Click="SafeActionButton_Click"
                                     Visibility="Collapsed"/>
+                            <ToggleButton x:Name="ContextDetailsToggle"
+                                          Style="{StaticResource PinToggleStyle}"
+                                          Padding="6,3"
+                                          Checked="ContextDetailsToggle_Changed"
+                                          Unchecked="ContextDetailsToggle_Changed"
+                                          ToolTip="Show/hide full path, summary, and metadata">
+                                <TextBlock x:Name="ContextDetailsToggleLabel"
+                                           Text="Details ▾"
+                                           FontSize="11"/>
+                            </ToggleButton>
                         </StackPanel>
                     </Grid>
                 </Border>
 
-                <!-- Inline Confirmation Strip before executing mutating / command action -->
+                <!-- Collapsible Context Details Drawer -->
+                <Border x:Name="ContextDetailsPanel"
+                        Grid.Row="2"
+                        Margin="12,6,12,0"
+                        Background="#151519"
+                        BorderBrush="#26262C"
+                        BorderThickness="1"
+                        CornerRadius="5"
+                        Padding="10,8"
+                        Visibility="Collapsed">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="SelectedPathText"
+                                     Grid.Column="0"
+                                     IsReadOnly="True"
+                                     BorderThickness="0"
+                                     Background="Transparent"
+                                     Foreground="#B4B4BC"
+                                     FontFamily="Cascadia Mono, Consolas, Courier New"
+                                     FontSize="11"
+                                     VerticalContentAlignment="Center"
+                                     Margin="0,0,6,0"/>
+                            <Button x:Name="CopyPathButton"
+                                    Grid.Column="1"
+                                    Content="Copy"
+                                    Style="{StaticResource SubtleButtonStyle}"
+                                    Padding="7,2"
+                                    FontSize="10.5"
+                                    Click="CopyPathButton_Click"/>
+                        </Grid>
+
+                        <TextBlock x:Name="SummaryText"
+                                   Text="Inspecting selected item..."
+                                   FontSize="11.8"
+                                   LineHeight="17.5"
+                                   Foreground="#D4D4D8"
+                                   TextWrapping="Wrap"/>
+
+                        <Border Margin="0,8,0,0"
+                                Padding="0,8,0,0"
+                                BorderBrush="{StaticResource BorderBrushHairline}"
+                                BorderThickness="0,1,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="4"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <Grid Grid.Row="0" Grid.Column="0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Source" FontSize="11" Foreground="{StaticResource TextMuted}" Margin="0,0,6,0"/>
+                                    <TextBlock x:Name="MetaSourceText" Grid.Column="1" HorizontalAlignment="Right" FontSize="11" Foreground="#B4B4BC" TextTrimming="CharacterEllipsis"/>
+                                </Grid>
+
+                                <Grid Grid.Row="0" Grid.Column="2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Modified" FontSize="11" Foreground="{StaticResource TextMuted}" Margin="0,0,6,0"/>
+                                    <TextBlock x:Name="MetaModifiedText" Grid.Column="1" HorizontalAlignment="Right" FontSize="11" FontFamily="Cascadia Mono, Consolas, Courier New" Foreground="#B4B4BC" TextTrimming="CharacterEllipsis"/>
+                                </Grid>
+
+                                <Grid Grid.Row="2" Grid.Column="0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Match" FontSize="11" Foreground="{StaticResource TextMuted}" Margin="0,0,6,0"/>
+                                    <TextBlock x:Name="MetaMatchText" Grid.Column="1" HorizontalAlignment="Right" FontSize="11" Foreground="#B4B4BC" TextTrimming="CharacterEllipsis"/>
+                                </Grid>
+
+                                <Grid Grid.Row="2" Grid.Column="2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Ceiling" FontSize="11" Foreground="{StaticResource TextMuted}" Margin="0,0,6,0"/>
+                                    <TextBlock x:Name="MetaCeilingText" Grid.Column="1" HorizontalAlignment="Right" FontSize="11" FontFamily="Cascadia Mono, Consolas, Courier New" Foreground="#B4B4BC" TextTrimming="CharacterEllipsis"/>
+                                </Grid>
+                            </Grid>
+                        </Border>
+
+                        <Expander x:Name="DetailsExpander"
+                                  Header="Evidence &amp; notes"
+                                  Margin="0,8,0,0"
+                                  Foreground="{StaticResource TextSecondary}"
+                                  FontSize="11"
+                                  IsExpanded="False">
+                            <TextBlock x:Name="DetailsText"
+                                       Margin="0,5,0,0"
+                                       FontSize="11"
+                                       LineHeight="16"
+                                       Foreground="#A8A8B2"
+                                       TextWrapping="Wrap"/>
+                        </Expander>
+                    </StackPanel>
+                </Border>
+
+                <!-- Inline Confirmation Strip before executing quick-action from header -->
                 <Border x:Name="ConfirmExecuteBanner"
                         Grid.Row="3"
-                        Margin="14,7,14,0"
+                        Margin="12,6,12,0"
                         Padding="10,8"
-                        CornerRadius="4"
+                        CornerRadius="5"
                         Background="#1C221E"
                         BorderBrush="#2E5E3E"
                         BorderThickness="1"
@@ -658,7 +840,7 @@
                 <!-- Quiet Inline Action Toast -->
                 <Border x:Name="ActionFeedbackBanner"
                         Grid.Row="4"
-                        Margin="14,7,14,0"
+                        Margin="12,6,12,0"
                         Padding="9,5"
                         CornerRadius="4"
                         Background="#141A16"
@@ -672,134 +854,119 @@
                                TextWrapping="Wrap"/>
                 </Border>
 
-                <!-- Scrollable Explanation, Metadata Grid & Chat History -->
+                <!-- Scrollable Agent Chat Stream (Dominant Surface) -->
                 <ScrollViewer x:Name="ConversationScrollViewer"
                               Grid.Row="5"
                               VerticalScrollBarVisibility="Auto"
-                              Padding="14,10,14,8">
+                              ScrollChanged="ConversationScrollViewer_ScrollChanged"
+                              Padding="12,10,12,8">
                     <StackPanel>
-                        <TextBlock x:Name="SummaryText"
-                                   Text="Inspecting selected item..."
-                                   FontSize="12.5"
-                                   LineHeight="19"
-                                   Foreground="#D4D4D8"
-                                   TextWrapping="Wrap"/>
-
-                        <!-- 2-Column Factual Metadata Grid -->
-                        <Border Margin="0,12,0,0"
-                                Padding="0,10,0,0"
-                                BorderBrush="{StaticResource BorderBrushHairline}"
-                                BorderThickness="0,1,0,0">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="14"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="6"/>
-                                    <RowDefinition Height="Auto"/>
-                                </Grid.RowDefinitions>
-
-                                <Grid Grid.Row="0" Grid.Column="0">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="Source" FontSize="11.5" Foreground="{StaticResource TextMuted}" Margin="0,0,8,0"/>
-                                    <TextBlock x:Name="MetaSourceText" Grid.Column="1" HorizontalAlignment="Right" FontSize="11.5" Foreground="#B4B4BC" TextTrimming="CharacterEllipsis"/>
-                                </Grid>
-
-                                <Grid Grid.Row="0" Grid.Column="2">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="Modified" FontSize="11.5" Foreground="{StaticResource TextMuted}" Margin="0,0,8,0"/>
-                                    <TextBlock x:Name="MetaModifiedText" Grid.Column="1" HorizontalAlignment="Right" FontSize="11.5" FontFamily="Cascadia Mono, Consolas, Courier New" Foreground="#B4B4BC" TextTrimming="CharacterEllipsis"/>
-                                </Grid>
-
-                                <Grid Grid.Row="2" Grid.Column="0">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="Match" FontSize="11.5" Foreground="{StaticResource TextMuted}" Margin="0,0,8,0"/>
-                                    <TextBlock x:Name="MetaMatchText" Grid.Column="1" HorizontalAlignment="Right" FontSize="11.5" Foreground="#B4B4BC" TextTrimming="CharacterEllipsis"/>
-                                </Grid>
-
-                                <Grid Grid.Row="2" Grid.Column="2">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="Ceiling" FontSize="11.5" Foreground="{StaticResource TextMuted}" Margin="0,0,8,0"/>
-                                    <TextBlock x:Name="MetaCeilingText" Grid.Column="1" HorizontalAlignment="Right" FontSize="11.5" FontFamily="Cascadia Mono, Consolas, Courier New" Foreground="#B4B4BC" TextTrimming="CharacterEllipsis"/>
-                                </Grid>
-                            </Grid>
+                        <Border x:Name="ChatWelcomeCard"
+                                Background="#1C1C21"
+                                BorderBrush="#282830"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                Padding="11,9"
+                                Margin="0,0,0,8">
+                            <StackPanel>
+                                <TextBlock x:Name="WelcomeSummaryText"
+                                           Text="Ask anything about the selected folder, find bloat or duplicates, clean safely to the Recycle Bin, or run PowerShell tasks."
+                                           FontSize="12"
+                                           LineHeight="18"
+                                           Foreground="#D4D4DC"
+                                           TextWrapping="Wrap"/>
+                                <TextBlock Text="Read-only inspection runs automatically · File edits &amp; commands ask for approval unless Auto-run is enabled."
+                                           FontSize="10.8"
+                                           Foreground="{StaticResource TextMuted}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,5,0,0"/>
+                            </StackPanel>
                         </Border>
 
-                        <!-- Collapsible Details / Evidence -->
-                        <Expander x:Name="DetailsExpander"
-                                  Header="Details &amp; evidence"
-                                  Margin="0,10,0,0"
-                                  Foreground="{StaticResource TextSecondary}"
-                                  FontSize="11.5"
-                                  IsExpanded="False">
-                            <TextBlock x:Name="DetailsText"
-                                       Margin="0,6,0,0"
-                                       FontSize="11.5"
-                                       LineHeight="17"
-                                       Foreground="#A8A8B2"
-                                       TextWrapping="Wrap"/>
-                        </Expander>
-
-                        <!-- Follow-Up Chat Thread -->
                         <StackPanel x:Name="ChatHistoryPanel"
-                                    Margin="0,10,0,0"
                                     Visibility="Collapsed"/>
                     </StackPanel>
                 </ScrollViewer>
 
-                <!-- Quick-Prompt Chips + Follow-Up Chat Input -->
-                <StackPanel Grid.Row="6" Margin="14,2,14,10">
+                <!-- Quick-Prompt Chips + Multi-Line Agent Composer -->
+                <StackPanel Grid.Row="6" Margin="12,2,12,8">
                     <WrapPanel x:Name="QuickChipsPanel" Margin="0,0,0,4">
-                        <Button x:Name="ChipSafeDelete" Content="Safe to delete?" Style="{StaticResource ChipButtonStyle}" Click="QuickChip_Click" Tag="Safe to delete?"/>
-                        <Button x:Name="ChipBiggestFiles" Content="Biggest files inside" Style="{StaticResource ChipButtonStyle}" Click="ChipBiggestFiles_Click"/>
-                        <Button x:Name="ChipCleanSafely" Content="How to clean safely?" Style="{StaticResource ChipButtonStyle}" Click="QuickChip_Click" Tag="How can I clean this up safely?"/>
-                        <Button x:Name="ChipComparePrev" Content="Compare with previous" Style="{StaticResource ChipButtonStyle}" Click="QuickChip_Click" Tag="Compare this item with the previously inspected item." Visibility="Collapsed"/>
+                        <Button x:Name="ChipSafeDelete" Content="Safe to clean?" Style="{StaticResource ChipButtonStyle}" Click="QuickChip_Click" Tag="Is this safe to clean or delete? Inspect it and explain clearly."/>
+                        <Button x:Name="ChipBiggestFiles" Content="Biggest inside" Style="{StaticResource ChipButtonStyle}" Click="ChipBiggestFiles_Click"/>
+                        <Button x:Name="ChipFindDuplicates" Content="Find duplicates" Style="{StaticResource ChipButtonStyle}" Click="QuickChip_Click" Tag="Find duplicate files inside the current focus path and show how much space can be reclaimed."/>
+                        <Button x:Name="ChipCleanSafely" Content="Cleanup plan" Style="{StaticResource ChipButtonStyle}" Click="QuickChip_Click" Tag="Inspect the current focus path and propose a safe cleanup plan."/>
+                        <Button x:Name="ChipComparePrev" Content="Compare previous" Style="{StaticResource ChipButtonStyle}" Click="QuickChip_Click" Tag="Compare this item with the previously inspected item." Visibility="Collapsed"/>
                     </WrapPanel>
 
                     <Border Background="{StaticResource RecessedBg}"
                             BorderBrush="{StaticResource BorderBrushSubtle}"
                             BorderThickness="1"
-                            CornerRadius="4"
-                            Padding="8,4">
+                            CornerRadius="6"
+                            Padding="9,7,9,6">
                         <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBox x:Name="ChatInput"
-                                     Grid.Column="0"
-                                     Background="Transparent"
-                                     BorderThickness="0"
-                                     Foreground="{StaticResource TextPrimary}"
-                                     CaretBrush="White"
-                                     FontSize="12"
-                                     VerticalContentAlignment="Center"
-                                     IsEnabled="False"
-                                     PreviewKeyDown="ChatInput_PreviewKeyDown"
-                                     ToolTip="Ask a follow-up question and press Enter"/>
-                            <Button x:Name="SendButton"
-                                    Grid.Column="1"
-                                    Content="↵"
-                                    Style="{StaticResource SubtleButtonStyle}"
-                                    Padding="8,2"
-                                    FontFamily="Cascadia Mono, Consolas, Courier New"
-                                    IsEnabled="False"
-                                    Click="SendButton_Click"/>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0">
+                                <TextBlock x:Name="ChatInputPlaceholder"
+                                           Text="Ask anything or tell the agent what to do... (Shift+Enter for newline)"
+                                           FontSize="12"
+                                           Foreground="#64646E"
+                                           IsHitTestVisible="False"
+                                           VerticalAlignment="Top"
+                                           Margin="2,1,0,0"
+                                           TextTrimming="CharacterEllipsis"/>
+                                <TextBox x:Name="ChatInput"
+                                         Background="Transparent"
+                                         BorderThickness="0"
+                                         Foreground="{StaticResource TextPrimary}"
+                                         CaretBrush="White"
+                                         FontSize="12.2"
+                                         TextWrapping="Wrap"
+                                         AcceptsReturn="False"
+                                         MinHeight="24"
+                                         MaxHeight="110"
+                                         VerticalScrollBarVisibility="Auto"
+                                         IsEnabled="False"
+                                         TextChanged="ChatInput_TextChanged"
+                                         PreviewKeyDown="ChatInput_PreviewKeyDown"/>
+                            </Grid>
+
+                            <Grid Grid.Row="1" Margin="0,6,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <ToggleButton x:Name="AutoRunToggle"
+                                              Grid.Column="0"
+                                              Style="{StaticResource AutoRunToggleStyle}"
+                                              Checked="AutoRunToggle_Changed"
+                                              Unchecked="AutoRunToggle_Changed"
+                                              ToolTip="When ON, file actions and non-catastrophic PowerShell commands run without prompting. Catastrophic OS wipes remain blocked.">
+                                    <TextBlock x:Name="AutoRunToggleLabel" Text="Ask before changes"/>
+                                </ToggleButton>
+
+                                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                    <Button x:Name="StopButton"
+                                            Content="Stop"
+                                            Style="{StaticResource DangerButtonStyle}"
+                                            Padding="10,3"
+                                            Margin="0,0,6,0"
+                                            Visibility="Collapsed"
+                                            Click="StopButton_Click"/>
+                                    <Button x:Name="SendButton"
+                                            Content="Send ↵"
+                                            Style="{StaticResource PrimaryButtonStyle}"
+                                            Padding="11,3"
+                                            FontSize="11.5"
+                                            IsEnabled="False"
+                                            Click="SendButton_Click"/>
+                                </StackPanel>
+                            </Grid>
                         </Grid>
                     </Border>
                 </StackPanel>
@@ -816,11 +983,11 @@
                 </Grid.RowDefinitions>
 
                 <Border Grid.Row="0"
-                        Margin="14,12,14,0"
+                        Margin="12,10,12,0"
                         Background="#1E1E23"
                         BorderBrush="#2A2A30"
                         BorderThickness="1"
-                        CornerRadius="4"
+                        CornerRadius="5"
                         Padding="0">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -828,22 +995,22 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <Border Grid.Column="0" Background="#3FB950" CornerRadius="3,0,0,3"/>
-                        <StackPanel Grid.Column="1" Margin="11,10,8,10">
+                        <Border Grid.Column="0" Background="#3FB950" CornerRadius="4,0,0,4"/>
+                        <StackPanel Grid.Column="1" Margin="10,8,8,8">
                             <TextBlock x:Name="AuditRecoverableText"
                                        Text="Estimated recoverable: 0 B"
-                                       FontSize="13"
+                                       FontSize="12.5"
                                        FontWeight="SemiBold"
                                        Foreground="#3FB950"/>
                             <TextBlock x:Name="AuditSubtitleText"
                                        Text="Categorized from WinDirStat scan summary"
-                                       FontSize="11.5"
+                                       FontSize="11"
                                        Foreground="{StaticResource TextSecondary}"
                                        Margin="0,2,0,0"/>
                         </StackPanel>
                         <Button x:Name="AuditAiSummaryButton"
                                 Grid.Column="2"
-                                Margin="0,0,10,0"
+                                Margin="0,0,8,0"
                                 Content="AI Summary"
                                 Style="{StaticResource SubtleButtonStyle}"
                                 VerticalAlignment="Center"
@@ -854,9 +1021,9 @@
                 <!-- Audit Batch Confirm Banner -->
                 <Border x:Name="AuditConfirmBanner"
                         Grid.Row="1"
-                        Margin="14,8,14,0"
+                        Margin="12,7,12,0"
                         Padding="10,8"
-                        CornerRadius="4"
+                        CornerRadius="5"
                         Background="#1C221E"
                         BorderBrush="#2E5E3E"
                         BorderThickness="1"
@@ -889,13 +1056,14 @@
                 <ScrollViewer x:Name="AuditScrollViewer"
                               Grid.Row="2"
                               VerticalScrollBarVisibility="Auto"
-                              Padding="14,10,14,8">
+                              Padding="12,8,12,8">
                     <StackPanel>
+                        <StackPanel x:Name="AuditAgentThreadPanel" Margin="0,0,0,8" Visibility="Collapsed"/>
                         <Border x:Name="AuditAiSummaryCard"
                                 Background="#1C1F26"
                                 BorderBrush="#2E3646"
                                 BorderThickness="1"
-                                CornerRadius="4"
+                                CornerRadius="5"
                                 Padding="10"
                                 Margin="0,0,0,10"
                                 Visibility="Collapsed">
@@ -912,7 +1080,7 @@
                 <!-- Batch Action Strip -->
                 <Border x:Name="AuditBatchBar"
                         Grid.Row="3"
-                        Margin="14,4,14,4"
+                        Margin="12,4,12,4"
                         Visibility="Collapsed">
                     <Button x:Name="AuditCleanSelectedButton"
                             Content="Clean Selected (0 B → Recycle Bin)"
@@ -922,13 +1090,13 @@
                             Click="AuditCleanSelectedButton_Click"/>
                 </Border>
 
-                <!-- Audit Follow-up Chat Input -->
-                <Border Grid.Row="4" Padding="14,4,14,10">
+                <!-- Audit Agent Composer -->
+                <Border Grid.Row="4" Padding="12,4,12,8">
                     <Border Background="{StaticResource RecessedBg}"
                             BorderBrush="{StaticResource BorderBrushSubtle}"
                             BorderThickness="1"
-                            CornerRadius="4"
-                            Padding="8,4">
+                            CornerRadius="6"
+                            Padding="9,6">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -941,16 +1109,25 @@
                                      Foreground="{StaticResource TextPrimary}"
                                      CaretBrush="White"
                                      FontSize="12"
+                                     TextWrapping="Wrap"
+                                     MaxHeight="80"
                                      VerticalContentAlignment="Center"
                                      PreviewKeyDown="AuditChatInput_PreviewKeyDown"
-                                     ToolTip="Ask a question about this drive audit and press Enter"/>
-                            <Button x:Name="AuditSendButton"
-                                    Grid.Column="1"
-                                    Content="↵"
-                                    Style="{StaticResource SubtleButtonStyle}"
-                                    Padding="8,2"
-                                    FontFamily="Cascadia Mono, Consolas, Courier New"
-                                    Click="AuditSendButton_Click"/>
+                                     ToolTip="Ask the agent about this drive audit or tell it what to investigate/clean"/>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="AuditStopButton"
+                                        Content="Stop"
+                                        Style="{StaticResource DangerButtonStyle}"
+                                        Padding="8,2"
+                                        Margin="0,0,5,0"
+                                        Visibility="Collapsed"
+                                        Click="StopButton_Click"/>
+                                <Button x:Name="AuditSendButton"
+                                        Content="Send ↵"
+                                        Style="{StaticResource PrimaryButtonStyle}"
+                                        Padding="9,2"
+                                        Click="AuditSendButton_Click"/>
+                            </StackPanel>
                         </Grid>
                     </Border>
                 </Border>
@@ -960,7 +1137,7 @@
             <ScrollViewer x:Name="HistoryView"
                           VerticalScrollBarVisibility="Auto"
                           Visibility="Collapsed">
-                <StackPanel Margin="14,12,14,14">
+                <StackPanel Margin="12,12,12,14">
                     <Grid Margin="0,0,0,12">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
@@ -978,7 +1155,7 @@
                                    Foreground="{StaticResource TextPrimary}"/>
                     </Grid>
                     <TextBlock x:Name="HistoryEmptyText"
-                               Text="No saved conversations yet. Ask follow-up questions or press Ctrl+Space across folders to build a session."
+                               Text="No saved conversations yet. Ask questions or press Ctrl+Space across folders to build a session."
                                FontSize="11.5"
                                Foreground="{StaticResource TextSecondary}"
                                TextWrapping="Wrap"
@@ -991,7 +1168,7 @@
             <ScrollViewer x:Name="SettingsView"
                           VerticalScrollBarVisibility="Auto"
                           Visibility="Collapsed">
-                <StackPanel Margin="14,12,14,14">
+                <StackPanel Margin="12,12,12,14">
                     <Grid Margin="0,0,0,12">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
@@ -1094,7 +1271,7 @@
                                        FontSize="11"
                                        Foreground="{StaticResource TextSecondary}"
                                        TextTrimming="CharacterEllipsis"
-                                       MaxWidth="210"/>
+                                       MaxWidth="185"/>
                         </StackPanel>
                         <Button x:Name="SettingsSaveButton"
                                 Grid.Column="2"
@@ -1120,7 +1297,7 @@
                 Background="#101013"
                 BorderBrush="{StaticResource BorderBrushHairline}"
                 BorderThickness="0,1,0,0"
-                Padding="14,8"
+                Padding="12,8"
                 Visibility="Collapsed">
             <StackPanel>
                 <Grid Margin="0,0,0,5">
@@ -1155,7 +1332,7 @@
                 Background="#141417"
                 BorderBrush="{StaticResource BorderBrushHairline}"
                 BorderThickness="0,1,0,0"
-                Padding="14,6">
+                Padding="12,5">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -1163,8 +1340,8 @@
                 </Grid.ColumnDefinitions>
                 <TextBlock x:Name="StatusText"
                            Grid.Column="0"
-                           Text="Verify before deleting · No file contents read"
-                           FontSize="11"
+                           Text="Agent ready · Verify before deleting"
+                           FontSize="10.8"
                            Foreground="{StaticResource TextMuted}"
                            VerticalAlignment="Center"
                            TextTrimming="CharacterEllipsis"/>
@@ -1178,12 +1355,12 @@
                             Cursor="Hand"
                             Visibility="Collapsed">
                         <TextBlock Text="Scrubbed payload"
-                                   FontSize="11"
+                                   FontSize="10.8"
                                    Foreground="#7E7E88"
                                    TextDecorations="Underline"/>
                     </Button>
                     <TextBlock Text="Esc"
-                               FontSize="11"
+                               FontSize="10.8"
                                FontFamily="Cascadia Mono, Consolas, Courier New"
                                Foreground="#5A5A63"
                                VerticalAlignment="Center"/>

@@ -15,7 +15,9 @@ public sealed record LaunchOptions(
     FileSystemItemMetadata? ItemMetadata,
     WinDirStatAuditContext? AuditContext,
     int? CursorPhysicalX,
-    int? CursorPhysicalY);
+    int? CursorPhysicalY,
+    long? OwnerHwnd = null,
+    bool IsStandaloneGeneralMode = false);
 
 public sealed class LaunchContextLoader
 {
@@ -36,8 +38,15 @@ public sealed class LaunchContextLoader
     {
         if (arguments.Count < 2)
         {
-            throw new InvalidDataException(
-                "No selected file or WinDirStat context was received.");
+            string systemRoot = Path.GetPathRoot(Environment.SystemDirectory) ?? @"C:\";
+            return new LaunchOptions(
+                LaunchMode.SingleItem,
+                metadataCollector.Collect(systemRoot),
+                null,
+                null,
+                null,
+                null,
+                IsStandaloneGeneralMode: true);
         }
 
         string? contextFile = null;
@@ -45,6 +54,7 @@ public sealed class LaunchContextLoader
         string? positionalPath = null;
         int? cursorX = null;
         int? cursorY = null;
+        long? ownerHwnd = null;
 
         for (int i = 1; i < arguments.Count; i++)
         {
@@ -86,6 +96,19 @@ public sealed class LaunchContextLoader
                 continue;
             }
 
+            if (string.Equals(arg, "--owner-hwnd", StringComparison.OrdinalIgnoreCase))
+            {
+                if (i + 1 < arguments.Count &&
+                    long.TryParse(arguments[i + 1], NumberStyles.Integer, CultureInfo.InvariantCulture, out long hwndValue) &&
+                    hwndValue > 0)
+                {
+                    ownerHwnd = hwndValue;
+                    i++;
+                }
+
+                continue;
+            }
+
             positionalPath ??= arg;
         }
 
@@ -97,7 +120,8 @@ public sealed class LaunchContextLoader
                 null,
                 auditContext,
                 cursorX,
-                cursorY);
+                cursorY,
+                ownerHwnd);
         }
 
         if (!string.IsNullOrWhiteSpace(contextFile))
@@ -113,13 +137,21 @@ public sealed class LaunchContextLoader
                 metadata,
                 null,
                 cursorX,
-                cursorY);
+                cursorY,
+                ownerHwnd);
         }
 
         if (string.IsNullOrWhiteSpace(positionalPath))
         {
-            throw new InvalidDataException(
-                "No selected file or WinDirStat context was received.");
+            string systemRoot = Path.GetPathRoot(Environment.SystemDirectory) ?? @"C:\";
+            return new LaunchOptions(
+                LaunchMode.SingleItem,
+                metadataCollector.Collect(systemRoot),
+                null,
+                cursorX,
+                cursorY,
+                ownerHwnd,
+                IsStandaloneGeneralMode: true);
         }
 
         return new LaunchOptions(
@@ -127,7 +159,8 @@ public sealed class LaunchContextLoader
             metadataCollector.Collect(positionalPath),
             null,
             cursorX,
-            cursorY);
+            cursorY,
+            ownerHwnd);
     }
 
     private static bool TryParseCursor(string value, out int x, out int y)

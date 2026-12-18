@@ -77,12 +77,13 @@ public sealed class LaunchContextLoaderTests
                 JsonSerializer.Serialize(auditContext, new JsonSerializerOptions(JsonSerializerDefaults.Web)));
 
             LaunchOptions options = new LaunchContextLoader().LoadLaunchOptions(
-                ["DiskAssistant.exe", "--audit", auditPath, "--cursor", "640,480"]);
+                ["DiskAssistant.exe", "--audit", auditPath, "--cursor", "640,480", "--owner-hwnd", "123456"]);
 
             Assert.Equal(LaunchMode.DriveAudit, options.Mode);
             Assert.NotNull(options.AuditContext);
             Assert.Equal(640, options.CursorPhysicalX);
             Assert.Equal(480, options.CursorPhysicalY);
+            Assert.Equal(123456, options.OwnerHwnd);
             Assert.False(File.Exists(auditPath));
         }
         finally
@@ -92,6 +93,17 @@ public sealed class LaunchContextLoaderTests
                 File.Delete(auditPath);
             }
         }
+    }
+
+    [Fact]
+    public void LoadLaunchOptions_with_no_arguments_returns_standalone_general_mode()
+    {
+        LaunchOptions options = new LaunchContextLoader().LoadLaunchOptions(["DiskAssistant.exe"]);
+
+        Assert.Equal(LaunchMode.SingleItem, options.Mode);
+        Assert.True(options.IsStandaloneGeneralMode);
+        Assert.NotNull(options.ItemMetadata);
+        Assert.True(options.ItemMetadata.IsDirectory);
     }
 
     private static string WriteContext(string selectedPath)
