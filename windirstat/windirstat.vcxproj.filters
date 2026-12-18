@@ -359,6 +359,9 @@
     <ClInclude Include="UiPanes.h">
       <Filter>Header Files\User Interface\Framework</Filter>
     </ClInclude>
+    <ClInclude Include="Controls\AiAgentPane.h">
+      <Filter>Header Files\User Interface\Controls</Filter>
+    </ClInclude>
     <ClInclude Include="UiTypes.h">
       <Filter>Header Files\User Interface\Framework</Filter>
     </ClInclude>
@@ -609,6 +612,9 @@
     </ClCompile>
     <ClCompile Include="RecoveryFat.cpp">
       <Filter>Source Files\Core\Finders</Filter>
+    </ClCompile>
+    <ClCompile Include="Controls\AiAgentPane.cpp">
+      <Filter>Source Files\User Interface\Controls</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

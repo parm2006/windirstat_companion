@@ -231,6 +231,8 @@ public:
     inline static Setting<bool> ShowStatusBar{ OptionsGeneral, L"ShowStatusBar", true };
     inline static Setting<bool> ShowTimeSpent{ OptionsFileTree, L"ShowTimeSpent", true };
     inline static Setting<bool> ShowToolBar{ OptionsGeneral, L"ShowToolBar", true };
+    inline static Setting<bool> ShowAiPanel{ OptionsGeneral, L"ShowAiPanel", true };
+    inline static Setting<int> AiPanelWidth{ OptionsGeneral, L"AiPanelWidth", 420, 260, 1000 };
     inline static Setting<int> ToolBarSizePercent{ OptionsGeneral, L"ToolBarSizePercent", 0, 0, 200 };
     inline static Setting<bool> ShowVisualization{ OptionsTreeMap, L"ShowVisualization", true };
     inline static Setting<bool> ShowUnknown{ OptionsGeneral, L"ShowUnknown", false };

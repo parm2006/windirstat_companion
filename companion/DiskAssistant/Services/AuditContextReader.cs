@@ -29,28 +29,38 @@ public static class AuditContextReader
             }
 
             string json = File.ReadAllText(fullPath);
-            WinDirStatAuditContext? context;
-            try
-            {
-                context = JsonSerializer.Deserialize<WinDirStatAuditContext>(json, JsonOptions);
-            }
-            catch (JsonException exception)
-            {
-                throw new InvalidDataException("WinDirStat supplied malformed audit JSON.", exception);
-            }
-
-            if (context is null)
-            {
-                throw new InvalidDataException("WinDirStat supplied an empty audit document.");
-            }
-
-            Validate(context);
-            return context;
+            return ParseJson(json);
         }
         finally
         {
             TryDelete(fullPath);
         }
+    }
+
+    public static WinDirStatAuditContext ParseJson(string json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            throw new InvalidDataException("WinDirStat supplied an empty audit document.");
+        }
+
+        WinDirStatAuditContext? context;
+        try
+        {
+            context = JsonSerializer.Deserialize<WinDirStatAuditContext>(json, JsonOptions);
+        }
+        catch (JsonException exception)
+        {
+            throw new InvalidDataException("WinDirStat supplied malformed audit JSON.", exception);
+        }
+
+        if (context is null)
+        {
+            throw new InvalidDataException("WinDirStat supplied an empty audit document.");
+        }
+
+        Validate(context);
+        return context;
     }
 
     private static string ValidateTempPath(string path)

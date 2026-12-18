@@ -529,7 +529,6 @@ void CMainFrame::InitialShowWindow()
 
     m_placementRestored = true;
     SetTimer(ID_WDS_CONTROL, 25);
-    CWinDirStatModel::Get()->LaunchCompanionSidePanel(false);
 }
 
 void CMainFrame::InvokeInMessageThread(std::function<void()> callback) const
@@ -545,6 +544,8 @@ void CMainFrame::OnClose()
 
     // Mark process as shutting down
     m_shuttingDown = true;
+
+    m_aiAgentPane.Shutdown();
 
     // Suspend the scan and wait for scan to complete
     CWinDirStatModel::Get()->StopScanningEngine(CWinDirStatModel::Abort);
@@ -567,6 +568,8 @@ void CMainFrame::OnDestroy()
 {
     // Mark process as shutting down
     m_shuttingDown = true;
+
+    m_aiAgentPane.Shutdown();
 
     // Force early cleanup of taskbar resources
     m_taskbarList.Release();
@@ -627,6 +630,11 @@ bool CMainFrame::OnCreateClient()
 
     m_layoutPopup.Create(this);
     RebuildLayout();
+
+    if (!m_aiSplitterBar.CreateBar(this) || !m_aiAgentPane.CreatePane(this))
+        return false;
+
+    UpdateLayout();
     return true;
 }
 
@@ -906,9 +914,139 @@ void CMainFrame::OnAppearanceChanged()
 {
     const bool dark = DarkMode::IsDarkModeActive();
     m_wndStatusBar.SetBackgroundColor(dark ? DarkMode::Color(DarkMode::ColorRole::Window) : CLR_NONE);
+    if (m_aiSplitterBar.Handle() != nullptr) m_aiSplitterBar.Invalidate();
+    if (m_aiAgentPane.Handle() != nullptr) m_aiAgentPane.Invalidate();
     if (m_progress.Handle() == nullptr) return;
     SetWindowTheme(m_progress.Handle(), dark ? L"" : nullptr, dark ? L"" : nullptr);
     m_progress.SetBkColor(dark ? DarkMode::Color(DarkMode::ColorRole::Frame) : CLR_DEFAULT);
+}
+
+void CMainFrame::UpdateLayout()
+{
+    if (!IsWindow(m_hWnd)) return;
+    const CRect rc = GetClientRect();
+    int top = rc.top;
+    int bottom = rc.bottom;
+
+    if (m_wndToolBar.Handle() != nullptr && m_wndToolBar.IsWindowVisible())
+    {
+        const CSize size = m_wndToolBar.PreferredSize();
+        m_wndToolBar.SetWindowPos(nullptr, rc.left, top, rc.Width(), size.cy, SWP_NOZORDER | SWP_NOACTIVATE);
+        top += size.cy;
+    }
+
+    if (m_wndStatusBar.Handle() != nullptr && m_wndStatusBar.IsWindowVisible())
+    {
+        const CSize size = m_wndStatusBar.PreferredSize();
+        m_wndStatusBar.SetWindowPos(nullptr, rc.left, bottom - size.cy, rc.Width(), size.cy, SWP_NOZORDER | SWP_NOACTIVATE);
+        bottom -= size.cy;
+    }
+
+    const int contentHeight = std::max(0, bottom - top);
+    const int minFrameWidth = ScaleForDpi(560);
+    const bool showAi = COptions::ShowAiPanel &&
+        m_aiAgentPane.Handle() != nullptr &&
+        m_aiSplitterBar.Handle() != nullptr &&
+        rc.Width() >= minFrameWidth &&
+        contentHeight > 0;
+
+    int leftPaneWidth = rc.Width();
+    if (showAi)
+    {
+        const int barWidth = ScaleForDpi(5);
+        const int minAiWidth = ScaleForDpi(260);
+        const int maxAiWidth = std::max(minAiWidth, rc.Width() - ScaleForDpi(320) - barWidth);
+        const int desiredAiWidth = std::clamp(ScaleForDpi(static_cast<int>(COptions::AiPanelWidth)), minAiWidth, maxAiWidth);
+
+        leftPaneWidth = std::max(0, rc.Width() - desiredAiWidth - barWidth);
+        const int barX = rc.left + leftPaneWidth;
+        const int aiX = barX + barWidth;
+
+        m_aiSplitterBar.SetWindowPos(nullptr, barX, top, barWidth, contentHeight,
+            SWP_NOZORDER | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+        m_aiAgentPane.SetWindowPos(nullptr, aiX, top, std::max<int>(0, rc.right - aiX), contentHeight,
+            SWP_NOZORDER | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+    }
+    else
+    {
+        if (m_aiSplitterBar.Handle() != nullptr && m_aiSplitterBar.IsWindowVisible())
+        {
+            m_aiSplitterBar.ShowWindow(SW_HIDE);
+        }
+        if (m_aiAgentPane.Handle() != nullptr && m_aiAgentPane.IsWindowVisible())
+        {
+            m_aiAgentPane.ShowWindow(SW_HIDE);
+        }
+    }
+
+    if (const auto client = GetDlgItem(WDS_PANE_ID_BASE); client != nullptr)
+    {
+        client.SetWindowPos(nullptr, rc.left, top, leftPaneWidth, contentHeight, SWP_NOZORDER | SWP_NOACTIVATE);
+    }
+}
+
+bool CMainFrame::PreprocessMessage(MSG* pMsg)
+{
+    if (pMsg != nullptr && m_aiAgentPane.ContainsWindow(pMsg->hwnd))
+    {
+        if ((pMsg->message == WM_KEYDOWN || pMsg->message == WM_SYSKEYDOWN) &&
+            pMsg->wParam == 'I' &&
+            IsKeyDown(VK_CONTROL) &&
+            IsKeyDown(VK_SHIFT) &&
+            !IsKeyDown(VK_MENU))
+        {
+            OnViewAiPanel();
+            return true;
+        }
+        return false;
+    }
+
+    return CFrameWnd::PreprocessMessage(pMsg);
+}
+
+void CMainFrame::SetAiPanelVisible(const bool visible)
+{
+    if (COptions::ShowAiPanel == visible)
+    {
+        if (visible) UpdateLayout();
+        return;
+    }
+    COptions::ShowAiPanel = visible;
+    UpdateLayout();
+    if (!visible)
+    {
+        MoveFocus(GetLogicalFocus());
+    }
+}
+
+void CMainFrame::FocusAiPanel()
+{
+    if (COptions::ShowAiPanel)
+    {
+        m_aiAgentPane.FocusAgent();
+    }
+}
+
+void CMainFrame::OnViewAiPanel()
+{
+    const bool nextVisible = !COptions::ShowAiPanel;
+    SetAiPanelVisible(nextVisible);
+    if (nextVisible)
+    {
+        FocusAiPanel();
+    }
+}
+
+void CMainFrame::OnUpdateViewAiPanel(CCmdUI* pCmdUI) const
+{
+    pCmdUI->Enable(m_aiAgentPane.Handle() != nullptr);
+    pCmdUI->SetCheck(COptions::ShowAiPanel ? 1 : 0);
+}
+
+LRESULT CMainFrame::OnMove(WPARAM, LPARAM)
+{
+    m_aiAgentPane.NotifyParentMoved();
+    return CallDefaultHandler();
 }
 
 bool CMainFrame::OnEraseBkgnd(CDC* dc)

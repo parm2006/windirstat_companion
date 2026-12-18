@@ -244,6 +244,7 @@ POWERSHELL.EXE -NoLogo -ExecutionPolicy Unrestricted -NoProfile -File "$(Project
     <ClInclude Include="UiApplication.h" />
     <ClInclude Include="UiPanes.h" />
     <ClInclude Include="UiFramework.h" />
+    <ClInclude Include="Controls\AiAgentPane.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Controls\ExtensionListControl.cpp" />
@@ -348,6 +349,7 @@ POWERSHELL.EXE -NoLogo -ExecutionPolicy Unrestricted -NoProfile -File "$(Project
     </ClCompile>
     <ClCompile Include="Dialogs\SelectDrivesDlg.cpp">
     </ClCompile>
+    <ClCompile Include="Controls\AiAgentPane.cpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="res\lang_combined.bin" />

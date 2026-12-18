@@ -14,6 +14,12 @@ $exePath = Join-Path $buildDir 'WinDirStat_x64.exe'
 $companionDir = Join-Path $buildDir 'companion'
 if (-not (Test-Path $exePath)) { throw "Missing $exePath" }
 if (-not (Test-Path (Join-Path $companionDir 'DiskAssistant.exe'))) { throw "Missing DiskAssistant.exe in $companionDir" }
+$wv2LoaderSrc = Join-Path $repoRoot 'contrib\webview2\x64\WebView2Loader.dll'
+$wv2LoaderDst = Join-Path $companionDir 'WebView2Loader.dll'
+if (Test-Path $wv2LoaderSrc) {
+    Copy-Item $wv2LoaderSrc $wv2LoaderDst -Force
+}
+if (-not (Test-Path $wv2LoaderDst)) { throw "Missing WebView2Loader.dll in $companionDir" }
 
 $versionHeader = Get-Content (Join-Path $repoRoot 'windirstat\Version.h') -Raw
 $maj = if ($versionHeader -match '#define\s+PRD_MAJVER\s+(\d+)') { $Matches[1] } else { throw 'PRD_MAJVER not found' }

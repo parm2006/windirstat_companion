@@ -427,6 +427,20 @@ namespace Icons
         g.FillRectangle(&tmBrush,  8, 38, 48, 18);
     }
 
+    void PaintAiAgent(Graphics& g)
+    {
+        const Pen framePen(Neutral(), 4);
+        g.DrawRectangle(&framePen, 4, 8, 56, 48);
+        g.DrawLine(&framePen, 38, 8, 38, 56);
+
+        const SolidBrush panelBrush(C(59, 130, 246));
+        g.FillRectangle(&panelBrush, 40, 10, 18, 44);
+
+        const SolidBrush sparkleBrush(C(250, 250, 255));
+        Point sparkle[] = { {49, 20}, {52, 29}, {60, 32}, {52, 35}, {49, 44}, {46, 35}, {38, 32}, {46, 29} };
+        g.FillPolygon(&sparkleBrush, sparkle, static_cast<INT>(std::size(sparkle)));
+    }
+
     void PaintCharacter(Graphics& g, const WCHAR ch, const COLORREF clr, const bool bold)
     {
         const WCHAR text[]{ ch, L'\0' };

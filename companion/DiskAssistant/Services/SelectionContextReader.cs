@@ -9,6 +9,32 @@ public static class SelectionContextReader
 {
     public const long MaximumContextFileBytes = 1_048_576;
 
+    public static WinDirStatSelectionContext ParseJson(string json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            throw new InvalidDataException("WinDirStat supplied an empty context document.");
+        }
+
+        WinDirStatSelectionContext? context;
+        try
+        {
+            context = JsonSerializer.Deserialize<WinDirStatSelectionContext>(json, JsonOptions);
+        }
+        catch (JsonException exception)
+        {
+            throw new InvalidDataException("WinDirStat supplied malformed context JSON.", exception);
+        }
+
+        if (context is null)
+        {
+            throw new InvalidDataException("WinDirStat supplied an empty context document.");
+        }
+
+        Validate(context);
+        return context;
+    }
+
     private static readonly JsonSerializerOptions JsonOptions =
         CreateJsonOptions();
 

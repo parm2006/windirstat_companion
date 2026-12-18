@@ -136,7 +136,8 @@ public sealed class AppSettingsStore
             Model = model,
             EncryptedApiKey = encryptedApiKey,
             CloudConsentGiven = settings.CloudConsentGiven,
-            RedactCloudMetadata = settings.RedactCloudMetadata
+            RedactCloudMetadata = settings.RedactCloudMetadata,
+            AutoRunAgentActions = settings.AutoRunAgentActions
         };
     }
 

@@ -251,7 +251,7 @@ public sealed class AgentLoopCoordinator
         DeletionGuidance dg = exp.DeletionGuidance;
 
         var sb = new StringBuilder();
-        sb.AppendLine("You are WinDirStat AI Companion, an always-alive persistent Windows PC cleanup, storage diagnostic, and file-explainer agent docked beside WinDirStat.");
+        sb.AppendLine("You are WinDirStat AI Companion, an always-alive persistent Windows PC cleanup, storage diagnostic, and file-explainer agent embedded inside WinDirStat's right-hand agent panel.");
         if (!string.IsNullOrWhiteSpace(providerSummary))
         {
             sb.AppendLine($"Active LLM backend: {providerSummary}.");

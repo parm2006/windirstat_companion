@@ -1045,122 +1045,6 @@ static std::wstring BuildSelectionContextJson(const CItem* item)
         childrenJson);
 }
 
-static std::string ConvertToUtf8(const std::wstring_view value)
-{
-    if (value.empty())
-    {
-        return {};
-    }
-
-    const int requiredBytes = WideCharToMultiByte(
-        CP_UTF8,
-        WC_ERR_INVALID_CHARS,
-        value.data(),
-        static_cast<int>(value.size()),
-        nullptr,
-        0,
-        nullptr,
-        nullptr);
-
-    if (requiredBytes <= 0)
-    {
-        return {};
-    }
-
-    std::string result(
-        static_cast<std::size_t>(requiredBytes),
-        '\0');
-
-    const int convertedBytes = WideCharToMultiByte(
-        CP_UTF8,
-        WC_ERR_INVALID_CHARS,
-        value.data(),
-        static_cast<int>(value.size()),
-        result.data(),
-        requiredBytes,
-        nullptr,
-        nullptr);
-
-    if (convertedBytes != requiredBytes)
-    {
-        return {};
-    }
-
-    return result;
-}
-
-static std::optional<std::filesystem::path> WriteTempUtf8JsonFile(
-    const std::wstring_view jsonContent)
-{
-    std::array<wchar_t, MAX_PATH> temporaryDirectory{};
-
-    const DWORD directoryLength = GetTempPath(
-        static_cast<DWORD>(temporaryDirectory.size()),
-        temporaryDirectory.data());
-
-    if (directoryLength == 0 ||
-        directoryLength >= temporaryDirectory.size())
-    {
-        return std::nullopt;
-    }
-
-    std::array<wchar_t, MAX_PATH> temporaryFile{};
-
-    if (GetTempFileName(
-            temporaryDirectory.data(),
-            L"WDA",
-            0,
-            temporaryFile.data()) == 0)
-    {
-        return std::nullopt;
-    }
-
-    const std::filesystem::path contextPath =
-        temporaryFile.data();
-
-    const std::string json =
-        ConvertToUtf8(jsonContent);
-
-    if (json.empty())
-    {
-        std::error_code error;
-        std::filesystem::remove(contextPath, error);
-        return std::nullopt;
-    }
-
-    std::ofstream output(
-        contextPath,
-        std::ios::binary | std::ios::trunc);
-
-    if (!output)
-    {
-        std::error_code error;
-        std::filesystem::remove(contextPath, error);
-        return std::nullopt;
-    }
-
-    output.write(
-        json.data(),
-        static_cast<std::streamsize>(json.size()));
-
-    output.close();
-
-    if (!output)
-    {
-        std::error_code error;
-        std::filesystem::remove(contextPath, error);
-        return std::nullopt;
-    }
-
-    return contextPath;
-}
-
-static std::optional<std::filesystem::path> WriteSelectionContextFile(
-    const CItem* item)
-{
-    return WriteTempUtf8JsonFile(BuildSelectionContextJson(item));
-}
-
 static std::wstring BuildAuditContextJson(const CItem* root)
 {
     constexpr std::size_t maximumTopItems = 40;
@@ -1270,191 +1154,19 @@ static std::wstring BuildAuditContextJson(const CItem* root)
         itemsJson);
 }
 
-static std::optional<std::filesystem::path> ResolveCompanionPath(const bool quiet = false)
-{
-    const std::filesystem::path winDirStatPath = GetAppFileName();
-    const std::filesystem::path companionPath =
-        winDirStatPath.parent_path() /
-        L"companion" /
-        L"DiskAssistant.exe";
-
-    if (!std::filesystem::exists(companionPath))
-    {
-        if (!quiet)
-        {
-            DisplayError(
-                L"Disk Assistant was not found.\n\nExpected location:\n" +
-                companionPath.wstring());
-        }
-        return std::nullopt;
-    }
-
-    return companionPath;
-}
-
-static std::wstring GetCompanionPipePath()
-{
-    wchar_t userBuf[256]{};
-    DWORD len = static_cast<DWORD>(std::size(userBuf));
-    std::wstring sanitized;
-    if (GetUserNameW(userBuf, &len) && len > 1)
-    {
-        for (DWORD i = 0; i < len - 1; i++)
-        {
-            const wchar_t ch = userBuf[i];
-            sanitized.push_back(IsCharAlphaNumericW(ch) ? ch : L'_');
-        }
-    }
-
-    if (sanitized.empty())
-    {
-        sanitized = L"default";
-    }
-
-    return L"\\\\.\\pipe\\WinDirStatCompanion_Ipc_v1_" + sanitized;
-}
-
-static bool TrySendCompanionPipeArgs(const std::vector<std::wstring>& args)
-{
-    if (args.empty())
-    {
-        return false;
-    }
-
-    std::wstring wideJson = L"[";
-    for (std::size_t i = 0; i < args.size(); i++)
-    {
-        if (i > 0)
-        {
-            wideJson.push_back(L',');
-        }
-        wideJson += EscapeJsonString(args[i]);
-    }
-    wideJson += L"]\n";
-
-    const int utf8Bytes = WideCharToMultiByte(
-        CP_UTF8,
-        0,
-        wideJson.data(),
-        static_cast<int>(wideJson.size()),
-        nullptr,
-        0,
-        nullptr,
-        nullptr);
-    if (utf8Bytes <= 0)
-    {
-        return false;
-    }
-
-    std::string payload(static_cast<std::size_t>(utf8Bytes), '\0');
-    WideCharToMultiByte(
-        CP_UTF8,
-        0,
-        wideJson.data(),
-        static_cast<int>(wideJson.size()),
-        payload.data(),
-        utf8Bytes,
-        nullptr,
-        nullptr);
-
-    const std::wstring pipePath = GetCompanionPipePath();
-    HANDLE pipeHandle = CreateFileW(
-        pipePath.c_str(),
-        GENERIC_WRITE,
-        0,
-        nullptr,
-        OPEN_EXISTING,
-        0,
-        nullptr);
-    if (pipeHandle == INVALID_HANDLE_VALUE)
-    {
-        return false;
-    }
-
-    DWORD written = 0;
-    const BOOL ok = WriteFile(
-        pipeHandle,
-        payload.data(),
-        static_cast<DWORD>(payload.size()),
-        &written,
-        nullptr);
-    CloseHandle(pipeHandle);
-    return ok != FALSE && written == payload.size();
-}
-
-static std::wstring BuildCompanionExtraArgs(HWND ownerHwnd)
-{
-    std::wstring extra;
-
-    POINT cursorPos{};
-    if (GetCursorPos(&cursorPos))
-    {
-        extra += std::format(L" --cursor {},{}", cursorPos.x, cursorPos.y);
-    }
-
-    if (ownerHwnd != nullptr)
-    {
-        extra += std::format(
-            L" --owner-hwnd {}",
-            reinterpret_cast<std::uintptr_t>(ownerHwnd));
-    }
-
-    return extra;
-}
-
-void CWinDirStatModel::LaunchCompanionSidePanel(const bool activateIfRunning)
-{
-    HWND ownerHwnd = GetMainWindowHandle();
-    const std::wstring hwndStr = ownerHwnd != nullptr
-        ? std::format(L"{}", reinterpret_cast<std::uintptr_t>(ownerHwnd))
-        : L"0";
-
-    std::vector<std::wstring> pipeArgs = { L"DiskAssistant.exe", L"--sidepanel" };
-    if (ownerHwnd != nullptr)
-    {
-        pipeArgs.push_back(L"--owner-hwnd");
-        pipeArgs.push_back(hwndStr);
-    }
-    if (activateIfRunning)
-    {
-        pipeArgs.push_back(L"--focus");
-    }
-
-    if (TrySendCompanionPipeArgs(pipeArgs))
-    {
-        return;
-    }
-
-    const std::optional<std::filesystem::path> companionPath =
-        ResolveCompanionPath(/*quiet=*/!activateIfRunning);
-    if (!companionPath)
-    {
-        return;
-    }
-
-    std::wstring arguments = L"--sidepanel";
-    if (ownerHwnd != nullptr)
-    {
-        arguments += L" --owner-hwnd " + hwndStr;
-    }
-    if (activateIfRunning)
-    {
-        arguments += L" --focus";
-    }
-
-    ShellExecuteWrapper(
-        companionPath->wstring(),
-        arguments,
-        L"open",
-        ownerHwnd);
-}
-
 void CWinDirStatModel::SyncCompanionLiveState()
 {
-    HWND ownerHwnd = GetMainWindowHandle();
-    const std::wstring hwndStr = ownerHwnd != nullptr
-        ? std::format(L"{}", reinterpret_cast<std::uintptr_t>(ownerHwnd))
-        : L"0";
+    CMainFrame* frame = CMainFrame::Get();
+    if (frame == nullptr)
+    {
+        return;
+    }
+
+    CAiAgentPane* pane = frame->GetAiAgentPane();
+    if (pane == nullptr || !pane->IsBackendReady())
+    {
+        return;
+    }
 
     // 1. Sync whole-scan summary once scan finishes (or changes)
     CItem* root = GetRootItem();
@@ -1473,27 +1185,9 @@ void CWinDirStatModel::SyncCompanionLiveState()
 
         if (!m_lastCompanionScanDone || rootKey != m_lastCompanionRootKey)
         {
-            if (const std::optional<std::filesystem::path> scanFile =
-                WriteTempUtf8JsonFile(BuildAuditContextJson(root)))
-            {
-                std::vector<std::wstring> args = { L"DiskAssistant.exe", L"--scan-sync", scanFile->wstring() };
-                if (ownerHwnd != nullptr)
-                {
-                    args.push_back(L"--owner-hwnd");
-                    args.push_back(hwndStr);
-                }
-
-                if (TrySendCompanionPipeArgs(args))
-                {
-                    m_lastCompanionScanDone = true;
-                    m_lastCompanionRootKey = rootKey;
-                }
-                else
-                {
-                    std::error_code ec;
-                    std::filesystem::remove(*scanFile, ec);
-                }
-            }
+            pane->PostScanContextJson(BuildAuditContextJson(root));
+            m_lastCompanionScanDone = true;
+            m_lastCompanionRootKey = rootKey;
         }
     }
 
@@ -1505,160 +1199,67 @@ void CWinDirStatModel::SyncCompanionLiveState()
         const std::wstring& path = item->GetPath();
         if (!path.empty() && path != m_lastCompanionSelectedPath)
         {
-            if (const std::optional<std::filesystem::path> selectFile =
-                WriteSelectionContextFile(item))
-            {
-                if (TrySendCompanionPipeArgs({ L"DiskAssistant.exe", L"--select-sync", selectFile->wstring() }))
-                {
-                    m_lastCompanionSelectedPath = path;
-                }
-                else
-                {
-                    std::error_code ec;
-                    std::filesystem::remove(*selectFile, ec);
-                }
-            }
+            pane->PostSelectionContextJson(BuildSelectionContextJson(item));
+            m_lastCompanionSelectedPath = path;
         }
     }
-}
-
-void CWinDirStatModel::OnViewShowAiPanel()
-{
-    LaunchCompanionSidePanel(/*activateIfRunning=*/true);
 }
 
 void CWinDirStatModel::OnExplainWithAI()
 {
     const auto& selected = GetAllSelected();
-
     if (selected.size() != 1)
     {
         return;
     }
 
     const CItem* item = selected.front();
-
     if (item->GetPath().empty())
     {
         return;
     }
 
-    const std::optional<std::filesystem::path> companionPath =
-        ResolveCompanionPath();
-    if (!companionPath)
+    CMainFrame* frame = CMainFrame::Get();
+    if (frame == nullptr)
     {
         return;
     }
 
-    const std::optional<std::filesystem::path> contextPath =
-        WriteSelectionContextFile(item);
-
-    if (!contextPath)
+    frame->SetAiPanelVisible(true);
+    if (CAiAgentPane* pane = frame->GetAiAgentPane())
     {
-        DisplayError(
-            L"WinDirStat could not create the temporary AI context file.");
-
-        return;
-    }
-
-    HWND ownerHwnd = GetMainWindowHandle();
-    POINT cursorPos{};
-    const bool hasCursor = GetCursorPos(&cursorPos) != FALSE;
-
-    std::vector<std::wstring> pipeArgs = { L"DiskAssistant.exe", L"--context", contextPath->wstring() };
-    if (hasCursor)
-    {
-        pipeArgs.push_back(L"--cursor");
-        pipeArgs.push_back(std::format(L"{},{}", cursorPos.x, cursorPos.y));
-    }
-    if (ownerHwnd != nullptr)
-    {
-        pipeArgs.push_back(L"--owner-hwnd");
-        pipeArgs.push_back(std::format(L"{}", reinterpret_cast<std::uintptr_t>(ownerHwnd)));
-    }
-
-    if (TrySendCompanionPipeArgs(pipeArgs))
-    {
+        pane->PostExplainContextJson(BuildSelectionContextJson(item));
         m_lastCompanionSelectedPath = item->GetPath();
-        return;
+        frame->FocusAiPanel();
     }
-
-    const std::wstring arguments = std::format(
-        L"--context \"{}\"{}",
-        contextPath->wstring(),
-        BuildCompanionExtraArgs(ownerHwnd));
-
-    ShellExecuteWrapper(
-        companionPath->wstring(),
-        arguments,
-        L"open",
-        ownerHwnd);
 }
 
 void CWinDirStatModel::OnAuditWithAI()
 {
     const auto& selected = GetAllSelected();
-
     if (selected.size() != 1)
     {
         return;
     }
 
     const CItem* item = selected.front();
-
     if (item->GetPath().empty())
     {
         return;
     }
 
-    const std::optional<std::filesystem::path> companionPath =
-        ResolveCompanionPath();
-    if (!companionPath)
+    CMainFrame* frame = CMainFrame::Get();
+    if (frame == nullptr)
     {
         return;
     }
 
-    const std::optional<std::filesystem::path> auditPath =
-        WriteTempUtf8JsonFile(BuildAuditContextJson(item));
-
-    if (!auditPath)
+    frame->SetAiPanelVisible(true);
+    if (CAiAgentPane* pane = frame->GetAiAgentPane())
     {
-        DisplayError(
-            L"WinDirStat could not create the temporary AI audit file.");
-        return;
+        pane->PostAuditContextJson(BuildAuditContextJson(item));
+        frame->FocusAiPanel();
     }
-
-    HWND ownerHwnd = GetMainWindowHandle();
-    POINT cursorPos{};
-    const bool hasCursor = GetCursorPos(&cursorPos) != FALSE;
-
-    std::vector<std::wstring> pipeArgs = { L"DiskAssistant.exe", L"--audit", auditPath->wstring() };
-    if (hasCursor)
-    {
-        pipeArgs.push_back(L"--cursor");
-        pipeArgs.push_back(std::format(L"{},{}", cursorPos.x, cursorPos.y));
-    }
-    if (ownerHwnd != nullptr)
-    {
-        pipeArgs.push_back(L"--owner-hwnd");
-        pipeArgs.push_back(std::format(L"{}", reinterpret_cast<std::uintptr_t>(ownerHwnd)));
-    }
-
-    if (TrySendCompanionPipeArgs(pipeArgs))
-    {
-        return;
-    }
-
-    const std::wstring arguments = std::format(
-        L"--audit \"{}\"{}",
-        auditPath->wstring(),
-        BuildCompanionExtraArgs(ownerHwnd));
-
-    ShellExecuteWrapper(
-        companionPath->wstring(),
-        arguments,
-        L"open",
-        ownerHwnd);
 }
 
 void CWinDirStatModel::OnComputeHash()

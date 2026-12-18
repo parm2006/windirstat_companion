@@ -118,7 +118,6 @@ public:
     enum StopReason : uint8_t { Default, Stop, Abort };
     void StopScanningEngine(StopReason stopReason = Stop);
     void RefreshItem(const std::vector<CItem*>& item) const;
-    void LaunchCompanionSidePanel(bool activateIfRunning = false);
     void SyncCompanionLiveState();
     void RefreshItem(CItem* item) const { RefreshItem(std::vector{ item }); }
 
@@ -235,7 +234,6 @@ protected:
     void OnCleanupProperties();
     void OnExplainWithAI();
     void OnAuditWithAI();
-    void OnViewShowAiPanel();
     void OnComputeHash();
     void OnCleanupCompress(UINT id);
     void OnCleanupOptimizeVhd();
@@ -339,7 +337,6 @@ inline std::span<const RouteEntry> CWinDirStatModel::Routes()
         Route::Update<&OnUpdateCentralHandler>(ID_CLEANUP_EXPLAIN_AI),
         Route::Command<&OnAuditWithAI>(ID_CLEANUP_AUDIT_AI),
         Route::Update<&OnUpdateCentralHandler>(ID_CLEANUP_AUDIT_AI),
-        Route::Command<&OnViewShowAiPanel>(ID_VIEW_AI_PANEL),
         Route::Command<&OnComputeHash>(ID_COMPUTE_HASH),
         Route::Update<&OnUpdateCentralHandler>(ID_COMPUTE_HASH),
         Route::Update<&OnUpdateCompressionHandler>(ID_COMPRESS_NONE, ID_COMPRESS_LZX),

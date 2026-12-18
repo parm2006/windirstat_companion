@@ -11,6 +11,7 @@
 #include "FileTabbedView.h"
 #include "Dialogs/ProgressDlg.h"
 #include "LayoutPopup.h"
+#include "AiAgentPane.h"
 
 class CWdsSplitterWnd;
 class CMainFrame;
@@ -163,6 +164,11 @@ public:
 
     void InitialShowWindow();
     void InvokeInMessageThread(std::function<void()> callback) const;
+    void UpdateLayout() override;
+    bool PreprocessMessage(MSG* pMsg) override;
+    CAiAgentPane* GetAiAgentPane() noexcept { return &m_aiAgentPane; }
+    void SetAiPanelVisible(bool visible);
+    void FocusAiPanel();
 
     void RestoreVisualizationPane(bool force = false);
     void MinimizeVisualizationPane();
@@ -230,6 +236,8 @@ public:
 
     CWdsSplitterWnd m_subSplitter{ COptions::SubSplitterPos.Ptr() }; // Contains the two upper views
     CWdsSplitterWnd m_splitter{ COptions::MainSplitterPos.Ptr() };    // Contains (a) m_wndSubSplitter and (b) the graph view.
+    CAiSplitterBar m_aiSplitterBar;                                    // Vertical divider for embedded AI panel
+    CAiAgentPane m_aiAgentPane;                                        // Embedded WebView2 AI Agent panel
     CLayoutPopup m_layoutPopup;                                        // Floating layout-picker popup
 
     CStatusBar m_wndStatusBar; // Status bar
@@ -325,6 +333,9 @@ protected:
     void OnUpdateToolsStorageAnalytics(CCmdUI* pCmdUI) const;
     void UpdateToolsMenu(MenuRef menu) const;
     void OnViewWindowLayout();
+    void OnViewAiPanel();
+    void OnUpdateViewAiPanel(CCmdUI* pCmdUI) const;
+    LRESULT OnMove(WPARAM, LPARAM);
     void OnConfigure();
     void OnDestroy();
     LRESULT OnTaskButtonCreated(WPARAM, LPARAM);
@@ -436,6 +447,7 @@ inline std::span<const RouteEntry> CMainFrame::Routes()
         Route::Window<&OnInitMenuPopup>(WM_INITMENUPOPUP),
         Route::Window<&OnMenuCommand>(WM_MENUCOMMAND),
         Route::Window<&OnSize>(WM_SIZE),
+        Route::Window<&OnMove>(WM_MOVE),
         Route::Window<&OnSysColorChange>(WM_SYSCOLORCHANGE),
         Route::Window<&OnSettingChange>(WM_SETTINGCHANGE),
         Route::Window<&OnPowerBroadcast>(WM_POWERBROADCAST),
@@ -473,6 +485,8 @@ inline std::span<const RouteEntry> CMainFrame::Routes()
         Route::Command<&OnToolsStorageAnalytics>(ID_TOOLS_STORAGE_ANALYTICS),
         Route::Update<&OnUpdateToolsStorageAnalytics>(ID_TOOLS_STORAGE_ANALYTICS),
         Route::Command<&OnViewWindowLayout>(ID_VIEW_WINDOW_LAYOUT),
+        Route::Command<&OnViewAiPanel>(ID_VIEW_AI_PANEL),
+        Route::Update<&OnUpdateViewAiPanel>(ID_VIEW_AI_PANEL),
     };
     return entries;
 }

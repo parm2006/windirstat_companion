@@ -730,6 +730,8 @@ void CMainFrame::RebuildToolBar(const bool rebuildButtons)
         { ID_CONFIGURE,               IDS_MENU_SETTINGS,           Icons::PaintGear},
         { ID_HELP_MANUAL,             IDS_HELP_MANUAL,             Icons::PaintHelp},
         { ID_SEPARATOR,               {},{}},
+        { ID_VIEW_AI_PANEL,           IDS_MENU_SHOW_AI_PANEL,      Icons::PaintAiAgent},
+        { ID_SEPARATOR,               {},{}},
         { ID_WATCHER_LABEL,           IDS_WATCHER,                 {}},
         { ID_WATCHER_START,           {},                          Icons::Char(L'▶', RGB( 50, 205,  50))},
         { ID_WATCHER_PAUSE,           {},                          Icons::PaintPause},

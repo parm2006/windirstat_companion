@@ -9,6 +9,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="WebUi\index.html" LogicalName="DiskAssistant.WebUi.index.html" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="DiskAssistant.Setup" />
     <InternalsVisibleTo Include="DiskAssistant.Tests" />
   </ItemGroup>
