@@ -229,8 +229,8 @@ void CAiSplitterBar::OnPaint()
     CPaintDC dc(this);
     const CRect rc = GetClientRect();
     const bool dark = DarkMode::IsDarkModeActive();
-    const COLORREF bg = dark ? RGB(22, 27, 38) : DarkMode::Color(DarkMode::ColorRole::Control);
-    const COLORREF accent = dark ? RGB(48, 60, 84) : DarkMode::Color(DarkMode::ColorRole::Shadow);
+    const COLORREF bg = dark ? RGB(32, 32, 32) : DarkMode::Color(DarkMode::ColorRole::Control);
+    const COLORREF accent = dark ? RGB(64, 64, 64) : DarkMode::Color(DarkMode::ColorRole::Shadow);
 
     dc.FillSolidRect(rc, bg);
     const int midX = rc.left + rc.Width() / 2;
@@ -662,12 +662,12 @@ void CAiAgentPane::OnPaint()
     CPaintDC dc(this);
     const CRect rc = GetClientRect();
     const bool dark = DarkMode::IsDarkModeActive();
-    dc.FillSolidRect(rc, dark ? RGB(15, 17, 23) : RGB(245, 247, 250));
+    dc.FillSolidRect(rc, dark ? RGB(32, 32, 32) : RGB(245, 247, 250));
 
     if (m_impl != nullptr && !m_impl->webViewReady.load())
     {
         dc.SetBkMode(TRANSPARENT);
-        dc.SetTextColor(dark ? RGB(165, 178, 200) : RGB(60, 70, 85));
+        dc.SetTextColor(dark ? RGB(170, 170, 170) : RGB(60, 70, 85));
         const GdiObjectSelection font(&dc, GetAppFont(m_hWnd));
         CRect textRect = rc;
         textRect.Deflate(ScaleForDpi(16), ScaleForDpi(24));
@@ -792,7 +792,7 @@ void CAiAgentPane::InitializeWebView(const std::uint16_t port)
                             IID_ICoreWebView2Controller2, reinterpret_cast<void**>(&controller2))) &&
                         controller2 != nullptr)
                     {
-                        const COREWEBVIEW2_COLOR darkBg{ 255, 15, 17, 23 };
+                        const COREWEBVIEW2_COLOR darkBg{ 255, 32, 32, 32 };
                         controller2->put_DefaultBackgroundColor(darkBg);
                     }
 

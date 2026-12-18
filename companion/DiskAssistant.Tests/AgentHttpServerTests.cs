@@ -246,6 +246,118 @@ public sealed class AgentHttpServerTests : IDisposable
         Assert.Equal(secretKey, DpapiSecretProtector.Unprotect(saved.EncryptedApiKey));
     }
 
+    [Fact]
+    public async Task Server_allows_cloud_provider_without_consent_flag_and_preserves_key_across_updates()
+    {
+        const string token = "preserve-key-token";
+        const string secretKey = "sk-gemini-test-preserved-123";
+
+        string settingsPath = Path.Combine(tempDir, "settings_preserve.json");
+        var store = new AppSettingsStore(settingsPath);
+        store.Save(new AppSettings
+        {
+            ProviderType = LlmProviderType.OpenAiCompatible,
+            Endpoint = "https://generativelanguage.googleapis.com/v1beta/openai/",
+            Model = "gemini-flash-latest",
+            EncryptedApiKey = DpapiSecretProtector.Protect(secretKey),
+            CloudConsentGiven = false,
+            AutoRunAgentActions = false
+        });
+
+        var fakeProvider = new FakeHttpTestProvider([new AgentModelResponse("Cloud reply OK.", [])]);
+        using var workspace = CreateWorkspace(_ => fakeProvider, store);
+        await using var server = new AgentHttpServer(workspace, token);
+        server.Start();
+
+        using var client = CreateAuthedClient(server.Port, token);
+
+        // Toggling AutoRun or changing model must preserve the saved DPAPI key
+        HttpResponseMessage updateRes = await client.PostAsJsonAsync("/api/settings", new
+        {
+            model = "gemini-2.5-flash",
+            autoRunAgentActions = true
+        });
+        Assert.Equal(HttpStatusCode.OK, updateRes.StatusCode);
+
+        AppSettings reloaded = store.Load();
+        Assert.Equal("gemini-2.5-flash", reloaded.Model);
+        Assert.True(reloaded.AutoRunAgentActions);
+        Assert.Equal(secretKey, DpapiSecretProtector.Unprotect(reloaded.EncryptedApiKey));
+
+        // Cloud chat must NOT block when CloudConsentGiven is false
+        HttpResponseMessage sendRes = await client.PostAsJsonAsync("/api/chat/send", new { message = "Hello Gemini" });
+        Assert.Equal(HttpStatusCode.Accepted, sendRes.StatusCode);
+
+        bool completed = false;
+        for (int i = 0; i < 60; i++)
+        {
+            string json = await client.GetStringAsync("/api/state");
+            using JsonDocument doc = JsonDocument.Parse(json);
+            if (!doc.RootElement.GetProperty("isRunning").GetBoolean() &&
+                json.Contains("Cloud reply OK."))
+            {
+                completed = true;
+                break;
+            }
+            await Task.Delay(50);
+        }
+        Assert.True(completed);
+    }
+
+    [Fact]
+    public async Task Server_reports_friendly_error_when_cloud_api_key_is_missing()
+    {
+        const string token = "missing-key-token";
+        string settingsPath = Path.Combine(tempDir, "settings_missing_key.json");
+        var store = new AppSettingsStore(settingsPath);
+        store.Save(new AppSettings
+        {
+            ProviderType = LlmProviderType.OpenAiCompatible,
+            Endpoint = "https://api.openai.com/v1/",
+            Model = "gpt-4.1-mini",
+            EncryptedApiKey = null
+        });
+
+        string? prevOpenAi = Environment.GetEnvironmentVariable("OPENAI_API_KEY");
+        try
+        {
+            Environment.SetEnvironmentVariable("OPENAI_API_KEY", null);
+            using var workspace = CreateWorkspace(settingsStore: store);
+            await using var server = new AgentHttpServer(workspace, token);
+            server.Start();
+
+            using var client = CreateAuthedClient(server.Port, token);
+            HttpResponseMessage sendRes = await client.PostAsJsonAsync("/api/chat/send", new { message = "Hi" });
+            Assert.Equal(HttpStatusCode.Accepted, sendRes.StatusCode);
+
+            string? errorMsg = null;
+            for (int i = 0; i < 60; i++)
+            {
+                string json = await client.GetStringAsync("/api/state");
+                using JsonDocument doc = JsonDocument.Parse(json);
+                if (!doc.RootElement.GetProperty("isRunning").GetBoolean())
+                {
+                    foreach (JsonElement item in doc.RootElement.GetProperty("timeline").EnumerateArray())
+                    {
+                        if (item.GetProperty("kind").GetString() == "error")
+                        {
+                            errorMsg = item.GetProperty("content").GetString();
+                        }
+                    }
+                    if (!string.IsNullOrEmpty(errorMsg)) break;
+                }
+                await Task.Delay(50);
+            }
+
+            Assert.NotNull(errorMsg);
+            Assert.Contains("No OpenAI API key is saved yet", errorMsg);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("OPENAI_API_KEY", prevOpenAi);
+        }
+    }
+
     private AgentWorkspaceState CreateWorkspace(
         Func<AppSettings, ILlmProvider>? providerFactory = null,
         AppSettingsStore? settingsStore = null)

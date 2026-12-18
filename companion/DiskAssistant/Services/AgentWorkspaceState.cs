@@ -686,10 +686,12 @@ public sealed class AgentWorkspaceState : IDisposable
         {
             if (providerFactoryOverride is null &&
                 runSettings.IsCloudProvider &&
-                !runSettings.CloudConsentGiven)
+                !LlmProviderFactory.HasResolvedApiKey(runSettings) &&
+                (!Uri.TryCreate(runSettings.Endpoint, UriKind.Absolute, out Uri? epUri) || !epUri.IsLoopback))
             {
+                string name = LlmProviderFactory.GetProviderDisplayName(runSettings);
                 throw new InvalidOperationException(
-                    "Cloud AI requires your consent first. Open Settings to enable cloud metadata sharing or switch to local Ollama.");
+                    $"No {name} API key is saved yet. Click the Settings cog in the top-right to paste your API key.");
             }
 
             ILlmProvider provider = providerFactoryOverride is not null
@@ -940,11 +942,18 @@ public sealed class AgentWorkspaceState : IDisposable
                     SupportsClearContents: canClear);
             }
 
+            string cleanRootName = string.IsNullOrWhiteSpace(liveScanReport.Context.RootName)
+                ? liveScanReport.Context.RootPath
+                : liveScanReport.Context.RootName;
+            int pipeIdx = cleanRootName.IndexOf('|');
+            if (pipeIdx >= 0 && pipeIdx + 1 < cleanRootName.Length)
+            {
+                cleanRootName = cleanRootName[(pipeIdx + 1)..];
+            }
+
             scanDto = new ScanSnapshotDto(
                 RootPath: liveScanReport.Context.RootPath,
-                RootName: string.IsNullOrWhiteSpace(liveScanReport.Context.RootName)
-                    ? liveScanReport.Context.RootPath
-                    : liveScanReport.Context.RootName,
+                RootName: cleanRootName,
                 TotalPhysicalSize: liveScanReport.Context.TotalPhysicalSize,
                 TotalLogicalSize: liveScanReport.Context.TotalLogicalSize,
                 TotalFiles: liveScanReport.Context.TotalFiles,
@@ -961,7 +970,7 @@ public sealed class AgentWorkspaceState : IDisposable
             ProviderType: settings.ProviderType,
             Endpoint: settings.Endpoint,
             Model: settings.Model,
-            HasApiKey: !string.IsNullOrWhiteSpace(DpapiSecretProtector.Unprotect(settings.EncryptedApiKey)),
+            HasApiKey: LlmProviderFactory.HasResolvedApiKey(settings),
             CloudConsentGiven: settings.CloudConsentGiven,
             RedactCloudMetadata: settings.RedactCloudMetadata,
             AutoRunAgentActions: settings.AutoRunAgentActions);

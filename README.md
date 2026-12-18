@@ -5,15 +5,15 @@
 
 ## WinDirStat AI Disk Assistant
 
-Select a scanned item and choose **Explain with AI** to send its WinDirStat metadata to a locally configured Ollama model. The companion explains the item's likely purpose, shows guarded deletion guidance, and supports one continuous follow-up conversation per window.
+WinDirStat AI embeds a persistent right-hand IDE-style agent panel directly inside the main WinDirStat window, with live visibility into your full drive scan and selected item:
 
-The default Ollama endpoint is local. No project-operated telemetry or cloud service is included. The companion sends paths, names, sizes, scan metadata, and chat messages to the configured endpoint, but does not intentionally send file contents. Read [PRIVACY.md](PRIVACY.md) before configuring a remote endpoint.
-
-Model answers can be wrong. They never override the displayed deterministic deletion conclusion or authorize automatic deletion. Read [AI_SAFETY.md](AI_SAFETY.md).
+* **Explain any file or folder (`Ctrl+Space`) & Audit drives (`Ctrl+Shift+A`)**: Understand what created an item, inspect largest contents, find duplicates, and build prioritized cleanup plans (`Ctrl+Shift+I` toggles the panel).
+* **Local Ollama or Bring-Your-Own-Key (BYOK) Cloud APIs**: Works offline with local Ollama, or connect Gemini, OpenAI, Anthropic, Groq, OpenRouter, or custom OpenAI-compatible endpoints via the Settings cog (`⚙`). API keys are encrypted locally using Windows DPAPI under `%LOCALAPPDATA%\WinDirStatCompanion` and preserved across updates.
+* **Privacy & Safety**: The companion backend runs strictly on loopback (`127.0.0.1`). If you configure a cloud provider, paths, sizes, and questions you submit are sent to that provider (usernames, machine names, emails, non-loopback IPs, and secret tokens are redacted by default; no file contents are uploaded automatically). See [PRIVACY.md](PRIVACY.md) and [AI_SAFETY.md](AI_SAFETY.md). Always review cleanup actions—OS-protected paths (`Windows`, `Program Files`, etc.) and catastrophic commands remain blocked unconditionally.
 
 ### Install this fork
 
-Download the latest x64 ZIP from this fork's [GitHub releases](https://github.com/parm2006/windirstat_companion/releases). Extract the complete archive and run `WinDirStat.exe`. Keep the `companion` directory beside the executable. The first AI request opens a terminal setup wizard if Ollama or a model is not ready.
+Download and run the **64-bit AI MSI installer** (`WinDirStat-AI-x64.msi`) from [GitHub releases](https://github.com/parm2006/windirstat_companion/releases) to install WinDirStat with the embedded companion and Start Menu integration. (If running portable builds, keep the `companion` folder beside `WinDirStat_x64.exe`.)
 
 ## Description
 

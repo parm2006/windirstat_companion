@@ -72,6 +72,7 @@
         <Control Id="DesktopShortcutCheckBox" Type="CheckBox" Height="18" Width="295" X="26" Y="58" Text="!(loc.OptionsDlgDesktopShortcut)" Property="DESKTOP_SHORTCUT" CheckBoxValue="1"/>
         <Control Id="ContextMenuEntryCheckBox" Type="CheckBox" Height="18" Width="295" X="26" Y="79" Text="!(loc.OptionsDlgContextMenuEntry)" Property="CONTEXTMENU_ENTRY" CheckBoxValue="1"/>
         <Control Id="AddToPathCheckBox" Type="CheckBox" Height="18" Width="295" X="26" Y="100" Text="!(loc.OptionsDlgAddToPath)" Property="ADD_TO_PATH" CheckBoxValue="1"/>
+        <Control Id="AiNoticeText" Type="Text" X="26" Y="130" Width="318" Height="90" Transparent="yes" NoPrefix="yes" Text="AI Disk Assistant Notice: The embedded assistant runs locally on 127.0.0.1 and supports offline Ollama as well as user-configured cloud APIs (Gemini, OpenAI, Anthropic, Groq, OpenRouter). If you configure a cloud API, paths and metadata you ask about are sent to that provider (PII redaction is enabled by default). Settings and DPAPI-encrypted keys in LocalAppData are preserved across updates."/>
         <Control Id="Next" Type="PushButton" X="236" Y="243" Width="56" Height="17" Default="yes" Text="!(loc.WixUINext)">
           <Publish Event="NewDialog" Value="VerifyReadyDlg" Condition="1"/>
         </Control>

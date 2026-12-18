@@ -3,28 +3,29 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>WinDirStat AI Agent</title>
+<title>WinDirStat Assistant</title>
 <style>
   :root {
-    --bg: #0f1117;
-    --surface: #161b26;
-    --surface-2: #1c2333;
-    --surface-3: #222b3e;
-    --border: #283248;
-    --border-strong: #374563;
-    --text: #e6edf3;
-    --muted: #93a1b8;
-    --subtle: #69778f;
-    --accent: #3b82f6;
-    --accent-hover: #2563eb;
-    --accent-soft: rgba(59, 130, 246, 0.14);
-    --safe: #10b981;
-    --safe-soft: rgba(16, 185, 129, 0.14);
-    --warn: #f59e0b;
-    --warn-soft: rgba(245, 158, 11, 0.14);
-    --danger: #ef4444;
-    --danger-soft: rgba(239, 68, 68, 0.14);
-    --radius: 10px;
+    --bg: #202020;
+    --surface: #1e1e1e;
+    --surface-2: #2c2c2c;
+    --surface-3: #363636;
+    --input-bg: #191919;
+    --border: #3c3c3c;
+    --border-strong: #4e4e4e;
+    --text: #dcdcdc;
+    --muted: #9a9a9a;
+    --subtle: #787878;
+    --accent: #0078d7;
+    --accent-hover: #1084e0;
+    --accent-soft: rgba(0, 120, 215, 0.16);
+    --safe: #3fb950;
+    --safe-soft: rgba(63, 185, 80, 0.14);
+    --warn: #d29922;
+    --warn-soft: rgba(210, 153, 34, 0.15);
+    --danger: #e5534b;
+    --danger-soft: rgba(229, 83, 75, 0.14);
+    --close-hover: #c42b1c;
     --mono: "Cascadia Mono", "Consolas", "Courier New", monospace;
     --sans: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
   }
@@ -44,10 +45,10 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  ::-webkit-scrollbar { width: 7px; height: 7px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: #2c364c; border-radius: 99px; }
-  ::-webkit-scrollbar-thumb:hover { background: #3e4d6b; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #3b3b3b; border-radius: 4px; border: 2px solid var(--bg); }
+  ::-webkit-scrollbar-thumb:hover { background: #505050; }
 
   .app {
     display: flex;
@@ -58,58 +59,48 @@
     background: var(--bg);
   }
 
-  /* Header */
+  /* Header matching WinDirStat native dark bar */
   .header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
-    padding: 8px 10px;
+    gap: 8px;
+    padding: 6px 10px;
     background: var(--surface);
     border-bottom: 1px solid var(--border);
     flex-shrink: 0;
+    min-height: 40px;
   }
-  .brand {
+  .header-left {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 8px;
     min-width: 0;
+    flex: 1;
   }
-  .brand-icon {
-    width: 22px;
-    height: 22px;
-    border-radius: 6px;
-    background: linear-gradient(135deg, #2563eb, #06b6d4);
-    display: grid;
-    place-items: center;
-    font-size: 12px;
-    font-weight: 700;
-    color: #fff;
-    flex-shrink: 0;
-  }
-  .brand-title {
+  .header-title {
     font-weight: 600;
     font-size: 13px;
+    color: var(--text);
     white-space: nowrap;
-  }
-  .header-actions {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    flex-shrink: 0;
+    letter-spacing: 0.1px;
   }
   .pill-btn {
     border: 1px solid var(--border);
     background: var(--surface-2);
     color: var(--text);
-    border-radius: 99px;
-    padding: 3px 9px;
-    font-size: 11px;
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-size: 11.5px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    max-width: 145px;
+    gap: 6px;
+    min-width: 0;
+    max-width: 185px;
+    overflow: hidden;
+  }
+  .pill-btn span.pill-text {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -117,23 +108,71 @@
   .pill-btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
   .pill-btn.safe {
     background: var(--safe-soft);
-    border-color: rgba(16, 185, 129, 0.35);
-    color: #6ee7b7;
+    border-color: rgba(63, 185, 80, 0.35);
+    color: #8ee69a;
+  }
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--safe);
+    flex-shrink: 0;
+  }
+  .status-dot.warn { background: var(--warn); }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
   }
   .icon-btn {
+    position: relative;
+    width: 28px;
+    height: 28px;
     border: 1px solid transparent;
     background: transparent;
-    color: var(--muted);
-    border-radius: 6px;
-    padding: 4px 7px;
-    font-size: 12px;
+    color: #c8c8c8;
+    border-radius: 4px;
+    padding: 0;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    transition: background-color 0.12s, color 0.12s, border-color 0.12s;
   }
-  .icon-btn:hover { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+  .icon-btn svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+    flex-shrink: 0;
+  }
+  .icon-btn:hover {
+    background: var(--surface-3);
+    border-color: var(--border);
+    color: #ffffff;
+  }
+  .icon-btn.close-btn:hover {
+    background: var(--close-hover);
+    border-color: var(--close-hover);
+    color: #ffffff;
+  }
+  .icon-btn.warn-dot::after {
+    content: "";
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--warn);
+    border: 1px solid var(--surface);
+  }
+  .icon-btn-sm {
+    width: 24px;
+    height: 24px;
+  }
+  .icon-btn-sm svg { width: 14px; height: 14px; }
 
   /* Tabs */
   .tabs-bar {
@@ -145,15 +184,12 @@
     border-bottom: 1px solid var(--border);
     flex-shrink: 0;
   }
-  .tabs {
-    display: flex;
-    gap: 2px;
-  }
+  .tabs { display: flex; gap: 4px; }
   .tab-btn {
     border: none;
     background: transparent;
     color: var(--muted);
-    padding: 7px 10px;
+    padding: 6px 10px;
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
@@ -164,30 +200,23 @@
   }
   .tab-btn:hover { color: var(--text); }
   .tab-btn.active {
-    color: var(--text);
+    color: #ffffff;
     border-bottom-color: var(--accent);
   }
   .tab-badge {
-    font-size: 10px;
+    font-size: 10.5px;
     padding: 1px 6px;
-    border-radius: 99px;
+    border-radius: 3px;
     background: var(--safe-soft);
-    color: #6ee7b7;
+    color: #8ee69a;
     font-weight: 600;
   }
-  .provider-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--safe);
-    flex-shrink: 0;
-  }
 
-  /* Live Context Strip */
+  /* Context Strip */
   .context-strip {
-    background: #131823;
+    background: #1c1c1c;
     border-bottom: 1px solid var(--border);
-    padding: 7px 10px;
+    padding: 6px 10px;
     display: flex;
     flex-direction: column;
     gap: 5px;
@@ -198,7 +227,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    font-size: 11px;
+    font-size: 11.5px;
     color: var(--muted);
   }
   .scan-summary {
@@ -212,19 +241,17 @@
     justify-content: space-between;
     gap: 8px;
     cursor: pointer;
-    padding: 4px 6px;
-    border-radius: 7px;
-    background: var(--surface);
+    padding: 5px 8px;
+    border-radius: 4px;
+    background: var(--surface-2);
     border: 1px solid var(--border);
   }
-  .sel-header:hover { border-color: var(--border-strong); background: var(--surface-2); }
-  .sel-title-wrap {
-    min-width: 0;
-    flex: 1;
-  }
+  .sel-header:hover { background: var(--surface-3); border-color: var(--border-strong); }
+  .sel-title-wrap { min-width: 0; flex: 1; }
   .sel-name {
     font-size: 12px;
     font-weight: 600;
+    color: var(--text);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -237,28 +264,28 @@
     white-space: nowrap;
   }
   .verdict-pill {
-    font-size: 10px;
-    font-weight: 700;
+    font-size: 10.5px;
+    font-weight: 600;
     padding: 2px 7px;
-    border-radius: 99px;
+    border-radius: 3px;
     white-space: nowrap;
     flex-shrink: 0;
   }
-  .v-safe { background: var(--safe-soft); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
-  .v-warn { background: var(--warn-soft); color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); }
-  .v-danger { background: var(--danger-soft); color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
-  .v-neutral { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+  .v-safe { background: var(--safe-soft); color: #8ee69a; border: 1px solid rgba(63, 185, 80, 0.35); }
+  .v-warn { background: var(--warn-soft); color: #f0c060; border: 1px solid rgba(210, 153, 34, 0.35); }
+  .v-danger { background: var(--danger-soft); color: #f28b82; border: 1px solid rgba(229, 83, 75, 0.35); }
+  .v-neutral { background: #262626; color: var(--muted); border: 1px solid var(--border); }
 
   .sel-details {
-    background: var(--surface);
+    background: var(--surface-2);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 4px;
     padding: 8px 10px;
     font-size: 12px;
     display: flex;
     flex-direction: column;
     gap: 6px;
-    max-height: 220px;
+    max-height: 210px;
     overflow-y: auto;
   }
   .sel-path {
@@ -266,41 +293,36 @@
     font-size: 11px;
     color: var(--muted);
     word-break: break-all;
-    background: var(--bg);
+    background: var(--input-bg);
     padding: 4px 6px;
-    border-radius: 5px;
+    border-radius: 3px;
     border: 1px solid var(--border);
   }
-  .sel-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-  }
+  .sel-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+
   .btn-sm {
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-strong);
     background: var(--surface-2);
     color: var(--text);
-    border-radius: 6px;
-    padding: 4px 9px;
-    font-size: 11px;
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-size: 11.5px;
     font-weight: 600;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
   }
-  .btn-sm:hover { background: var(--surface-3); border-color: var(--border-strong); }
-  .btn-sm.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .btn-sm.primary:hover { background: var(--accent-hover); }
-  .btn-sm.danger { background: var(--danger-soft); border-color: rgba(239,68,68,0.4); color: #fca5a5; }
-  .btn-sm.danger:hover { background: rgba(239,68,68,0.24); }
-  .btn-sm.safe { background: var(--safe-soft); border-color: rgba(16,185,129,0.4); color: #6ee7b7; }
-  .btn-sm.safe:hover { background: rgba(16,185,129,0.24); }
+  .btn-sm:hover { background: var(--surface-3); }
+  .btn-sm.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+  .btn-sm.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-sm.danger { background: var(--danger-soft); border-color: rgba(229, 83, 75, 0.45); color: #f28b82; }
+  .btn-sm.danger:hover { background: rgba(229, 83, 75, 0.25); }
+  .btn-sm.safe { background: var(--safe-soft); border-color: rgba(63, 185, 80, 0.45); color: #8ee69a; }
+  .btn-sm.safe:hover { background: rgba(63, 185, 80, 0.25); }
 
-  /* Main View Panels */
-  .view-body {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-  }
+  /* Views */
+  .view-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .hidden { display: none !important; }
 
   /* Chat Stream */
@@ -314,27 +336,23 @@
     gap: 10px;
   }
   .welcome-card {
-    background: var(--surface);
+    background: var(--surface-2);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 14px;
+    border-radius: 6px;
+    padding: 12px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 9px;
   }
-  .welcome-title { font-weight: 700; font-size: 14px; }
+  .welcome-title { font-weight: 600; font-size: 13.5px; color: #ffffff; }
   .welcome-desc { color: var(--muted); font-size: 12px; }
-  .starter-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
+  .starter-grid { display: flex; flex-direction: column; gap: 5px; }
   .starter-btn {
     text-align: left;
     border: 1px solid var(--border);
-    background: var(--surface-2);
+    background: var(--surface);
     color: var(--text);
-    border-radius: 8px;
+    border-radius: 4px;
     padding: 7px 10px;
     font-size: 12px;
     cursor: pointer;
@@ -345,29 +363,33 @@
   .msg-user {
     align-self: flex-end;
     max-width: 88%;
-    background: #1d355e;
-    border: 1px solid #2d4c84;
-    color: #f3f7ff;
+    background: #22384f;
+    border: 1px solid #2e567d;
+    color: #f3f7fb;
     padding: 8px 11px;
-    border-radius: 12px 12px 3px 12px;
+    border-radius: 8px 8px 2px 8px;
     white-space: pre-wrap;
     word-break: break-word;
   }
   .msg-assistant {
     align-self: stretch;
-    background: var(--surface);
+    background: var(--surface-2);
     border: 1px solid var(--border);
-    padding: 9px 11px;
-    border-radius: 10px;
+    padding: 10px 12px;
+    border-radius: 6px;
     word-break: break-word;
   }
   .msg-error {
     background: var(--danger-soft);
-    border: 1px solid rgba(239, 68, 68, 0.35);
-    color: #fecaca;
+    border: 1px solid rgba(229, 83, 75, 0.45);
+    color: #f7b3ae;
     padding: 8px 10px;
-    border-radius: 8px;
+    border-radius: 5px;
     font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
   }
   .focus-divider {
     display: flex;
@@ -384,7 +406,7 @@
     background: var(--border);
   }
   .focus-divider span {
-    max-width: 70%;
+    max-width: 72%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -392,9 +414,9 @@
 
   /* Tool Activity Card */
   .tool-card {
-    background: #131824;
+    background: #1a1a1a;
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 4px;
     overflow: hidden;
     font-size: 12px;
   }
@@ -403,41 +425,27 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 6px 9px;
+    padding: 5px 9px;
     cursor: pointer;
     user-select: none;
   }
   .tool-head:hover { background: var(--surface-2); }
-  .tool-left {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    min-width: 0;
-  }
-  .tool-name {
-    font-family: var(--mono);
-    font-size: 11.5px;
-    font-weight: 600;
-    color: #93c5fd;
-  }
-  .tool-meta {
-    font-size: 11px;
-    color: var(--muted);
-    white-space: nowrap;
-  }
+  .tool-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .tool-name { font-family: var(--mono); font-size: 11.5px; font-weight: 600; color: #7cb9f2; }
+  .tool-meta { font-size: 11px; color: var(--muted); white-space: nowrap; }
   .tool-body {
     border-top: 1px solid var(--border);
     padding: 7px 9px;
     display: flex;
     flex-direction: column;
     gap: 6px;
-    background: #0d1017;
+    background: var(--input-bg);
   }
   .tool-pre {
     margin: 0;
     font-family: var(--mono);
     font-size: 11px;
-    color: #cbd5e1;
+    color: #cccccc;
     white-space: pre-wrap;
     word-break: break-word;
     max-height: 180px;
@@ -446,69 +454,64 @@
 
   /* Approval Card */
   .approval-card {
-    background: rgba(245, 158, 11, 0.08);
-    border: 1px solid rgba(245, 158, 11, 0.45);
-    border-radius: 9px;
-    padding: 10px;
+    background: rgba(210, 153, 34, 0.08);
+    border: 1px solid rgba(210, 153, 34, 0.45);
+    border-radius: 5px;
+    padding: 9px 10px;
     display: flex;
     flex-direction: column;
     gap: 7px;
   }
-  .approval-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .approval-title { font-weight: 700; font-size: 12.5px; color: #fde68a; }
+  .approval-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .approval-title { font-weight: 600; font-size: 12.5px; color: #f0c060; }
   .approval-target {
     font-family: var(--mono);
     font-size: 11px;
-    background: var(--bg);
+    background: var(--input-bg);
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: 4px;
     padding: 6px 8px;
     word-break: break-all;
     white-space: pre-wrap;
     color: var(--text);
   }
-  .approval-btns { display: flex; gap: 7px; }
+  .approval-btns { display: flex; gap: 6px; }
 
-  /* Markdown styling */
+  /* Markdown */
   .md p { margin: 0 0 7px 0; }
   .md p:last-child { margin-bottom: 0; }
-  .md h1, .md h2, .md h3 { margin: 8px 0 4px 0; font-size: 13.5px; color: #f8fafc; }
+  .md h1, .md h2, .md h3 { margin: 8px 0 4px 0; font-size: 13.5px; color: #ffffff; }
   .md ul, .md ol { margin: 4px 0 7px 0; padding-left: 18px; }
   .md li { margin: 2px 0; }
   .md code.inline {
     font-family: var(--mono);
     font-size: 11.5px;
-    background: #0b0e14;
+    background: var(--input-bg);
     border: 1px solid var(--border);
     padding: 1px 4px;
-    border-radius: 4px;
+    border-radius: 3px;
     color: #93c5fd;
   }
   .md blockquote {
     margin: 5px 0;
     padding: 4px 9px;
     border-left: 3px solid var(--accent);
-    background: rgba(59, 130, 246, 0.08);
+    background: rgba(0, 120, 215, 0.1);
     color: var(--muted);
   }
   .code-block {
     margin: 6px 0;
     border: 1px solid var(--border);
-    border-radius: 7px;
+    border-radius: 4px;
     overflow: hidden;
-    background: #0b0e14;
+    background: var(--input-bg);
   }
   .code-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 3px 8px;
-    background: #141925;
+    background: #252525;
     border-bottom: 1px solid var(--border);
     font-size: 10.5px;
     color: var(--muted);
@@ -518,7 +521,7 @@
     border: 1px solid var(--border);
     background: var(--surface-2);
     color: var(--text);
-    border-radius: 4px;
+    border-radius: 3px;
     padding: 1px 7px;
     font-size: 10.5px;
     cursor: pointer;
@@ -530,14 +533,14 @@
     font-family: var(--mono);
     font-size: 11.5px;
     overflow-x: auto;
-    color: #dbeafe;
+    color: #e2e8f0;
   }
 
   .step-banner {
-    padding: 4px 10px;
+    padding: 5px 10px;
     font-size: 11.5px;
-    color: #93c5fd;
-    background: #111622;
+    color: #82bcf4;
+    background: #1a1a1a;
     border-top: 1px solid var(--border);
     display: flex;
     align-items: center;
@@ -547,8 +550,8 @@
   .spinner {
     width: 11px;
     height: 11px;
-    border: 2px solid rgba(147, 197, 253, 0.25);
-    border-top-color: #60a5fa;
+    border: 2px solid rgba(130, 188, 244, 0.25);
+    border-top-color: var(--accent);
     border-radius: 50%;
     animation: spin 0.8s linear infinite;
     flex-shrink: 0;
@@ -565,25 +568,21 @@
     gap: 6px;
     flex-shrink: 0;
   }
-  .quick-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-  }
+  .quick-chips { display: flex; flex-wrap: wrap; gap: 5px; }
   .chip-btn {
     border: 1px solid var(--border);
     background: var(--surface-2);
     color: var(--muted);
-    border-radius: 99px;
-    padding: 2px 9px;
+    border-radius: 4px;
+    padding: 2px 8px;
     font-size: 11px;
     cursor: pointer;
   }
   .chip-btn:hover { color: var(--text); border-color: var(--border-strong); background: var(--surface-3); }
   .input-box {
-    background: var(--bg);
+    background: var(--input-bg);
     border: 1px solid var(--border);
-    border-radius: 9px;
+    border-radius: 5px;
     padding: 7px 9px;
     display: flex;
     flex-direction: column;
@@ -618,16 +617,19 @@
     cursor: pointer;
     user-select: none;
   }
-  .autorun-label input { accent-color: var(--warn); cursor: pointer; }
+  .autorun-label input { accent-color: var(--accent); cursor: pointer; }
   .send-btn {
     border: none;
-    border-radius: 7px;
-    padding: 5px 13px;
+    border-radius: 4px;
+    padding: 5px 12px;
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     background: var(--accent);
-    color: #fff;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
   }
   .send-btn:hover { background: var(--accent-hover); }
   .send-btn.stop { background: var(--danger); }
@@ -642,32 +644,25 @@
     flex-direction: column;
     gap: 10px;
   }
-  .kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-  }
+  .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .kpi-card {
-    background: var(--surface);
+    background: var(--surface-2);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 4px;
     padding: 7px 8px;
   }
   .kpi-label { font-size: 10.5px; color: var(--muted); }
-  .kpi-val { font-size: 13px; font-weight: 700; margin-top: 2px; }
+  .kpi-val { font-size: 13px; font-weight: 700; margin-top: 2px; color: var(--text); }
   .audit-bucket {
-    background: var(--surface);
+    background: var(--surface-2);
     border: 1px solid var(--border);
-    border-radius: 9px;
+    border-radius: 5px;
     overflow: hidden;
   }
   .audit-bucket-head {
-    padding: 7px 10px;
-    background: var(--surface-2);
+    padding: 6px 10px;
+    background: #252525;
     border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
     font-size: 12px;
     font-weight: 600;
   }
@@ -680,24 +675,13 @@
   }
   .audit-item:last-child { border-bottom: none; }
   .audit-item-main { flex: 1; min-width: 0; }
-  .audit-item-title {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    font-weight: 600;
-    font-size: 12px;
-  }
-  .audit-item-path {
-    font-family: var(--mono);
-    font-size: 10.5px;
-    color: var(--muted);
-    word-break: break-all;
-  }
+  .audit-item-title { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; font-size: 12px; }
+  .audit-item-path { font-family: var(--mono); font-size: 10.5px; color: var(--muted); word-break: break-all; }
 
   /* Overlay Drawers (Settings & History) */
   .drawer {
     position: absolute;
-    inset: 42px 0 0 0;
+    inset: 40px 0 0 0;
     background: var(--bg);
     z-index: 20;
     display: flex;
@@ -707,10 +691,11 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 9px 12px;
+    padding: 7px 10px;
     background: var(--surface);
     border-bottom: 1px solid var(--border);
-    font-weight: 700;
+    font-weight: 600;
+    font-size: 12.5px;
   }
   .drawer-body {
     flex: 1;
@@ -718,18 +703,19 @@
     padding: 12px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 11px;
   }
   .field { display: flex; flex-direction: column; gap: 4px; }
+  .field-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .field label { font-size: 11.5px; font-weight: 600; color: var(--muted); }
   .field input[type="text"],
   .field input[type="password"],
   .field select {
     width: 100%;
-    background: var(--surface);
+    background: var(--input-bg);
     border: 1px solid var(--border);
     color: var(--text);
-    border-radius: 7px;
+    border-radius: 4px;
     padding: 6px 9px;
     font-size: 12.5px;
     outline: none;
@@ -747,14 +733,14 @@
   .status-msg {
     font-size: 12px;
     padding: 7px 9px;
-    border-radius: 7px;
-    background: var(--surface);
+    border-radius: 4px;
+    background: var(--surface-2);
     border: 1px solid var(--border);
   }
   .history-card {
-    background: var(--surface);
+    background: var(--surface-2);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 4px;
     padding: 8px 10px;
     display: flex;
     align-items: center;
@@ -769,45 +755,66 @@
 <body>
 <div class="app">
   <div class="header">
-    <div class="brand">
-      <div class="brand-icon">✦</div>
-      <div class="brand-title">AI Agent</div>
+    <div class="header-left">
+      <span class="header-title">Assistant</span>
+      <button id="providerPill" class="pill-btn" title="Configure AI provider & API key" onclick="openDrawer('settings')">
+        <span id="providerDot" class="status-dot"></span>
+        <span id="providerText" class="pill-text">Ollama</span>
+      </button>
+      <button id="freedPill" class="pill-btn safe hidden" title="Session freed space — click to rescan drive" onclick="refreshWinDirStat()">
+        <span id="freedText" class="pill-text"></span>
+      </button>
     </div>
     <div class="header-actions">
-      <button id="freedPill" class="pill-btn safe hidden" title="Session space freed (click to refresh WinDirStat scan)" onclick="refreshWinDirStat()">
-        <span id="freedText"></span> ↻
+      <button class="icon-btn" title="New Chat" aria-label="New Chat" onclick="newChat()">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <path d="M8 3v10M3 8h10"/>
+        </svg>
       </button>
-      <button id="providerPill" class="pill-btn" title="Configure LLM provider" onclick="openDrawer('settings')">
-        <span class="provider-dot"></span>
-        <span id="providerText">Ollama</span>
+      <button class="icon-btn" title="History" aria-label="History" onclick="openDrawer('history')">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="8" cy="8" r="5.5"/>
+          <path d="M8 5v3.2l2.2 1.3"/>
+        </svg>
       </button>
-      <button class="icon-btn" title="New Chat" onclick="newChat()">+ New</button>
-      <button class="icon-btn" title="Chat History" onclick="openDrawer('history')">History</button>
-      <button class="icon-btn" title="Provider & Agent Settings" onclick="openDrawer('settings')">⚙</button>
-      <button class="icon-btn" title="Collapse AI Panel (Ctrl+Shift+I)" onclick="collapsePane()">✕</button>
+      <button id="settingsCogBtn" class="icon-btn" title="Settings & API Key" aria-label="Settings" onclick="openDrawer('settings')">
+        <svg viewBox="0 0 16 16" fill="currentColor">
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M6.85 1.5h2.3l.34 1.67a5.1 5.1 0 0 1 1.24.51l1.46-.95 1.63 1.63-.95 1.46c.22.39.39.8.51 1.24L15 7.4v2.3l-1.62.34a5.1 5.1 0 0 1-.51 1.24l.95 1.46-1.63 1.63-1.46-.95a5.1 5.1 0 0 1-1.24.51L9.15 15.6h-2.3l-.34-1.67a5.1 5.1 0 0 1-1.24-.51l-1.46.95-1.63-1.63.95-1.46a5.1 5.1 0 0 1-.51-1.24L1 9.7V7.4l1.62-.34c.12-.44.29-.85.51-1.24l-.95-1.46 1.63-1.63 1.46.95c.39-.22.8-.39 1.24-.51L6.85 1.5zM8 10.6a2.6 2.6 0 1 0 0-5.2 2.6 2.6 0 0 0 0 5.2z"/>
+        </svg>
+      </button>
+      <button class="icon-btn close-btn" title="Hide Panel (Ctrl+Shift+I)" aria-label="Close panel" onclick="collapsePane()">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+          <path d="M4 4l8 8M12 4l-8 8"/>
+        </svg>
+      </button>
     </div>
   </div>
 
   <div class="tabs-bar">
     <div class="tabs">
-      <button id="tabChatBtn" class="tab-btn active" onclick="switchTab('chat')">Agent Chat</button>
+      <button id="tabChatBtn" class="tab-btn active" onclick="switchTab('chat')">Chat</button>
       <button id="tabAuditBtn" class="tab-btn" onclick="switchTab('audit')">
-        Drive Audit <span id="auditBadge" class="tab-badge hidden"></span>
+        Audit <span id="auditBadge" class="tab-badge hidden"></span>
       </button>
     </div>
   </div>
 
   <div class="context-strip">
     <div class="scan-row">
-      <span id="scanSummaryText" class="scan-summary">Waiting for WinDirStat scan…</span>
-      <button class="icon-btn" title="Rescan drive in WinDirStat" onclick="refreshWinDirStat()">↻</button>
+      <span id="scanSummaryText" class="scan-summary">Waiting for scan…</span>
+      <button class="icon-btn icon-btn-sm" title="Rescan in WinDirStat" aria-label="Rescan" onclick="refreshWinDirStat()">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13.5 8a5.5 5.5 0 1 1-1.4-3.67"/>
+          <path d="M13.5 2.5v2.8h-2.8"/>
+        </svg>
+      </button>
     </div>
     <div class="sel-header" onclick="toggleSelectionDetails()">
       <div class="sel-title-wrap">
         <div id="selName" class="sel-name">No selection</div>
         <div id="selSub" class="sel-sub">Select a folder or file in WinDirStat</div>
       </div>
-      <span id="selVerdictPill" class="verdict-pill v-neutral">Ready</span>
+      <span id="selVerdictPill" class="verdict-pill v-neutral">Inspect</span>
     </div>
     <div id="selDetails" class="sel-details hidden">
       <div id="selPath" class="sel-path"></div>
@@ -826,16 +833,16 @@
     </div>
     <div class="composer-wrap">
       <div class="quick-chips">
-        <button class="chip-btn" onclick="sendQuickPrompt('Explain the currently selected item in detail and whether it is safe to remove.')">Explain selected</button>
-        <button class="chip-btn" onclick="sendQuickPrompt('Inspect the biggest files and folders inside the currently selected path.')">Biggest files inside</button>
-        <button class="chip-btn" onclick="sendQuickPrompt('Build a safe, prioritized cleanup plan for the current WinDirStat scan.')">Safe cleanup plan</button>
+        <button class="chip-btn" onclick="sendQuickPrompt('Explain the selected item and whether anything inside is safe to delete.')">Explain selected</button>
+        <button class="chip-btn" onclick="sendQuickPrompt('List the biggest files and folders inside the selected path.')">Biggest inside</button>
+        <button class="chip-btn" onclick="sendQuickPrompt('Give me a prioritized safe cleanup plan for this drive.')">Cleanup plan</button>
       </div>
       <div class="input-box">
-        <textarea id="chatInput" rows="2" placeholder="Ask about any file, cache, duplicate, or PC cleanup… (Enter to send, Shift+Enter newline)"></textarea>
+        <textarea id="chatInput" rows="2" placeholder="Ask about files, bloat, duplicates, or cleanup…"></textarea>
         <div class="composer-footer">
-          <label class="autorun-label" title="Run cleanups & PowerShell without asking per step. Windows/Program Files and catastrophic commands are ALWAYS blocked.">
+          <label class="autorun-label" title="Run tools without step-by-step prompts (OS paths and catastrophic commands stay blocked)">
             <input id="autoRunToggle" type="checkbox" onchange="toggleAutoRun(this.checked)" />
-            Auto-run tools (OS paths locked)
+            Auto-run tools
           </label>
           <button id="sendOrStopBtn" class="send-btn" onclick="handleSendOrStop()">Send</button>
         </div>
@@ -843,7 +850,7 @@
     </div>
   </div>
 
-  <!-- DRIVE AUDIT VIEW -->
+  <!-- AUDIT VIEW -->
   <div id="auditView" class="view-body hidden">
     <div id="auditScroll" class="audit-scroll"></div>
   </div>
@@ -851,45 +858,48 @@
   <!-- SETTINGS DRAWER -->
   <div id="settingsDrawer" class="drawer hidden">
     <div class="drawer-head">
-      <span>AI Provider &amp; Safety Settings</span>
-      <button class="icon-btn" onclick="closeDrawers()">✕ Close</button>
+      <span>Settings</span>
+      <button class="icon-btn close-btn" title="Close Settings" aria-label="Close Settings" onclick="closeDrawers()">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+          <path d="M4 4l8 8M12 4l-8 8"/>
+        </svg>
+      </button>
     </div>
     <div class="drawer-body">
       <div class="field">
-        <label for="setPreset">Provider Preset</label>
+        <label for="setPreset">Provider</label>
         <select id="setPreset" onchange="onPresetChange()"></select>
       </div>
       <div class="field">
-        <label for="setEndpoint">API Endpoint</label>
+        <label for="setEndpoint">Endpoint URL</label>
         <input id="setEndpoint" type="text" placeholder="http://localhost:11434/" />
       </div>
       <div class="field">
-        <label for="setModel">Model Name</label>
+        <label for="setModel">Model</label>
         <input id="setModel" type="text" list="modelSuggestions" placeholder="qwen3:1.7b" />
         <datalist id="modelSuggestions"></datalist>
       </div>
       <div id="apiKeyField" class="field">
-        <label for="setApiKey">API Key <span id="apiKeySavedNote" style="color: var(--safe); font-weight: 400;"></span></label>
+        <div class="field-row">
+          <label for="setApiKey">API Key</label>
+          <span id="apiKeyStatusBadge" class="verdict-pill v-neutral"></span>
+        </div>
         <div style="display:flex; gap:6px;">
-          <input id="setApiKey" type="password" placeholder="Paste API key (stored encrypted with DPAPI)" style="flex:1;" />
-          <button class="btn-sm" onclick="clearSavedKey()">Clear</button>
+          <input id="setApiKey" type="password" placeholder="Paste API key (DPAPI encrypted)" style="flex:1;" />
+          <button class="btn-sm" title="Clear saved API key" onclick="clearSavedKey()">Clear</button>
         </div>
       </div>
       <label class="check-row">
-        <input id="setConsent" type="checkbox" />
-        <span>I consent to sending folder/file names to the configured cloud API provider.</span>
-      </label>
-      <label class="check-row">
         <input id="setRedact" type="checkbox" />
-        <span>Redact usernames, hostnames, emails, IPs, and tokens before cloud requests.</span>
+        <span>Redact usernames, hostnames, emails, IPs, and tokens before cloud calls</span>
       </label>
       <label class="check-row">
         <input id="setAutoRun" type="checkbox" />
-        <span>Auto-run mutating tools without confirmation prompts (protected OS paths remain blocked).</span>
+        <span>Auto-run cleanup tools without prompts (OS paths stay protected)</span>
       </label>
       <div style="display:flex; gap:8px; margin-top:4px;">
-        <button class="btn-sm" onclick="testSettings()">Test Connection &amp; Load Models</button>
-        <button class="btn-sm primary" onclick="saveSettings()">Save Settings</button>
+        <button class="btn-sm" onclick="testSettings()">Test &amp; Load Models</button>
+        <button class="btn-sm primary" onclick="saveSettings()">Save</button>
       </div>
       <div id="settingsTestStatus" class="status-msg hidden"></div>
     </div>
@@ -898,8 +908,12 @@
   <!-- HISTORY DRAWER -->
   <div id="historyDrawer" class="drawer hidden">
     <div class="drawer-head">
-      <span>Saved Conversations</span>
-      <button class="icon-btn" onclick="closeDrawers()">✕ Close</button>
+      <span>History</span>
+      <button class="icon-btn close-btn" title="Close History" aria-label="Close History" onclick="closeDrawers()">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+          <path d="M4 4l8 8M12 4l-8 8"/>
+        </svg>
+      </button>
     </div>
     <div id="historyList" class="drawer-body"></div>
   </div>
@@ -1044,10 +1058,18 @@
     return el.scrollHeight - el.scrollTop - el.clientHeight < 70;
   }
 
+  function isMissingCloudKey() {
+    if (!state || !state.settings) return false;
+    return state.settings.providerType !== 'ollama' && !state.settings.hasApiKey;
+  }
+
   function render() {
     if (!state) return;
 
-    document.getElementById('providerText').textContent = state.providerSummary || 'AI Provider';
+    document.getElementById('providerText').textContent = state.providerSummary || 'Provider';
+    const missingKey = isMissingCloudKey();
+    document.getElementById('providerDot').classList.toggle('warn', missingKey);
+    document.getElementById('settingsCogBtn').classList.toggle('warn-dot', missingKey);
 
     const freedEl = document.getElementById('freedPill');
     if (state.freedBytes > 0) {
@@ -1073,9 +1095,10 @@
 
     const scanText = document.getElementById('scanSummaryText');
     if (state.scan) {
-      scanText.textContent = `Synced: ${state.scan.rootName} · ${formatBytes(state.scan.totalPhysicalSize)} · ${formatBytes(state.scan.estimatedRecoverableBytes)} safe`;
+      const rootLabel = (state.scan.rootPath || state.scan.rootName || '').trim();
+      scanText.textContent = `${rootLabel} · ${formatBytes(state.scan.totalPhysicalSize)} scanned · ${formatBytes(state.scan.estimatedRecoverableBytes)} safe`;
     } else {
-      scanText.textContent = 'Ready · Select or scan a drive in WinDirStat for full tree context';
+      scanText.textContent = 'Ready · Select or scan a drive in WinDirStat';
     }
 
     renderSelection();
@@ -1103,14 +1126,16 @@
     const sel = state.selection;
     if (!sel) return;
     document.getElementById('selName').textContent = sel.name || sel.fullPath;
-    const sizeLabel = sel.physicalSize != null ? formatBytes(sel.physicalSize) : (sel.logicalSize != null ? formatBytes(sel.logicalSize) : (sel.isDirectory ? 'Folder' : 'File'));
-    const countLabel = sel.isDirectory ? ` · ${Number(sel.fileCount || 0).toLocaleString()} files` : '';
+    const sizeLabel = sel.physicalSize != null
+      ? formatBytes(sel.physicalSize)
+      : (sel.logicalSize != null ? formatBytes(sel.logicalSize) : (sel.isDirectory ? 'Folder' : 'File'));
+    const countLabel = sel.isDirectory && sel.fileCount > 0 ? ` · ${Number(sel.fileCount).toLocaleString()} files` : '';
     document.getElementById('selSub').textContent = `${sizeLabel}${countLabel} · ${sel.sourceLabel || ''}`;
 
     const pill = document.getElementById('selVerdictPill');
     pill.className = 'verdict-pill';
     if (sel.conclusion === 'CanDeleteSelectedItem' || sel.conclusion === 'CanClearContents') {
-      pill.textContent = 'Safe to Clean';
+      pill.textContent = 'Safe';
       pill.classList.add('v-safe');
     } else if (sel.conclusion === 'DoNotDelete') {
       pill.textContent = 'Protected';
@@ -1129,8 +1154,8 @@
 
     document.getElementById('selPath').textContent = sel.fullPath;
     document.getElementById('selSummaryText').textContent = `${sel.summary} ${sel.recommendedAction || ''}`.trim();
-    const evEl = document.getElementById('selEvidenceList');
-    evEl.innerHTML = (sel.evidence || []).map(e => `<div>• ${escapeHtml(e)}</div>`).join('');
+    document.getElementById('selEvidenceList').innerHTML =
+      (sel.evidence || []).map(e => `<div>• ${escapeHtml(e)}</div>`).join('');
 
     const actionsEl = document.getElementById('selActions');
     const btns = [];
@@ -1150,17 +1175,21 @@
     const items = state.timeline || [];
 
     if (items.length === 0) {
+      const missingBanner = isMissingCloudKey()
+        ? `<div class="msg-error"><span>API key missing for ${escapeHtml(state.providerSummary)}.</span><button class="btn-sm" onclick="openDrawer('settings')">Add Key</button></div>`
+        : '';
       chatScroll.innerHTML = `
+        ${missingBanner}
         <div class="welcome-card">
-          <div class="welcome-title">WinDirStat Persistent AI Companion</div>
+          <div class="welcome-title">Disk Cleanup &amp; File Assistant</div>
           <div class="welcome-desc">
-            I see your live WinDirStat drive scan and currently selected item. Ask me what any folder or file is, hunt down hidden bloat or duplicates, or clean safe caches to the Recycle Bin.
+            Inspect large folders, explain unfamiliar files, find duplicates, and clean safe caches to the Recycle Bin.
           </div>
           <div class="starter-grid">
-            <button class="starter-btn" data-starter="What is taking up the most space on this drive, and what is safest to clean first?">🔍 What is taking up the most space, and what should I clean first?</button>
-            <button class="starter-btn" data-starter="Explain the currently selected folder/file and whether anything inside is safe to delete.">📄 Explain the selected item &amp; check if it's safe to remove</button>
-            <button class="starter-btn" data-starter="Scan common Windows, browser, GPU shader, and dev caches on this system and summarize potential savings.">🧹 Find safe caches, temp folders &amp; crash dumps</button>
-            <button class="starter-btn" data-starter="Check my Recycle Bin and largest duplicates inside the selected folder.">♻️ Check Recycle Bin size &amp; duplicates</button>
+            <button class="starter-btn" data-starter="What is taking up the most space on this drive, and what is safest to clean first?">What is taking up the most space, and what should I clean first?</button>
+            <button class="starter-btn" data-starter="Explain the currently selected item and whether anything inside is safe to delete.">Explain the selected item &amp; check if it's safe to remove</button>
+            <button class="starter-btn" data-starter="Scan common Windows, browser, GPU shader, and dev caches and summarize potential savings.">Find safe caches, temp folders &amp; crash dumps</button>
+            <button class="starter-btn" data-starter="Check my Recycle Bin size and look for large duplicate files.">Check Recycle Bin &amp; large duplicates</button>
           </div>
         </div>`;
       return;
@@ -1173,15 +1202,15 @@
       } else if (item.kind === 'assistant') {
         html += `<div class="msg-row"><div class="msg-assistant">${renderMarkdown(item.content)}</div></div>`;
       } else if (item.kind === 'error') {
-        html += `<div class="msg-error">⚠ ${escapeHtml(item.content)}</div>`;
+        html += `<div class="msg-error"><span>${escapeHtml(item.content)}</span></div>`;
       } else if (item.kind === 'focus') {
-        html += `<div class="focus-divider"><span title="${escapeHtml(item.content)}">Focus: ${escapeHtml(item.content)}</span></div>`;
+        html += `<div class="focus-divider"><span title="${escapeHtml(item.content)}">${escapeHtml(item.content)}</span></div>`;
       } else if (item.kind === 'tool') {
         const expanded = expandedToolIds.has(item.id);
         let statusIcon = '<div class="spinner"></div>';
         let meta = 'running…';
         if (item.status === 'done') { statusIcon = '<span style="color:var(--safe)">✓</span>'; meta = `${item.durationMs || 0}ms`; }
-        else if (item.status === 'failed') { statusIcon = '<span style="color:var(--danger)">✗</span>'; meta = `failed · ${item.durationMs || 0}ms`; }
+        else if (item.status === 'failed') { statusIcon = '<span style="color:var(--danger)">✕</span>'; meta = `failed · ${item.durationMs || 0}ms`; }
         else if (item.status === 'denied') { statusIcon = '<span style="color:var(--warn)">⊘</span>'; meta = 'denied'; }
         if (item.freedBytes > 0) meta += ` · freed ${formatBytes(item.freedBytes)}`;
 
@@ -1199,11 +1228,11 @@
       } else if (item.kind === 'approval') {
         const resolvedBadge = item.resolved
           ? `<span class="verdict-pill ${item.status === 'approved' ? 'v-safe' : 'v-warn'}">${item.status === 'approved' ? 'Approved' : 'Denied'}</span>`
-          : `<span class="verdict-pill v-warn">${escapeHtml(item.riskLabel || 'Approval Required')}</span>`;
+          : `<span class="verdict-pill v-warn">${escapeHtml(item.riskLabel || 'Confirm')}</span>`;
         html += `
           <div class="approval-card">
             <div class="approval-top">
-              <span class="approval-title">${escapeHtml(item.approvalTitle || 'Approve Action')}</span>
+              <span class="approval-title">${escapeHtml(item.approvalTitle || 'Confirm Action')}</span>
               ${resolvedBadge}
             </div>
             <div style="font-size:12px;">${escapeHtml(item.approvalSummary || item.content)}</div>
@@ -1229,8 +1258,8 @@
     if (!scan) {
       el.innerHTML = `
         <div class="welcome-card">
-          <div class="welcome-title">No Drive Scan Loaded Yet</div>
-          <div class="welcome-desc">Let WinDirStat finish scanning a drive or folder (or press <strong>Ctrl+Shift+A</strong> on any folder) to see categorized Safe-to-Clean candidates here.</div>
+          <div class="welcome-title">No Drive Scan Loaded</div>
+          <div class="welcome-desc">Let WinDirStat finish scanning a drive (or press <strong>Ctrl+Shift+A</strong> on a folder) to see categorized cleanup targets here.</div>
         </div>`;
       return;
     }
@@ -1251,7 +1280,7 @@
             <div class="audit-item-main">
               <div class="audit-item-title">
                 <span>${escapeHtml(it.name)} <span style="color:var(--muted);font-weight:400;">(${escapeHtml(it.category)})</span></span>
-                <span style="color:#93c5fd;white-space:nowrap;">${formatBytes(it.physicalSize)}</span>
+                <span style="color:#7cb9f2;white-space:nowrap;">${formatBytes(it.physicalSize)}</span>
               </div>
               <div class="audit-item-path">${escapeHtml(it.fullPath)}</div>
               <div style="font-size:11px;color:var(--muted);margin-top:2px;">${escapeHtml(it.summary)}</div>
@@ -1260,27 +1289,25 @@
       }).join('');
       return `
         <div class="audit-bucket">
-          <div class="audit-bucket-head">
-            <span>${escapeHtml(title)} (${items.length})</span>
-          </div>
+          <div class="audit-bucket-head">${escapeHtml(title)} (${items.length})</div>
           ${rows}
         </div>`;
     };
 
     el.innerHTML = `
       <div class="kpi-grid">
-        <div class="kpi-card"><div class="kpi-label">Scanned Total</div><div class="kpi-val">${formatBytes(scan.totalPhysicalSize)}</div></div>
-        <div class="kpi-card"><div class="kpi-label">Estimated Safe Savings</div><div class="kpi-val" style="color:var(--safe);">${formatBytes(scan.estimatedRecoverableBytes)}</div></div>
-        <div class="kpi-card"><div class="kpi-label">Freed This Session</div><div class="kpi-val" style="color:#93c5fd;">${formatBytes(state.freedBytes)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Scanned</div><div class="kpi-val">${formatBytes(scan.totalPhysicalSize)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Safe Savings</div><div class="kpi-val" style="color:var(--safe);">${formatBytes(scan.estimatedRecoverableBytes)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Freed</div><div class="kpi-val" style="color:#7cb9f2;">${formatBytes(state.freedBytes)}</div></div>
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:6px;">
-        ${scan.safeToClean.length > 0 ? `<button class="btn-sm safe" onclick="window.__cleanSelectedAudit()">Clean Selected to Recycle Bin</button>` : ''}
-        <button class="btn-sm primary" onclick="window.__askAiAuditPlan()">Ask AI to Plan Cleanup</button>
+        ${scan.safeToClean.length > 0 ? `<button class="btn-sm safe" onclick="window.__cleanSelectedAudit()">Clean Selected</button>` : ''}
+        <button class="btn-sm primary" onclick="window.__askAiAuditPlan()">Ask AI Plan</button>
       </div>
-      ${lastClearedBanner ? `<div class="status-msg" style="border-color:rgba(16,185,129,0.4);color:#6ee7b7;">${escapeHtml(lastClearedBanner)}</div>` : ''}
+      ${lastClearedBanner ? `<div class="status-msg" style="border-color:rgba(63,185,80,0.4);color:#8ee69a;">${escapeHtml(lastClearedBanner)}</div>` : ''}
       ${renderBucket('Safe to Clean', scan.safeToClean, true)}
       ${renderBucket('Official Windows Tools', scan.officialTool, false)}
-      ${renderBucket('Needs Review (Largest Folders)', scan.needsReview, false)}
+      ${renderBucket('Needs Review', scan.needsReview, false)}
       ${renderBucket('Protected OS Paths', scan.protected, false)}`;
   }
 
@@ -1288,7 +1315,7 @@
     const listEl = document.getElementById('historyList');
     const hist = state.history || [];
     if (hist.length === 0) {
-      listEl.innerHTML = `<div style="color:var(--muted);">No saved chat history yet.</div>`;
+      listEl.innerHTML = `<div style="color:var(--muted);">No saved chats yet.</div>`;
       return;
     }
     listEl.innerHTML = hist.map(h => `
@@ -1297,7 +1324,11 @@
           <div class="history-title">${escapeHtml(h.title)}</div>
           <div class="history-sub">${h.messageCount} messages · ${new Date(h.updatedUtc).toLocaleString()}</div>
         </div>
-        <button class="btn-sm danger" data-hist-del="${escapeHtml(h.id)}">Delete</button>
+        <button class="icon-btn close-btn icon-btn-sm" title="Delete conversation" aria-label="Delete" data-hist-del="${escapeHtml(h.id)}">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <path d="M4 4l8 8M12 4l-8 8"/>
+          </svg>
+        </button>
       </div>`).join('');
   }
 
@@ -1311,8 +1342,11 @@
     document.getElementById('setEndpoint').value = s.endpoint || '';
     document.getElementById('setModel').value = s.model || '';
     document.getElementById('setApiKey').value = '';
-    document.getElementById('apiKeySavedNote').textContent = s.hasApiKey ? ' · Saved (DPAPI encrypted)' : '';
-    document.getElementById('setConsent').checked = !!s.cloudConsentGiven;
+
+    const badge = document.getElementById('apiKeyStatusBadge');
+    badge.className = 'verdict-pill ' + (s.hasApiKey ? 'v-safe' : 'v-warn');
+    badge.textContent = s.hasApiKey ? 'Saved (DPAPI)' : 'Missing key';
+
     document.getElementById('setRedact').checked = !!s.redactCloudMetadata;
     document.getElementById('setAutoRun').checked = !!s.autoRunAgentActions;
     clearApiKeyFlag = false;
@@ -1336,7 +1370,9 @@
   window.clearSavedKey = () => {
     clearApiKeyFlag = true;
     document.getElementById('setApiKey').value = '';
-    document.getElementById('apiKeySavedNote').textContent = ' · Will clear on Save';
+    const badge = document.getElementById('apiKeyStatusBadge');
+    badge.className = 'verdict-pill v-warn';
+    badge.textContent = 'Will clear on Save';
   };
 
   window.testSettings = async () => {
@@ -1353,14 +1389,14 @@
         apiKey: document.getElementById('setApiKey').value.trim() || null
       });
       status.textContent = res.success
-        ? `✓ ${res.message}${res.availableModels?.length ? ` (${res.availableModels.length} models loaded)` : ''}`
-        : `✗ ${res.message}`;
+        ? `✓ ${res.message}${res.availableModels?.length ? ` (${res.availableModels.length} models)` : ''}`
+        : `✕ ${res.message}`;
       if (res.availableModels?.length) {
         document.getElementById('modelSuggestions').innerHTML =
           res.availableModels.map(m => `<option value="${escapeHtml(m)}"></option>`).join('');
       }
     } catch (err) {
-      status.textContent = `✗ ${err.message}`;
+      status.textContent = `✕ ${err.message}`;
     }
   };
 
@@ -1376,7 +1412,6 @@
         model: document.getElementById('setModel').value.trim(),
         apiKey: rawKey || null,
         clearApiKey: clearApiKeyFlag && !rawKey,
-        cloudConsentGiven: document.getElementById('setConsent').checked,
         redactCloudMetadata: document.getElementById('setRedact').checked,
         autoRunAgentActions: document.getElementById('setAutoRun').checked
       });
@@ -1595,7 +1630,7 @@
   }
 
   init().catch((err) => {
-    chatScroll.innerHTML = `<div class="msg-error">Failed to initialize agent UI: ${escapeHtml(err.message)}</div>`;
+    chatScroll.innerHTML = `<div class="msg-error">Failed to initialize assistant: ${escapeHtml(err.message)}</div>`;
   });
 })();
 </script>

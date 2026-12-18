@@ -14,6 +14,72 @@ public sealed record ConnectionTestResult(
 
 public static class LlmProviderFactory
 {
+    public static string GetProviderDisplayName(AppSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+
+        return settings.ProviderType switch
+        {
+            LlmProviderType.Ollama => "Ollama",
+            LlmProviderType.Anthropic => "Anthropic",
+            LlmProviderType.OpenAiCompatible => ProviderPreset.InferPresetId(settings) switch
+            {
+                "gemini" => "Gemini",
+                "openai" => "OpenAI",
+                "groq" => "Groq",
+                "openrouter" => "OpenRouter",
+                _ => "OpenAI-Compatible API"
+            },
+            _ => "LLM Provider"
+        };
+    }
+
+    public static string? ResolveApiKey(AppSettings settings, string? apiKeyOverride = null)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+
+        if (!string.IsNullOrWhiteSpace(apiKeyOverride))
+        {
+            return apiKeyOverride.Trim();
+        }
+
+        string? dpapiKey = DpapiSecretProtector.Unprotect(settings.EncryptedApiKey);
+        if (!string.IsNullOrWhiteSpace(dpapiKey))
+        {
+            return dpapiKey.Trim();
+        }
+
+        return ResolveEnvironmentApiKey(settings);
+    }
+
+    public static bool HasResolvedApiKey(AppSettings settings) =>
+        !string.IsNullOrWhiteSpace(ResolveApiKey(settings));
+
+    private static string? ResolveEnvironmentApiKey(AppSettings settings)
+    {
+        string presetId = ProviderPreset.InferPresetId(settings);
+        string[] candidates = presetId switch
+        {
+            "gemini" => ["GEMINI_API_KEY", "GOOGLE_API_KEY"],
+            "openai" => ["OPENAI_API_KEY"],
+            "anthropic" => ["ANTHROPIC_API_KEY"],
+            "groq" => ["GROQ_API_KEY"],
+            "openrouter" => ["OPENROUTER_API_KEY"],
+            _ => []
+        };
+
+        foreach (string envName in candidates)
+        {
+            string? val = Environment.GetEnvironmentVariable(envName);
+            if (!string.IsNullOrWhiteSpace(val))
+            {
+                return val.Trim();
+            }
+        }
+
+        return null;
+    }
+
     public static ILlmProvider Create(
         AppSettings settings,
         string? apiKeyOverride = null,
@@ -21,9 +87,7 @@ public static class LlmProviderFactory
     {
         ArgumentNullException.ThrowIfNull(settings);
 
-        string? resolvedApiKey = apiKeyOverride is not null
-            ? apiKeyOverride
-            : DpapiSecretProtector.Unprotect(settings.EncryptedApiKey);
+        string? resolvedApiKey = ResolveApiKey(settings, apiKeyOverride);
 
         switch (settings.ProviderType)
         {
@@ -46,15 +110,7 @@ public static class LlmProviderFactory
                     BaseAddress = baseUri,
                     Timeout = TimeSpan.FromSeconds(60)
                 };
-                string presetId = ProviderPreset.InferPresetId(settings);
-                string displayName = presetId switch
-                {
-                    "gemini" => "Gemini",
-                    "openai" => "OpenAI",
-                    "groq" => "Groq",
-                    "openrouter" => "OpenRouter",
-                    _ => "OpenAI-Compatible API"
-                };
+                string displayName = GetProviderDisplayName(settings);
                 return new OpenAiCompatibleProvider(
                     client,
                     settings.Model,
@@ -125,9 +181,7 @@ public static class LlmProviderFactory
                 status.InstalledModels);
         }
 
-        string? resolvedApiKey = !string.IsNullOrWhiteSpace(plaintextApiKey)
-            ? plaintextApiKey.Trim()
-            : DpapiSecretProtector.Unprotect(settings.EncryptedApiKey);
+        string? resolvedApiKey = ResolveApiKey(settings, plaintextApiKey);
 
         Uri baseUri;
         try
