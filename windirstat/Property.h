@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #pragma once
 
@@ -40,12 +29,35 @@ public:
     static void WritePersistedProperties();
 };
 
+struct SettingBinding
+{
+    UINT controlId = 0;
+    std::optional<int> selectionOffset;
+};
+
+constexpr SettingBinding CheckboxBind(UINT controlId) { return { controlId }; }
+constexpr SettingBinding TextBind(UINT controlId) { return { controlId }; }
+constexpr SettingBinding IntegerBind(UINT controlId) { return { controlId }; }
+constexpr SettingBinding SelectionBind(UINT controlId, int offset = 0) { return { controlId, offset }; }
+
+template<typename T>
+class Setting;
+
+template<typename T>
+struct SettingEdit
+{
+    Setting<T>& setting;
+    T value{};
+    bool Changed() const { return value != setting.Obj(); }
+};
+
 template <typename T = void>
 class Setting final : PersistedSetting
 {
     T m_value{};
     T m_min{};
     T m_max{};
+    const SettingBinding m_binding{};
 
 public:
 
@@ -54,6 +66,7 @@ public:
     const T& Min() const noexcept { return m_min; }
     const T& Max() const noexcept { return m_max; }
     const T& Obj() const noexcept { return m_value; }
+    const SettingBinding& Bind() const noexcept { return m_binding; }
 
     // Member persistence read/write settings
     void ReadPersistedProperty() override;
@@ -81,20 +94,31 @@ public:
     // Forces identical type assignment
     template <typename T2> T2& operator=(const T2&) = delete;
 
-    Setting(const std::wstring_view section, const std::wstring_view entry, T defaultValue = {}, T checkMin = {}, T checkMax = {}) :
-        m_value(std::move(defaultValue)), m_min(std::move(checkMin)), m_max(std::move(checkMax))
+    Setting(const std::wstring_view section, const std::wstring_view entry, T defaultValue = {},
+        T checkMin = {}, T checkMax = {}, SettingBinding binding = {}) :
+        m_value(std::move(defaultValue)), m_min(std::move(checkMin)), m_max(std::move(checkMax)), m_binding(binding)
     {
         m_entry = entry;
         m_section = section;
     }
+
+    Setting(const std::wstring_view section, const std::wstring_view entry, T defaultValue, SettingBinding binding) :
+        Setting(section, entry, std::move(defaultValue), {}, {}, binding) {}
 
     // Default constructor (used by non-persisted properties)
     Setting() = default;
     ~Setting() override = default;
 
     // Move constructor to allow for use in dynamic containers
-    Setting(Setting&& other) noexcept : Setting(other.m_section, other.m_entry, other.m_value, other.m_min, other.m_max) {}
+    Setting(Setting&& other) noexcept :
+        Setting(other.m_section, other.m_entry, other.m_value, other.m_min, other.m_max, other.m_binding) {}
 };
+
+template<typename T>
+Setting<T>& ResolveBind(Setting<T>* setting) { return *setting; }
+
+template<typename T, typename Owner>
+Setting<T>& ResolveBind(Setting<T> Owner::* member, Owner& owner) { return owner.*member; }
 
 // explicit instantiation declaration
 extern template class Setting<int>;

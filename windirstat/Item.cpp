@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #include "pch.h"
 #include "Item.h"
@@ -77,21 +66,14 @@ public:
         }
         m_extensions.clear();
 
-        if (m_parent->IsVisible() && m_parent->IsExpanded())
+        const auto append = [this] { m_parent->m_folderInfo->m_children.append_range(m_children); };
+        if (!m_parent->MutateHiddenChildren(append)) CMainFrame::Get()->InvokeInMessageThread([&]
         {
-            CMainFrame::Get()->InvokeInMessageThread([this]
-            {
-                auto& children = m_parent->m_folderInfo->m_children;
-                children.append_range(m_children);
-                const std::vector<CTreeListItem*> rows(m_children.begin(), m_children.end());
-                CFileTreeControl::Get()->OnChildrenAdded(m_parent, rows);
-            });
-        }
-        else
-        {
-            auto& children = m_parent->m_folderInfo->m_children;
-            children.append_range(m_children);
-        }
+            append();
+            if (!m_parent->IsExpanded()) return;
+            const std::vector<CTreeListItem*> rows(m_children.begin(), m_children.end());
+            CFileTreeControl::Get()->OnChildrenAdded(m_parent, rows);
+        });
         for (CItem* child : m_children)
         {
             if (child->IsTypeOrFlag(IT_FILE)) CFileTopControl::Get()->ProcessTop(child);
@@ -273,6 +255,16 @@ bool CItem::HasShellIdentity() const noexcept
     return !IsTypeOrFlag(ITF_MTP) || FinderMtp::HasShellIdentity(m_index);
 }
 
+bool CItem::MutateHiddenChildren(const std::function<void()>& mutation) const
+{
+    // Progress reads drive children even when their rows are hidden.
+    if (IsTypeOrFlag(IT_DRIVE, IT_MYCOMPUTER) && CMainFrame::Get() != nullptr) return false;
+    std::shared_lock lock(CTreeListControl::s_viewStateMutex);
+    if (CTreeListControl::s_viewStates.contains(this)) return false;
+    mutation();
+    return true;
+}
+
 void CItem::AddChild(CItem* child, const bool addOnly)
 {
     assert(!child->IsTypeOrFlag(IT_FILE, IT_DIRECTORY, IT_DRIVE) || GetParentDrive() == nullptr ||
@@ -289,16 +281,13 @@ void CItem::AddChild(CItem* child, const bool addOnly)
     }
 
     child->SetParent(this);
-    if (IsVisible() && IsExpanded())
+    const auto append = [this, child] { m_folderInfo->m_children.push_back(child); };
+    if (!MutateHiddenChildren(append)) CMainFrame::Get()->InvokeInMessageThread([&]
     {
-        CMainFrame::Get()->InvokeInMessageThread([this, child]
-        {
-            // Add child in UI thread since UI thread immediately uses it
-            m_folderInfo->m_children.push_back(child);
-            CFileTreeControl::Get()->OnChildAdded(this, child);
-        });
-    }
-    else m_folderInfo->m_children.push_back(child);
+        // Add child in UI thread since UI thread immediately uses it
+        append();
+        if (IsExpanded()) CFileTreeControl::Get()->OnChildAdded(this, child);
+    });
 }
 
 void CItem::RemoveChild(CItem* child) const
@@ -306,21 +295,15 @@ void CItem::RemoveChild(CItem* child) const
     assert(!child->IsTypeOrFlag(IT_FILE, IT_DIRECTORY, IT_DRIVE) || child->GetParentDrive() == nullptr ||
         child->FindHardlinksItem() == nullptr);
 
-    if (IsVisible())
+    const auto remove = [this, child]
     {
-        CMainFrame::Get()->InvokeInMessageThread([this, child]
-        {
-            CFileTreeControl::Get()->OnChildRemoved(this, child);
-        });
-    }
-
-    auto& children = m_folderInfo->m_children;
-    if (const auto it = std::ranges::find(children, child); it != children.end())
-    {
-        children.erase(it);
-    }
-
-    delete child;
+        if (IsVisible()) CFileTreeControl::Get()->OnChildRemoved(this, child);
+        auto& children = m_folderInfo->m_children;
+        if (const auto it = std::ranges::find(children, child); it != children.end()) children.erase(it);
+        delete child;
+    };
+    if (CMainFrame::Get() != nullptr) CMainFrame::Get()->InvokeInMessageThread(remove);
+    else remove();
 }
 
 void CItem::RemoveAllChildren() const
@@ -837,28 +820,37 @@ bool CItem::HasUncPath() const
     return GetPath().starts_with(L"\\\\");
 }
 
-CItem* CItem::FindItemByPath(const std::wstring& path) const
+CItem* CItem::FindItemByPath(const std::wstring& path, const bool findAncestor) const
 {
-    auto* pathDrive = GetParentDrive();
-    if (pathDrive == nullptr) return nullptr;
+    // Find the most specific enumeration root containing the requested path.
+    CItem* root = GetEnumRoot();
+    const auto roots = root->IsTypeOrFlag(IT_MYCOMPUTER) ?
+        std::span(root->GetChildren()) : std::span<CItem* const>(&root, 1);
+    CItem* current = nullptr;
+    size_t rootLength = 0;
+    for (CItem* candidate : roots)
+    {
+        std::wstring rootPath = candidate->GetPath();
+        while (!rootPath.empty() && rootPath.back() == L'\\') rootPath.pop_back();
+        if (rootPath.size() <= rootLength || path.size() < rootPath.size() ||
+            _wcsnicmp(path.c_str(), rootPath.c_str(), rootPath.size()) != 0 ||
+            (path.size() > rootPath.size() && path[rootPath.size()] != L'\\')) continue;
+        current = candidate;
+        rootLength = rootPath.size();
+    }
+    if (current == nullptr) return nullptr;
 
     // Split the path into components, filtering out empty strings
-    const std::vector<std::wstring> components = SplitString(path, wds::chrBackslash);
-    if (components.empty()) return nullptr;
-
-    // First component should match the drive (e.g., "C:")
-    if (components[0] != GetDrive(GetNameView())) return nullptr;
-
-    // Start from the drive and process remaining components
-    CItem* current = pathDrive;
-    for (const auto& component : components | std::views::drop(1))
+    for (const auto part : std::views::split(std::wstring_view(path).substr(rootLength), wds::chrBackslash))
     {
-        if (current->IsLeaf()) return nullptr;
+        const std::wstring_view component(part.begin(), part.end());
+        if (component.empty()) continue;
+        if (current->IsLeaf()) return findAncestor ? current : nullptr;
 
         // Find the matching child using GetNameView for comparison
         auto it = std::ranges::find_if(current->GetChildren(),
             [&](const CItem* child) { return child->GetNameView() == component; });
-        if (it == current->GetChildren().end()) return nullptr;
+        if (it == current->GetChildren().end()) return findAncestor ? current : nullptr;
         current = *it;
     }
 
@@ -1026,8 +1018,12 @@ void CItem::SortItemsBySizePhysical() const
     if (IsLeaf()) return;
 
     // sort by size for proper treemap rendering
-    m_folderInfo->m_children.shrink_to_fit();
-    std::ranges::sort(m_folderInfo->m_children, std::ranges::greater{}, &CItem::GetSizePhysical);
+    const auto sort = [this]
+    {
+        m_folderInfo->m_children.shrink_to_fit();
+        std::ranges::sort(m_folderInfo->m_children, std::ranges::greater{}, &CItem::GetSizePhysical);
+    };
+    if (!MutateHiddenChildren(sort)) CMainFrame::Get()->InvokeInMessageThread(sort);
 }
 
 void CItem::SortItemsBySizeLogical() const
@@ -1035,8 +1031,12 @@ void CItem::SortItemsBySizeLogical() const
     if (IsLeaf()) return;
 
     // sort by size for proper treemap rendering
-    m_folderInfo->m_children.shrink_to_fit();
-    std::ranges::sort(m_folderInfo->m_children, std::ranges::greater{}, &CItem::GetSizeLogical);
+    const auto sort = [this]
+    {
+        m_folderInfo->m_children.shrink_to_fit();
+        std::ranges::sort(m_folderInfo->m_children, std::ranges::greater{}, &CItem::GetSizeLogical);
+    };
+    if (!MutateHiddenChildren(sort)) CMainFrame::Get()->InvokeInMessageThread(sort);
 }
 
 void CItem::UpdateStatsFromDisk()
@@ -1147,6 +1147,7 @@ void CItem::ScanItems(BlockingQueue<CItem*> * queue, FinderNtfsContext& contextN
                 {
                     if (COptions::ExcludeHiddenDirectory && finder->IsHidden() ||
                         COptions::ExcludeProtectedDirectory && finder->IsHiddenSystem() ||
+                        COptions::ExcludeDropboxIgnored && finder->HasIgnoredStream() ||
                         CFiltering::IsFilterActive() && CFiltering::IsFilteredOut(finder->GetFilePath()))
                     {
                         continue;
@@ -1159,6 +1160,7 @@ void CItem::ScanItems(BlockingQueue<CItem*> * queue, FinderNtfsContext& contextN
                     if (COptions::ExcludeHiddenFile && finder->IsHidden() ||
                         COptions::ExcludeProtectedFile && finder->IsHiddenSystem() ||
                         COptions::ExcludeSymbolicLinksFile && finder->GetReparseTag() == IO_REPARSE_TAG_SYMLINK ||
+                        COptions::ExcludeDropboxIgnored && finder->HasIgnoredStream() ||
                         CFiltering::IsFilterActive() && CFiltering::IsFilteredOut(finder->GetFileName(),
                             CFiltering::IncludeDirsRegex.empty() ? std::wstring() : finder->GetFilePath(),
                             finder->GetFileSizeLogical(), finder->GetLastWriteTime()))

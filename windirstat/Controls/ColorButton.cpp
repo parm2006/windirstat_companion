@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #include "pch.h"
 #include "resource.h"
@@ -37,14 +26,14 @@ void CColorButton::CPreview::OnPaint()
     CRect rc = GetClientRect();
     dc.DrawEdge(rc, EDGE_BUMP, BF_RECT | BF_ADJUST);
 
-    const bool disabled = (GetParent()->GetStyle() & WS_DISABLED) != 0;
+    const bool disabled = (GetParent().GetStyle() & WS_DISABLED) != 0;
     dc.FillSolidRect(rc, disabled ? DarkMode::SystemColor(COLOR_BTNFACE) : m_color);
 }
 
 void CColorButton::CPreview::OnLButtonDown(const UINT nFlags, CPoint point) const
 {
-    point = GetParent()->ToClient(ToScreen(point));
-    GetParent()->SendMessage(WM_LBUTTONDOWN, nFlags, MAKELPARAM(point.x, point.y));
+    point = GetParent().ToClient(ToScreen(point));
+    GetParent().SendMessage(WM_LBUTTONDOWN, nFlags, MAKELPARAM(point.x, point.y));
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -87,7 +76,7 @@ void CColorButton::OnBnClicked()
             .code     = COLBN_CHANGED
         };
 
-        GetParent()->SendMessage(WM_NOTIFY, GetDlgCtrlID(), &hdr);
+        GetParent().SendMessage(WM_NOTIFY, GetDlgCtrlID(), &hdr);
     }
 }
 

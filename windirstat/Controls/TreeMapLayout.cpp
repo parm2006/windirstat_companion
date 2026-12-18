@@ -1,10 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// (at your option) any later version.
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #include "pch.h"
 #include "TreeMapLayout.h"
@@ -113,11 +111,8 @@ namespace
         const double weightPerPixel = static_cast<double>(remainingWeight)
             / remaining.Width() / remaining.Height();
         std::size_t head = 0;
-        while (head < request.weights.size())
+        while (head < request.weights.size() && !remaining.IsEmpty())
         {
-            assert(remaining.Width() > 0 && remaining.Height() > 0);
-            if (remaining.Width() <= 0 || remaining.Height() <= 0) break;
-
             const bool horizontal = remaining.Width() >= remaining.Height();
             const int rowThickness = horizontal ? remaining.Height() : remaining.Width();
             const double squaredRowWeight = rowThickness * rowThickness * weightPerPixel;

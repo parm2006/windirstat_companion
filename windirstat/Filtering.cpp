@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #include "pch.h"
 #include "Filtering.h"
@@ -82,7 +71,7 @@ std::wstring CFiltering::ExtractIncludeAnchor(const std::wstring_view pattern, c
         {
             if (i == 0 && c == L'^') continue;
             if (c == L'\\' && i + 1 < pattern.size() &&
-                literalEscapes.contains(pattern[i + 1]))
+                (literalEscapes.contains(pattern[i + 1]) || iswspace(pattern[i + 1]) || iswpunct(pattern[i + 1])))
             {
                 literal.push_back(pattern[++i]);
                 continue;
@@ -114,16 +103,17 @@ std::wstring CFiltering::ExtractIncludeAnchor(const std::wstring_view pattern, c
 }
 
 // In path filters, treat single backslashes as Windows separators even in regex
-// mode. Already escaped separators and escaped regex metacharacters are preserved.
+// mode, except for valid regex escapes, which retain their regex meaning.
 std::wstring CFiltering::NormalizePathRegex(const std::wstring_view pattern)
 {
-    constexpr std::wstring_view preservedEscapes = L"\\.+*?()[]{}^$|";
+    constexpr std::wstring_view preservedEscapes = LR"(\.+*?()[]{}^$|/bBdDsSwWfnrtv0cux123456789)";
     std::wstring result;
     result.reserve(pattern.size());
     for (size_t i = 0; i < pattern.size(); ++i)
     {
         if (pattern[i] == L'\\' &&
-            (i + 1 >= pattern.size() || !preservedEscapes.contains(pattern[i + 1])))
+            (i + 1 >= pattern.size() || (!preservedEscapes.contains(pattern[i + 1]) &&
+                !iswspace(pattern[i + 1]) && !iswpunct(pattern[i + 1]))))
         {
             result += L"\\\\";
         }
@@ -141,6 +131,31 @@ std::wstring CFiltering::NormalizePathRegex(const std::wstring_view pattern)
 }
 
 // --- Public methods ---
+
+std::wregex CFiltering::CompilePattern(const std::wstring& pattern, const bool useRegex, const bool pathFilter)
+{
+    // In regex mode, normalize lone backslashes in path-based patterns so
+    // users can type V:\Folder without having to escape the path separators.
+    const std::wstring normalized = useRegex && pathFilter ? NormalizePathRegex(pattern) : pattern;
+
+    // Directory filters apply to the directory itself and everything below it.
+    std::wstring expression = useRegex ? normalized : GlobToRegex(normalized, false);
+    if (pathFilter) expression = MatchDirectoryAndDescendants(std::move(expression));
+    return std::wregex(expression, std::regex_constants::icase | std::regex_constants::optimize);
+}
+
+std::optional<std::wstring> CFiltering::ValidateFilters(
+    const std::wstring& text, const bool useRegex, const bool pathFilter)
+{
+    for (auto& token : SplitString(text, L'\n'))
+    {
+        while (!token.empty() && (token.back() == L'\r' || token.back() == L'\\')) token.pop_back();
+        if (token.empty()) continue;
+        try { CompilePattern(token, useRegex, pathFilter); }
+        catch (const std::regex_error&) { return token; }
+    }
+    return {};
+}
 
 void CFiltering::CompileFilters()
 {
@@ -166,20 +181,12 @@ void CFiltering::CompileFilters()
                 while (!token.empty() && (token.back() == L'\r' || token.back() == L'\\')) token.pop_back();
                 if (token.empty()) continue;
 
-                // In regex mode, normalize lone backslashes in path-based patterns so
-                // users can type V:\Folder without having to escape the path separators.
-                const std::wstring normalized = (COptions::FilteringUseRegex && isPathFilter)
-                    ? NormalizePathRegex(token) : token;
-
-                // Directory filters apply to the directory itself and everything below it.
-                std::wstring expr = COptions::FilteringUseRegex ? normalized : GlobToRegex(normalized, false);
-                if (isIncludeDirs || isExcludeDirs) expr = MatchDirectoryAndDescendants(std::move(expr));
-                optionRegex.get().emplace_back(expr,
-                    std::regex_constants::icase | std::regex_constants::optimize);
+                optionRegex.get().push_back(CompilePattern(token, COptions::FilteringUseRegex, isPathFilter));
 
                 if (isIncludeDirs)
                 {
-                    IncludeDirsAnchors.emplace_back(ExtractIncludeAnchor(normalized, COptions::FilteringUseRegex));
+                    IncludeDirsAnchors.emplace_back(ExtractIncludeAnchor(COptions::FilteringUseRegex
+                        ? NormalizePathRegex(token) : token, COptions::FilteringUseRegex));
                 }
             }
             catch (const std::regex_error&)
@@ -253,7 +260,7 @@ bool CFiltering::IsFilteredOut(const std::wstring& directoryName)
     });
 }
 
-bool CFiltering::IsFilteredOut(const std::wstring& fileName, const std::wstring& filePath,
+bool CFiltering::IsFilteredOut(const std::wstring_view fileName, const std::wstring& filePath,
     const ULONGLONG fileSizeLogical, const FILETIME& lastWriteTime)
 {
     if (!FilterActive) return false;
@@ -274,7 +281,7 @@ bool CFiltering::IsFilteredOut(const std::wstring& fileName, const std::wstring&
 
     // Exclude files matching name filter
     if (!ExcludeFilesRegex.empty() && std::ranges::any_of(ExcludeFilesRegex,
-        [&fileName](const auto& pattern) { return std::regex_match(fileName, pattern); }))
+        [&fileName](const auto& pattern) { return std::regex_match(fileName.begin(), fileName.end(), pattern); }))
     {
         return true;
     }
@@ -287,7 +294,7 @@ bool CFiltering::IsFilteredOut(const std::wstring& fileName, const std::wstring&
 
     // Include only files whose name matches the include name filter
     if (!IncludeFilesRegex.empty() && std::ranges::none_of(IncludeFilesRegex,
-        [&fileName](const auto& pattern) { return std::regex_match(fileName, pattern); }))
+        [&fileName](const auto& pattern) { return std::regex_match(fileName.begin(), fileName.end(), pattern); }))
     {
         return true;
     }

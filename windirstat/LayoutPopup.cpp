@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #include "pch.h"
 #include "LayoutPopup.h"
@@ -172,8 +161,8 @@ void CLayoutPopup::DismissPopup(const bool cancel, const bool resetPositions)
         ReleaseCapture();
 
     if (HasFocus())
-        if (CWnd* parent = GetParent())
-            parent->SetFocus();
+        if (auto parent = GetParent())
+            parent.SetFocus();
 
     if (!cancel)
         CMainFrame::Get()->RebuildLayout(resetPositions);
@@ -519,7 +508,7 @@ void CLayoutPopup::OnKeyDown(const UINT nChar, UINT /*nRepCnt*/, UINT /*nFlags*/
     if (nChar == VK_ESCAPE) DismissPopup(true);
 }
 
-void CLayoutPopup::OnKillFocus(CWnd* /*pNewWnd*/)
+void CLayoutPopup::OnKillFocus(WindowRef /*pNewWnd*/)
 {
     if (IsWindowVisible()) DismissPopup(true);
 }
@@ -529,8 +518,8 @@ void CLayoutPopup::OnActivateApp(const bool bActive, DWORD /*dwThreadID*/)
     if (!bActive && IsWindowVisible()) DismissPopup(true);
 }
 
-void CLayoutPopup::OnCaptureChanged(CWnd* pWnd)
+void CLayoutPopup::OnCaptureChanged(WindowRef pWnd)
 {
-    if (pWnd != this && IsWindowVisible())
+    if (pWnd.Handle() != Handle() && IsWindowVisible())
         DismissPopup(true);
 }

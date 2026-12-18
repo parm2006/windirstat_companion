@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #include "pch.h"
 #include "HelpersTasks.h"
@@ -53,6 +42,8 @@ void QueryShadowCopies(ULONGLONG& count, ULONGLONG& bytesUsed)
 {
     count = 0;
     bytesUsed = 0;
+    if (!IsElevationActive()) return;
+
     CComPtr<IWbemServices> svcObj;
     CComPtr<IEnumWbemClassObject> enumObj;
     if (FAILED(WmiConnect(svcObj)) ||
@@ -208,15 +199,13 @@ bool FolderExists(const std::wstring& path) noexcept
     return result != INVALID_FILE_ATTRIBUTES && (result & FILE_ATTRIBUTE_DIRECTORY) != 0;
 }
 
-bool DriveExists(const std::wstring& path) noexcept
+bool DriveExists(const std::wstring& path, const bool checkAccess) noexcept
 {
     if (path.size() < 2 || path[1] != wds::chrColon) return false;
 
-    const int d = std::toupper(path[0]) - wds::strAlpha[0];
-    const DWORD mask = 0x1 << d;
-
-    return (mask & GetLogicalDrives()) != 0 &&
-        GetVolumeInformation(path.c_str(), nullptr, 0, nullptr, nullptr, nullptr, nullptr, 0) != 0;
+    const int d = std::towupper(path[0]) - wds::strAlpha[0];
+    return d >= 0 && d < 26 && (GetLogicalDrives() & (1UL << d)) != 0 &&
+        (!checkAccess || GetVolumeInformation(path.c_str(), nullptr, 0, nullptr, nullptr, nullptr, nullptr, 0) != 0);
 }
 
 bool IsLocalDrive(const std::wstring& path) noexcept
@@ -589,7 +578,7 @@ bool CompressFile(const std::wstring& filePath, const CompressionAlgorithm algor
     return status || GetLastError() == ERROR_COMPRESSION_NOT_BENEFICIAL;
 }
 
-bool SparsifyFile(const std::wstring& path, const ULONGLONG minZeroRunSize, const ULONGLONG chunkSize)
+bool SparsifyFile(const std::wstring& path, CProgressDlg* pdlg, const ULONGLONG chunkSize, const ULONGLONG minZeroRunSize)
 {
     // Open file with read/write access
     const SmartPointer h(CloseHandle, CreateFile(path.c_str(), GENERIC_READ | GENERIC_WRITE,
@@ -605,7 +594,7 @@ bool SparsifyFile(const std::wstring& path, const ULONGLONG minZeroRunSize, cons
     ::GetVolumePathName(path.c_str(), volume, MAX_PATH);
     ::GetDiskFreeSpace(volume, &sectorsPerCluster, &bytesPerSector, &dummy1, &dummy2);
     ULONGLONG clusterSize = static_cast<ULONGLONG>(sectorsPerCluster) * bytesPerSector;
-    if (clusterSize == 0) clusterSize = 4096;
+    if (clusterSize == 0) clusterSize = 4 * wds::Ki;
 
     auto alignDown = [clusterSize](const ULONGLONG val) { return (val / clusterSize) * clusterSize; };
     auto alignUp = [clusterSize](const ULONGLONG val) { return ((val + clusterSize - 1) / clusterSize) * clusterSize; };
@@ -629,8 +618,11 @@ bool SparsifyFile(const std::wstring& path, const ULONGLONG minZeroRunSize, cons
     };
 
     // Scan file in chunks to detect zero byte runs
+    auto isCancelled = [pdlg] { return pdlg != nullptr && pdlg->IsCancelled(); };
+
     for (DWORD bytesRead = 0; pos < static_cast<ULONGLONG>(fileSize.QuadPart); pos += bytesRead)
     {
+        if (isCancelled()) return false;
         const DWORD toRead = static_cast<DWORD>(std::min(chunkSize, static_cast<ULONGLONG>(fileSize.QuadPart) - pos));
         if (!ReadFile(h, buffer.data(), toRead, &bytesRead, nullptr) || !bytesRead) break;
 
@@ -660,6 +652,7 @@ bool SparsifyFile(const std::wstring& path, const ULONGLONG minZeroRunSize, cons
                 ++i;
             }
         }
+        if (pdlg != nullptr) pdlg->Increment();
     }
     saveRun();
 
@@ -673,6 +666,7 @@ bool SparsifyFile(const std::wstring& path, const ULONGLONG minZeroRunSize, cons
     // Deallocate storage for each zero range
     bool success = true;
     for (const auto& [offset, length] : ranges) {
+        if (isCancelled()) return false;
         FILE_ZERO_DATA_INFORMATION zdi{};
         zdi.FileOffset.QuadPart = static_cast<LONGLONG>(offset);
         zdi.BeyondFinalZero.QuadPart = static_cast<LONGLONG>(offset + length);
@@ -918,7 +912,8 @@ void CopyAllDriveMappings() noexcept
             keyDrive.QueryStringValue(L"RemotePath", remotePath.data(), &remotePathSize) == ERROR_SUCCESS)
         {
             std::wstring withColon = driveLetter.data() + std::wstring(L":");
-            if (DriveExists(withColon)) continue;
+            // An assigned drive letter needs no mapping, even if its server is unresponsive.
+            if (DriveExists(withColon, false)) continue;
 
             futures.emplace_back(std::async(std::launch::async, [withColon, remotePath]
             {
@@ -930,10 +925,11 @@ void CopyAllDriveMappings() noexcept
         }
     }
 
-    // Wait for all mappings to complete with a progress dialog
+    // Wait for all mappings to complete with a busy cursor while keeping the window responsive.
     if (futures.empty()) return;
-    CProgressDlg(futures.size(), CProgressDlg::Flags::NoCancel, GetMainWindow(), [&](CProgressDlg* pdlg)
+    CWaitCursor wc;
+    CWinApp::RunTaskWithUiUpdates([&]
     {
-        for (auto& f : futures) f.wait(), pdlg->Increment();
-    }).ShowModal();
+        for (auto& f : futures) f.wait();
+    });
 }

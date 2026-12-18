@@ -2,14 +2,17 @@
 TITLE Building WinDirStat
 SETLOCAL EnableExtensions EnableDelayedExpansion
 
+:: let Windows PowerShell initialize its own module paths
+SET PSMODULEPATH=
+
 :: solicit whether this is production or beta build
 ECHO Please choose a release type:
 ECHO 1. Beta
 ECHO 2. Production
 SET RELTYPE=
 CHOICE /C 12 /T 5 /D 1 /M "Enter Choice: "
-IF ERRORLEVEL 2 SET RELTYPE=PRODUCTION
-IF ERRORLEVEL 1 SET RELTYPE=BETA
+IF %ERRORLEVEL% EQU 2 SET RELTYPE=PRODUCTION
+IF %ERRORLEVEL% EQU 1 SET RELTYPE=BETA
 IF "%RELTYPE%" EQU "" EXIT /B 1
 
 :: set up environment variables based on location of this script
@@ -52,6 +55,7 @@ IF ERRORLEVEL 1 ECHO Executable signing failed; continuing without signed execut
 
 :: build the msi
 CALL "%THISDIR%\setup\msi\build.cmd" "%RELTYPE%"
+IF ERRORLEVEL 1 EXIT /B 1
 
 :: copy the output files
 IF EXIST "%PUBDIR%" RD /S /Q "%PUBDIR%"

@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #include "pch.h"
 #include "FlameGraphView.h"
@@ -174,10 +163,6 @@ void CFlameGraphView::DrawHighlightExtension(CDC* pdc)
     pdc->IntersectClipRect(CRect(0, m_flameGraph.GetBreadcrumbHeight(),
         client.Width(), client.Height()));
 
-    const CPen pen(PS_SOLID, 1, COptions::TreeMapHighlightColor);
-    GdiObjectSelection sopen(pdc, &pen);
-    StockObjectSelection sobrush(pdc, NULL_BRUSH);
-
     const auto clipBox = pdc->GetClipBox();
     const CRect rcClip = clipBox ? *clipBox : GetClientRect();
 
@@ -192,13 +177,13 @@ void CFlameGraphView::DrawHighlightExtension(CDC* pdc)
     });
 }
 
+void CFlameGraphView::DrawHover(CDC* pdc)
+{
+    HighlightSelectedItem(pdc, GetDisplayItem(m_hoverItem), false, true);
+}
+
 void CFlameGraphView::DrawSelection(CDC* pdc)
 {
-    StockObjectSelection sobrush(pdc, NULL_BRUSH);
-
-    const CPen pen(PS_SOLID, 1, COptions::TreeMapHighlightColor);
-    GdiObjectSelection sopen(pdc, &pen);
-
     const auto& items = CWinDirStatModel::Get()->GetAllSelected();
     for (const CItem* item : items)
     {
@@ -206,7 +191,8 @@ void CFlameGraphView::DrawSelection(CDC* pdc)
     }
 }
 
-void CFlameGraphView::HighlightSelectedItem(CDC* pdc, const CItem* item, const bool single) const
+void CFlameGraphView::HighlightSelectedItem(CDC* pdc, const CItem* item, const bool single,
+    const bool hover) const
 {
     CRect rc;
     if (!m_flameGraph.TryGetItemRectangle(item, rc))
@@ -237,7 +223,7 @@ void CFlameGraphView::HighlightSelectedItem(CDC* pdc, const CItem* item, const b
 
     const ScopedDcState dcState(pdc);
     pdc->IntersectClipRect(visible);
-    RenderHighlightRectangle(pdc, rc);
+    RenderHighlightRectangle(pdc, rc, hover);
 }
 
 CItem* CFlameGraphView::FindItemAtPoint(CPoint point)
@@ -379,7 +365,7 @@ int CFlameGraphView::ComputeRowHeight(CDC* pDC) const
     GdiObjectSelection soFont(pDC, GetAppFont(m_hWnd));
     if (const auto metrics = pDC->GetTextMetrics())
     {
-        // Breadcrumbs have one scaled fill inset and one text inset on each edge.
+        // Keep enough vertical padding for breadcrumb labels at the current text scale.
         const int verticalPadding = ScaleForDpi(1) * 4;
         rowHeight = std::max(rowHeight, static_cast<int>(metrics->tmHeight) + verticalPadding);
     }
@@ -446,7 +432,7 @@ bool CFlameGraphView::OnMouseWheel(const UINT nFlags, const short zDelta, const 
     return true;
 }
 
-void CFlameGraphView::OnVScroll(const UINT nSBCode, const UINT nPos, CWnd*)
+void CFlameGraphView::OnVScroll(const UINT nSBCode, const UINT nPos, WindowRef)
 {
     // A direct scrollbar action starts a new input sequence; do not carry a
     // fractional high-resolution wheel delta into a later wheel gesture.

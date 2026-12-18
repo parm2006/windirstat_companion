@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #pragma once
 #include "pch.h"
@@ -87,6 +76,7 @@ public:
     void OnColumnsInserted(std::initializer_list<int> requiredColumns = {}, std::initializer_list<int> defaultHiddenColumns = {});
     void OnFontSizeChanged(int oldPercent, int newPercent) override;
     virtual void SysColorChanged();
+    void OnAppearanceChanged() override { SysColorChanged(); }
 
     int GetRowHeight() const { return m_rowHeight; }
     int GetIconSize() const { return m_iconSize; }
@@ -123,7 +113,7 @@ public:
     int ColumnToSubItem(int col) const;
     int SubItemToColumn(int subitem) const;
     bool IsColumnVisible(int subitem) const;
-    void SetColumnVisible(int subitem, bool visible);
+    void SetColumnVisible(int subitem, bool visible, bool force = false);
     void SetSorting(const SSorting& sorting) { m_sorting = sorting; }
     void SetSorting(int sortColumn1, bool ascending1, int sortColumn2, bool ascending2);
     void SetSorting(int sortColumn, bool ascending);
@@ -145,7 +135,7 @@ protected:
     int GetSubItemWidth(CWdsListItem* item, int subitem, CDC* pDC = nullptr);
     bool IsColumnRequired(int subitem) const;
     virtual void OnItemContextMenu(CPoint /*point*/) {}
-    void SavePersistentAttributes() const;
+    void SavePersistentAttributes() const override;
     void ShowColumnContextMenu(CPoint point);
 
     // Owner-drawn related members
@@ -179,8 +169,9 @@ public:
     static std::span<const RouteEntry> Routes();
 
 protected:
-    void OnContextMenu(CWnd* pWnd, CPoint point);
+    void OnContextMenu(WindowRef pWnd, CPoint point);
     bool OnEraseBkgnd(CDC* pDC) const;
+    void OnHdnBeginTrack(NMHDR* pNMHDR, LRESULT* pResult);
     void OnHdnDividerdblclick(NMHDR* pNMHDR, LRESULT* pResult);
     void OnHdnItemchanging(NMHDR* pNMHDR, LRESULT* pResult);
     void OnCustomDraw(NMHDR* pNMHDR, LRESULT* pResult) const;
@@ -198,6 +189,7 @@ inline std::span<const RouteEntry> CWdsListControl::Routes()
     static constexpr std::array entries
     {
         Route::Window<&OnSelectionChanged>(WM_SELECTION_CHANGED),
+        Route::Notify<&OnHdnBeginTrack>(HDN_BEGINTRACK, 0),
         Route::Notify<&OnHdnDividerdblclick>(HDN_DIVIDERDBLCLICK, 0),
         Route::Notify<&OnHdnItemchanging>(HDN_ITEMCHANGING, 0),
         Route::Notify<&OnHdnItemClick>(HDN_ITEMCLICK, 0),

@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #include "pch.h"
 #include "TreeMap.h"
@@ -181,7 +170,7 @@ void CWdsListItem::DrawLabel(const CWdsListControl* list, CDC* pdc, CRect& rc, c
     if (width == nullptr)
     {
         // Draw the actual text
-        DrawTextCache::Get().DrawTextCached(pdc, GetText(0), rcRest);
+        DrawTextCache::Get().DrawTextCached(pdc, GetText(0), rcRest, true, false, (state & ODS_SELECTED) == 0);
     }
 
     rcLabel.Inflate(1, 1);
@@ -323,6 +312,12 @@ void CWdsListControl::OnColumnsInserted(
         ApplyColumnVisibility(column);
     }
 
+    if (!IsColumnVisible(m_sorting.subitem1))
+    {
+        const bool ascending = GetAscendingDefault(ColumnToSubItem(0));
+        SetSorting(0, ascending, 0, ascending);
+    }
+
     // Calculate row height now that window is created
     CalculateRowHeight();
 
@@ -397,7 +392,7 @@ void CWdsListControl::ShowFullRowSelection(const bool show)
 
 COLORREF CWdsListControl::GetHighlightColor() const
 {
-    if (HasFocus())
+    if (HasFocus() || DarkMode::IsHighContrastActive())
     {
         return DarkMode::SystemColor(COLOR_HIGHLIGHT);
     }
@@ -407,7 +402,7 @@ COLORREF CWdsListControl::GetHighlightColor() const
 
 COLORREF CWdsListControl::GetHighlightTextColor() const
 {
-    if (HasFocus())
+    if (HasFocus() || DarkMode::IsHighContrastActive())
     {
         return DarkMode::SystemColor(COLOR_HIGHLIGHTTEXT);
     }
@@ -483,7 +478,8 @@ void CWdsListControl::InitializeColors()
         b = std::min<double>(b, 1.0);
     }
 
-    m_stripeColor = DarkMode::IsDarkModeActive() ? DarkMode::SystemColor(COLOR_WINDOWFRAME) :
+    m_stripeColor = DarkMode::IsHighContrastActive() ? m_windowColor :
+        DarkMode::IsDarkModeActive() ? DarkMode::SystemColor(COLOR_WINDOWFRAME) :
         CColorSpace::MakeBrightColor(m_windowColor, b);
 }
 
@@ -508,6 +504,7 @@ void CWdsListControl::DrawItem(const LPDRAWITEMSTRUCT pdis)
     GdiObjectSelection sofont(&dcMem, GetFont());
 
     int focusLeft = 0;
+    CPen pen;
     for (const int i : std::views::iota(0, m_columnCount))
     {
         // The subitem tracks the identifier that maps to the column enum
@@ -545,14 +542,15 @@ void CWdsListControl::DrawItem(const LPDRAWITEMSTRUCT pdis)
             ScopedBkColor backColorObj(&dcMem, backColorSub);
 
             // Draw the (sub)item text
-            DrawTextCache::Get().DrawTextCached(&dcMem, s, rcText, leftAlign);
+            DrawTextCache::Get().DrawTextCached(&dcMem, s, rcText, leftAlign, false,
+                !(pdis->itemState & ODS_SELECTED && IsFullRowSelection()));
         }
 
         if (m_showGrid)
         {
             constexpr COLORREF gridColor = RGB(212, 208, 200);
             constexpr COLORREF gridColorDark = RGB(99, 99, 99);
-            CPen pen(PS_SOLID, 1, DarkMode::IsDarkModeActive() ? gridColorDark : gridColor);
+            if (!pen) pen = CPen(PS_SOLID, 1, DarkMode::IsDarkModeActive() ? gridColorDark : gridColor);
             GdiObjectSelection sopen(&dcMem, &pen);
 
             // Draw top line for first item
@@ -695,6 +693,8 @@ void CWdsListControl::LoadPersistentAttributes()
 
 void CWdsListControl::SavePersistentAttributes() const
 {
+    if (!IsWindow(m_hWnd) || m_columnCount == 0) return;
+
     GetColumnOrder(*m_columnOrder);
     for (const auto [i, width] : std::views::enumerate(*m_columnWidths))
     {
@@ -755,10 +755,10 @@ void CWdsListControl::ApplyColumnVisibility(const int column)
     }
 }
 
-void CWdsListControl::SetColumnVisible(const int subitem, const bool visible)
+void CWdsListControl::SetColumnVisible(const int subitem, const bool visible, const bool force)
 {
     const int column = SubItemToColumn(subitem);
-    if (column < 0 || (!visible && IsColumnRequired(subitem)) || visible == IsColumnVisible(subitem)) return;
+    if (column < 0 || (!visible && IsColumnRequired(subitem)) || (!force && visible == IsColumnVisible(subitem))) return;
 
     if (!visible && column < static_cast<int>(m_columnWidths->size()))
     {
@@ -874,8 +874,10 @@ void CWdsListControl::SortItems()
 
 void CWdsListControl::UpdateSortIndicator()
 {
-    CHeaderCtrl& header = GetHeader();
+    auto header = GetHeader();
     HDITEM hditem{ .mask = HDI_FORMAT };
+    if (m_indicatedColumn == m_sorting.column1 && header.GetItem(m_indicatedColumn, &hditem) &&
+        (hditem.fmt & (HDF_SORTUP | HDF_SORTDOWN)) == (m_sorting.ascending1 ? HDF_SORTUP : HDF_SORTDOWN)) return;
 
     // Remove the sort indicator from the previously sorted column if one exists.
     if (m_indicatedColumn != -1)
@@ -918,7 +920,7 @@ void CWdsListControl::DeselectAll()
 /////////////////////////////////////////////////////////////////////////////
 // Message Map
 
-void CWdsListControl::OnContextMenu(CWnd* /*pWnd*/, const CPoint point)
+void CWdsListControl::OnContextMenu(WindowRef /*pWnd*/, const CPoint point)
 {
     if (point != CPoint(-1, -1))
     {
@@ -1014,8 +1016,17 @@ bool CWdsListControl::OnEraseBkgnd(CDC* pDC) const
     return true;
 }
 
+void CWdsListControl::OnHdnBeginTrack(NMHDR* pNMHDR, LRESULT* pResult)
+{
+    const int column = reinterpret_cast<LPNMHEADER>(pNMHDR)->iItem;
+    *pResult = column >= 0 && column < m_columnCount && !IsColumnVisible(ColumnToSubItem(column));
+}
+
 void CWdsListControl::OnHdnDividerdblclick(NMHDR* pNMHDR, LRESULT* pResult)
 {
+    OnHdnBeginTrack(pNMHDR, pResult);
+    if (*pResult) return;
+
     const int column = reinterpret_cast<LPNMHEADER>(pNMHDR)->iItem;
     const int subitem = ColumnToSubItem(column);
 
@@ -1043,8 +1054,15 @@ void CWdsListControl::OnHdnDividerdblclick(NMHDR* pNMHDR, LRESULT* pResult)
     *pResult = false;
 }
 
-void CWdsListControl::OnHdnItemchanging(NMHDR* /*pNMHDR*/, LRESULT* pResult)
+void CWdsListControl::OnHdnItemchanging(NMHDR* pNMHDR, LRESULT* pResult)
 {
+    const auto* header = reinterpret_cast<LPNMHEADER>(pNMHDR);
+    if (header->pitem != nullptr && (header->pitem->mask & HDI_WIDTH) != 0 && header->pitem->cxy != 0)
+    {
+        OnHdnBeginTrack(pNMHDR, pResult);
+        if (*pResult) return;
+    }
+
     CallDefaultHandler();
     Invalidate();
 

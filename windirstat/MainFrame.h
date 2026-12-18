@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #pragma once
 
@@ -57,7 +46,10 @@ class CSettingsSheet final : public MessageTarget<CSettingsSheet, CPropertySheet
 {
 public:
     CSettingsSheet();
-    void SetRestartRequired(const bool changed) { m_restartRequest = changed; }
+    void SetRestartRequired(const int darkMode, const int language)
+    {
+        m_restartRequest = darkMode != m_initialDarkMode || language != m_initialLanguage;
+    }
     bool OnInitDialog() override;
     static bool ShowSettings(int initialPage = -1, bool refreshOnFilteringChange = true);
 
@@ -66,9 +58,13 @@ public:
 
 protected:
     bool OnCommand(WPARAM wParam, LPARAM lParam) override;
-    HBRUSH OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor);
     bool OnEraseBkgnd(CDC* pDC) const;
+    bool ConfirmApply(UINT command) override;
+    void OnApplied(UINT command) override;
 
+    const int m_initialDarkMode = COptions::DarkMode;
+    const int m_initialLanguage = COptions::LanguageId;
+    bool m_restartAfterApply = false;
     bool m_restartRequest = false;
     bool m_alreadyAsked = false;
 
@@ -201,8 +197,8 @@ public:
     bool IsScanSuspended() const { return m_scanSuspend; }
 
     void UpdateProgress();
-    void UpdateDynamicMenuItems(CMenu* menu, CMenu* menuHeader = nullptr) const;
-    std::pair<CMenu*, int> LocateNamedMenu(const CMenu* menu, const std::wstring& subMenuText, bool removeItems = true) const;
+    void UpdateDynamicMenuItems(MenuRef menu, MenuRef menuHeader = nullptr) const;
+    std::pair<MenuRef, int> LocateNamedMenu(MenuRef menu, const std::wstring& subMenuText, bool removeItems = true) const;
 
     void SetLogicalFocus(LOGICAL_FOCUS lf);
     LOGICAL_FOCUS GetLogicalFocus() const { return m_logicalFocus; }
@@ -220,11 +216,13 @@ public:
     void DestroyProgress();
 
     void SetStatusPaneText(const CDC& cdc, CStatusBar::PaneId pane, const std::wstring& text, int minWidth = 0);
-    void UpdateCleanupMenu(CMenu* menu, bool triggerAsync = true);
+    void UpdateCleanupMenu(MenuRef menu, bool triggerAsync = true);
 
     UINT_PTR m_timer = 0;           // Timer for updating the display
     bool m_progressVisible = false; // True while progress must be shown (either pacman or progress bar)
     bool m_scanSuspend = false;     // True if the scan has been suspended
+    bool m_placementRestored = false;
+    bool m_fontChangePending = false;
     bool m_shuttingDown = false;    // Marks the process is shutting down so we can exit timers
     ULONGLONG m_progressRange = 0;  // Progress range. A range of 0 means Pacman should be used.
     ULONGLONG m_progressPos = 0;    // Progress position (<= progressRange, or an item count when m_progressRange == 0)
@@ -259,16 +257,19 @@ public:
 static std::span<const RouteEntry> Routes();
 
 protected:
+    void PostNcDestroy() override;
+    void SavePersistentAttributes() const override;
+    void OnEndSession(bool ending) const;
     CCmdTarget* GetCommandTarget() const override { return CWinDirStatModel::Get(); }
     int OnCreate(LPCREATESTRUCT lpCreateStruct);
-    void OnSetFocus(CWnd* pOldWnd);
+    void OnSetFocus(WindowRef pOldWnd);
     void OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags);
     LRESULT OnEnterSizeMove(WPARAM, LPARAM) const;
     LRESULT OnExitSizeMove(WPARAM, LPARAM) const;
     LRESULT OnCallbackRequest(WPARAM, LPARAM lParam);
     void OnTimer(UINT_PTR nIDEvent);
     void OnClose();
-    void OnInitMenuPopup(CMenu* pPopupMenu, UINT nIndex, bool bSysMenu);
+    void OnInitMenuPopup(MenuRef pPopupMenu, UINT nIndex, bool bSysMenu);
     LRESULT OnMenuCommand(WPARAM position, LPARAM menuHandle);
     void OnSize(UINT nType, int cx, int cy);
     void OnUpdateViewShowVisualization(CCmdUI* pCmdUI) const;
@@ -281,6 +282,8 @@ protected:
     void OnViewShowVisualization();
     void OnViewTreeMapStyle(UINT commandId);
     void OnUpdateViewTreeMapStyle(CCmdUI* pCmdUI) const;
+    void OnViewGraphPreset(UINT commandId);
+    void OnUpdateViewGraphPreset(CCmdUI* pCmdUI) const;
     void OnViewFlameGraph();
     void OnUpdateViewFlameGraph(CCmdUI* pCmdUI) const;
     void OnViewSunburst();
@@ -314,22 +317,25 @@ protected:
     void OnUpdateWatcherAutoScroll(CCmdUI* pCmdUI);
     void OnWatcherClear();
     void OnUpdateWatcherClear(CCmdUI* pCmdUI);
+    void OnToolsRecovery();
+    void OnUpdateToolsRecovery(CCmdUI* pCmdUI) const;
     void OnToolsPermissions() const;
     void OnUpdateToolsPermissions(CCmdUI* pCmdUI) const;
     void OnToolsStorageAnalytics() const;
     void OnUpdateToolsStorageAnalytics(CCmdUI* pCmdUI) const;
-    void UpdateToolsMenu(CMenu* menu) const;
+    void UpdateToolsMenu(MenuRef menu) const;
     void OnViewWindowLayout();
     void OnConfigure();
     void OnDestroy();
     LRESULT OnTaskButtonCreated(WPARAM, LPARAM);
     UINT OnPowerBroadcast(UINT, LPARAM);
     void OnSysColorChange();
+    void OnAppearanceChanged() override;
     void OnSettingChange(UINT, LPCTSTR);
     LRESULT OnUahDrawMenu(WPARAM wParam, LPARAM lParam) const;
     void OnNcPaint();
     bool OnNcActivate(bool bActive);
-    bool OnEraseBkgnd(CDC*) { return true; }
+    bool OnEraseBkgnd(CDC* dc);
 public:
     static CMainFrame* Get() { return s_Singleton; }
     void UpdateFrameTitleForScan(std::wstring_view scanName = {});
@@ -350,7 +356,6 @@ inline std::span<const RouteEntry> CSettingsSheet::Routes()
 {
     static constexpr std::array entries
     {
-        Route::Window<&OnCtlColor>(WM_CTLCOLOR),
         Route::Window<&OnEraseBkgnd>(WM_ERASEBKGND),
     };
     return entries;
@@ -397,6 +402,7 @@ inline std::span<const RouteEntry> CMainFrame::Routes()
         Route::Command<&OnViewGroupUnregisteredTypes>(ID_VIEW_GROUP_TYPES),
         Route::Command<&OnViewShowVisualization>(ID_VIEW_SHOWVISUALIZATION),
         Route::Command<&OnViewTreeMapStyle>(ID_VIEW_TREEMAP_ROWS, ID_VIEW_TREEMAP_MOORE),
+        Route::Command<&OnViewGraphPreset>(ID_VIEW_GRAPH_PRESET_CLASSIC, ID_VIEW_GRAPH_PRESET_CUSTOM),
         Route::Command<&OnViewFlameGraph>(ID_VIEW_FLAMEGRAPH),
         Route::Command<&OnViewSunburst>(ID_VIEW_SUNBURST),
         Route::Command<&OnViewTreeMapUseLogical>(ID_TREEMAP_LOGICAL_SIZE),
@@ -410,6 +416,7 @@ inline std::span<const RouteEntry> CMainFrame::Routes()
         Route::Registered<&OnTaskButtonCreated>(s_TaskBarMessage),
         Route::Update<&OnUpdateViewShowVisualization>(ID_VIEW_SHOWVISUALIZATION),
         Route::Update<&OnUpdateViewTreeMapStyle>(ID_VIEW_TREEMAP_ROWS, ID_VIEW_TREEMAP_MOORE),
+        Route::Update<&OnUpdateViewGraphPreset>(ID_VIEW_GRAPH_PRESET_CLASSIC, ID_VIEW_GRAPH_PRESET_CUSTOM),
         Route::Update<&OnUpdateViewFlameGraph>(ID_VIEW_FLAMEGRAPH),
         Route::Update<&OnUpdateViewSunburst>(ID_VIEW_SUNBURST),
         Route::Update<&OnUpdateViewShowFileTypes>(ID_VIEW_SHOWFILETYPES),
@@ -423,6 +430,7 @@ inline std::span<const RouteEntry> CMainFrame::Routes()
         Route::Update<&OnUpdateViewShowFolderFramesOnTreeMap>(ID_TREEMAP_SHOW_FOLDER_FRAMES),
         Route::Update<&OnUpdateViewShowWatcher>(ID_TOOLS_WATCHER),
         Route::Window<&OnClose>(WM_CLOSE),
+        Route::Window<&OnEndSession>(WM_ENDSESSION),
         Route::Window<&OnCreate>(WM_CREATE),
         Route::Window<&OnDestroy>(WM_DESTROY),
         Route::Window<&OnInitMenuPopup>(WM_INITMENUPOPUP),
@@ -445,9 +453,10 @@ inline std::span<const RouteEntry> CMainFrame::Routes()
         Route::Update<&OnUpdateViewToolBarSize>(ID_VIEW_TOOLBAR_SIZE_100, ID_VIEW_TOOLBAR_SIZE_USE_WINDOWS),
         Route::Command<&OnViewFontSize>(ID_VIEW_FONT_SIZE_100, ID_VIEW_FONT_SIZE_USE_WINDOWS),
         Route::Update<&OnUpdateViewFontSize>(ID_VIEW_FONT_SIZE_100, ID_VIEW_FONT_SIZE_USE_WINDOWS),
-        Route::Command<&OnAdvancedShadowCopy>(ID_TOOLS_SHADOW_COPY_BASE, ID_TOOLS_SHADOW_COPY_BASE + wds::alphaSize),
-        Route::Command<&OnAdvancedDefrag>(ID_TOOLS_DEFRAG_BASE, ID_TOOLS_DEFRAG_BASE + wds::alphaSize),
-        Route::Command<&OnAdvancedChkdsk>(ID_TOOLS_CHKDSK_BASE, ID_TOOLS_CHKDSK_BASE + wds::alphaSize),
+        Route::Command<&OnAdvancedShadowCopy>(ID_TOOLS_SHADOW_COPY_BASE,
+            ID_TOOLS_SHADOW_COPY_BASE + wds::alphaSize - 1),
+        Route::Command<&OnAdvancedDefrag>(ID_TOOLS_DEFRAG_BASE, ID_TOOLS_DEFRAG_BASE + wds::alphaSize - 1),
+        Route::Command<&OnAdvancedChkdsk>(ID_TOOLS_CHKDSK_BASE, ID_TOOLS_CHKDSK_BASE + wds::alphaSize - 1),
         Route::Command<&OnToolsWatcher>(ID_TOOLS_WATCHER),
         Route::Command<&OnWatcherStart>(ID_WATCHER_START),
         Route::Update<&OnUpdateWatcherStart>(ID_WATCHER_START),
@@ -457,6 +466,8 @@ inline std::span<const RouteEntry> CMainFrame::Routes()
         Route::Update<&OnUpdateWatcherAutoScroll>(ID_WATCHER_AUTOSCROLL),
         Route::Command<&OnWatcherClear>(ID_WATCHER_CLEAR),
         Route::Update<&OnUpdateWatcherClear>(ID_WATCHER_CLEAR),
+        Route::Command<&OnToolsRecovery>(ID_TOOLS_RECOVERY),
+        Route::Update<&OnUpdateToolsRecovery>(ID_TOOLS_RECOVERY),
         Route::Command<&OnToolsPermissions>(ID_TOOLS_PERMISSIONS),
         Route::Update<&OnUpdateToolsPermissions>(ID_TOOLS_PERMISSIONS),
         Route::Command<&OnToolsStorageAnalytics>(ID_TOOLS_STORAGE_ANALYTICS),

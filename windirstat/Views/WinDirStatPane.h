@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #pragma once
 
@@ -38,8 +27,6 @@ public:
     CWinDirStatPane() = default;
     ~CWinDirStatPane() override = default;
 
-    void PostNcDestroy() override;
-
     virtual void OnDraw(CDC* pDC);
 
     virtual void OnUpdate(CWnd* sender, MODEL_CHANGE change, CItem* item);
@@ -50,7 +37,7 @@ static std::span<const RouteEntry> Routes();
 
 protected:
     int OnCreate(LPCREATESTRUCT) { return 0; }
-    int OnMouseActivate(CWnd* pDesktopWnd, UINT nHitTest, UINT message) override;
+    int OnMouseActivate(WindowRef pDesktopWnd, UINT nHitTest, UINT message) override;
     void OnPaint();
     bool OnMouseWheel(UINT nFlags, short zDelta, CPoint pt);
 

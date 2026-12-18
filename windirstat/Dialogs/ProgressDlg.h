@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #pragma once
 
@@ -53,6 +42,7 @@ public:
     // Methods for task lambda to interact with the dialog
     bool IsCancelled() const noexcept { return m_cancelRequested.load(); }
     size_t Increment() noexcept { return ++m_current; }
+    void SetProgress(const size_t current) noexcept { m_current = current; }
     size_t GetTotal() const noexcept { return m_total; }
     bool HasFlag(const Flags flag) const noexcept
     {
@@ -70,7 +60,6 @@ public:
 protected:
     void OnTimer(UINT_PTR nIDEvent);
     void OnCancel() override;
-    HBRUSH OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor);
 
 private:
     void StartWorkerThread();
@@ -97,7 +86,6 @@ inline std::span<const RouteEntry> CProgressDlg::Routes()
     static constexpr std::array entries
     {
         Route::Window<&OnTimer>(WM_TIMER),
-        Route::Window<&OnCtlColor>(WM_CTLCOLOR),
         Route::Control<&OnCancel>(BN_CLICKED, IDCANCEL),
     };
     return entries;

@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #include "pch.h"
 #include "Property.h"
@@ -205,7 +194,7 @@ bool PersistedSettingStorage::WriteBinary(const std::wstring& section, const std
         {
             const unsigned byte = std::to_integer<unsigned>(value);
             buffer[2 * i] = hexDigits[byte >> 4];
-            buffer[2 * i + 1] = hexDigits[byte & 0x0f];
+            buffer[2 * i + 1] = hexDigits[byte & 0x0F];
         }
         return size;
     });
@@ -239,6 +228,19 @@ void PersistedSetting::ReadPersistedProperties()
 
 void PersistedSetting::WritePersistedProperties()
 {
+    // Include owned dialogs as well as the main frame's child controls.
+    EnumThreadWindows(GetCurrentThreadId(), [](const HWND window, LPARAM) -> BOOL
+    {
+        const auto capture = [](const HWND control, LPARAM) -> BOOL
+        {
+            if (const CWnd* attached = CWnd::FindAttached(control)) attached->SavePersistentAttributes();
+            return true;
+        };
+        capture(window, 0);
+        EnumChildWindows(window, capture, 0);
+        return true;
+    }, 0);
+
     for (PersistedSetting* property : GetPropertySet())
     {
         if (!property->m_section.empty()) property->WritePersistedProperty();
@@ -289,14 +291,14 @@ template <> void Setting<bool>::WritePersistedProperty()
 template <> void Setting<std::wstring>::ReadPersistedProperty()
 {
     m_value = GetPersistedSettingStorage().ReadString(m_section, m_entry, m_value);
-    static const std::wregex reRead(LR"(\x1e)");
+    static const std::wregex reRead(LR"(\x1E)");
     m_value = std::regex_replace(m_value, reRead, L"\r\n");
 }
 
 template <> void Setting<std::wstring>::WritePersistedProperty()
 {
-    static const std::wregex reWrite(LR"((\r|\n)+)");
-    const std::wstring valueCleaned = std::regex_replace(m_value, reWrite, L"\x1e");
+    static const std::wregex reWrite(LR"(\r\n|\r|\n)");
+    const std::wstring valueCleaned = std::regex_replace(m_value, reWrite, L"\x1E");
     GetPersistedSettingStorage().WriteString(m_section, m_entry, valueCleaned);
 }
 
@@ -348,8 +350,17 @@ template <> void Setting<std::vector<int>>::ReadPersistedProperty()
     for (const std::wstring s = GetPersistedSettingStorage().ReadString(m_section, m_entry);
         const auto& token : SplitString(s, L','))
     {
+        // Reject malformed lists so the control can restore its default layout.
+        wchar_t* end = nullptr;
+        errno = 0;
+        int value = wcstol(token.c_str(), &end, 10);
+        if (end == token.c_str() || *end != L'\0' || errno == ERANGE)
+        {
+            m_value.clear();
+            return;
+        }
+
         // Scale from stored 96 DPI values to current DPI
-        int value = std::stoi(token);
         if (m_entry == L"ColumnWidths") value = ScaleForDpi(value);
         m_value.push_back(value);
     }

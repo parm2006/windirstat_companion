@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #include "pch.h"
 #include "PacMan.h"
@@ -45,10 +34,16 @@ void CPacman::UpdatePosition()
     m_done = false;
 }
 
-void CPacman::Draw(CDC* pdc, const CRect& rect, const COLORREF backColor)
+void CPacman::Draw(CDC* pdc, const CRect& rect, const COLORREF backColor,
+    const bool dots, const std::optional<bool> suspended)
 {
     const ULONGLONG now = GetTickCount64();
-    if (m_suspended)
+    if (rect.Width() <= 0 || rect.Height() <= 0)
+    {
+        m_lastDraw = now;
+        return;
+    }
+    if (suspended.value_or(m_suspended))
     {
         // Rebase time if suspended
         m_lastUpdate = now;
@@ -72,9 +67,11 @@ void CPacman::Draw(CDC* pdc, const CRect& rect, const COLORREF backColor)
     // Calculate rectangle to display graphic
     CRect rc(rect);
     rc.Deflate(5, 1);
-    rc.bottom -= rc.Height() % 2;
-    rc.left += static_cast<int>(m_position * (rc.Width() - rc.Height() / 2.0f));
-    rc.right = rc.left + rc.Height();
+    const int size = std::min(rc.Width(), rc.Height()) / 2 * 2;
+    rc.top += (rc.Height() - size) / 2;
+    rc.bottom = rc.top + size;
+    rc.left += static_cast<int>(m_position * (rc.Width() - size));
+    rc.right = rc.left + size;
     const Gdiplus::Rect grect(rc.left, rc.top, rc.Width(), rc.Height());
 
     // Determine the share of the figure
@@ -88,7 +85,7 @@ void CPacman::Draw(CDC* pdc, const CRect& rect, const COLORREF backColor)
     {
         pdc->FillSolidRect(rect, backColor);
     }
-    if (m_done) return;
+    if (m_done || size <= 0) return;
 
     // Create pens and brushes
     static const Gdiplus::Pen blackPen(Gdiplus::Color(0xFF, 0x00, 0x00, 0x00), 1);
@@ -97,6 +94,16 @@ void CPacman::Draw(CDC* pdc, const CRect& rect, const COLORREF backColor)
     // Draw filled shape if we started and recently updated
     Gdiplus::Graphics graphics(pdc->Handle());
     graphics.SetSmoothingMode(Gdiplus::SmoothingModeAntiAlias);
+    if (dots)
+    {
+        const int spacing = std::max(8, rc.Height()), diameter = std::max(2, rc.Height() / 5);
+        for (int x = rect.left + spacing; x < rect.right - spacing / 2; x += spacing)
+        {
+            if (m_toTheRight ? x <= rc.right : x >= rc.left) continue;
+            graphics.FillEllipse(&yellowBrush, x - diameter / 2,
+                rc.top + (rc.Height() - diameter) / 2, diameter, diameter);
+        }
+    }
     graphics.FillPie(&yellowBrush, grect, startAngle, sweepAngle);
     graphics.DrawPie(&blackPen, grect, startAngle, sweepAngle);
     if (m_moving) return;

@@ -17,8 +17,50 @@ Known limitations
 - Ollama and AI models must be installed separately
 - Local-model answers may be inaccurate and must not be treated as permission to delete data
 
-<a name="windirstat-2.8.x"></a>
-# WinDirStat 2.8.x (Upcoming)
+<a name="windirstat-2.9.3"></a>
+# WinDirStat 2.9.3
+
+Enhancements
+- Improved NTFS direct volume scanning performance
+- Reduced memory usage in File Watcher
+- Reduced memory allocations during file enumeration and path filtering
+
+Bug Fixes
+- Corrected list column alignment when scrolling horizontally
+
+<a name="windirstat-2.9.2"></a>
+# WinDirStat 2.9.2
+
+Enhancements
+- Added deleted file recovery for FAT12, FAT16, and FAT32 volumes
+- Added original filename and path detection for Recycle Bin recovery
+- Improved duplicate view responsiveness for large duplicate groups
+- Improved progress reporting and cancellation when creating sparse files (thanks @harryytm)
+- Improved General settings page layout (thanks @harryytm)
+- Improved Storage Analytics translations across supported languages
+
+Bug Fixes
+- Corrected list column widths and order not being restored after restart
+- Corrected window and column settings not being saved before administrator restart
+- Corrected column resizing ignoring disabled autosizing or revealing hidden columns
+- Corrected sorting and navigation with hidden or reordered columns
+- Corrected tooltip rendering and dialog column widths after font changes
+- Corrected filtering tooltips retaining outdated examples after changing regex mode
+- Corrected pane visibility and resizing across window layouts
+- Corrected menu, checkbox, and radio button scaling with the font size setting
+- Corrected an assertion when rendering very small squarified treemap regions
+- Corrected refresh crashes and preserved matching search results after refreshing items
+- Corrected directory regular expressions losing escape sequences
+- Corrected crashes when loading malformed settings or CSV/JSON reports
+- Corrected treemap height slider labels and settings persistence
+- Corrected NTFS scans skipping valid files after encountering damaged records
+- Corrected MSI upgrades across installation languages
+
+Miscellaneous
+- Changed application license to GPL v3 or later
+
+<a name="windirstat-2.9.0"></a>
+# WinDirStat 2.9.0
 
 Enhancements
 - Added selection of multiple individual folders (thanks @djdomi)
@@ -32,6 +74,12 @@ Enhancements
 - Added cancellation support while loading NTFS MFT records
 - Added optional sparse hashing for duplicate detection in files over 64 MiB
 - Added live path filtering with regular expressions in File Watcher
+- Added search filters for size ranges, item type, and owner (thanks @djdomi)
+- Added size totals for search results
+- Added option to display seconds in timestamps
+- Added deleted file recovery for NTFS and exFAT volumes
+- Added free / unknown space labels to sunburst and flame graphs
+- Added option to exclude Dropbox "ignored" files and folders (thanks @djdomi)
 - Added Arabic translation (thanks @Alhlhli, @harryytm)
 - Added Hindi translation for the application and installer
 - Improved hardlink processing performance and memory usage
@@ -40,6 +88,7 @@ Enhancements
 - Improved memory usage and responsiveness in Permissions and Storage Analytics views
 - Reduced memory usage for large scans and tree views
 - Improved visualization backgrounds and placeholders to match light and dark modes
+- Improved Advanced settings page layout (thanks @harryytm)
 - Improved legacy Windows OS compatibility when using modern build tools
 - Improved Simplified Chinese translation (thanks @wcxu21)
 - Improved Traditional Chinese (Hong Kong) translation (thanks @harryytm)
@@ -56,6 +105,8 @@ Bug Fixes
 - Corrected progress dialog flickering during text updates
 - Corrected toolbar buttons displaying unrelated tooltip text
 - Corrected a crash when requesting administrator elevation
+- Corrected lost scan settings after administrator restart
+- Corrected crashes on custom cleanup errors
 - Corrected scan completion stalls during memory cleanup
 - Corrected Remove Empty Folders potentially removing reparse point targets
 - Corrected folder counts and zoom state after removing multi-root scan targets
@@ -66,7 +117,14 @@ Bug Fixes
 - Corrected directory enumeration in recursive user-defined cleanups
 - Corrected directory modification timestamps being overwritten during parallel scans
 - Corrected potential race condition when releasing MFT indexes during scan cancellation
-- Corrected root item allocation when loading or exporting CSV scan results
+- Corrected unresponsive drives blocking drive selection and elevated drive mapping
+- Corrected extensions pane remaining collapsed when restored
+- Corrected folder expansion during active scans
+- Corrected indentation for deeply nested directories
+- Corrected Permissions view actions to resolve items in the current scan
+- Corrected pending File Watcher operations being released before cancellation completes
+- Corrected NTFS file references losing their sequence numbers
+- Corrected shadow copy menu when running without administrator privileges
 - Restored support for volume path formats (thanks @harryytm)
 
 <a name="windirstat-2.8.0"></a>

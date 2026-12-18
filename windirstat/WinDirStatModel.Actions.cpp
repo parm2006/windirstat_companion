@@ -1,20 +1,9 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 // Modified 2026 by parm2006: added the local AI companion context bridge.
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #include "pch.h"
 #include "CsvLoader.h"
@@ -186,10 +175,10 @@ void CWinDirStatModel::OnUpdateCompressionHandler(CCmdUI* pCmdUI)
 {
     // Defer to standard update handler for initial value
     OnUpdateCentralHandler(pCmdUI);
-    if (pCmdUI->m_pMenu == nullptr) return;
+    if (pCmdUI->m_menu == nullptr) return;
 
     // See if each path supports available compression options
-    bool allow = pCmdUI->m_pMenu->IsItemEnabled(pCmdUI->m_nID, CMenu::ItemLookup::Command);
+    bool allow = pCmdUI->m_menu.IsItemEnabled(pCmdUI->m_nID, CMenu::ItemLookup::Command);
     for (const auto& item : GetSelectedItemsView())
     {
         allow &= CompressFileAllowed(item->GetVolumeRoot()->GetPath(),
@@ -200,6 +189,7 @@ void CWinDirStatModel::OnUpdateCompressionHandler(CCmdUI* pCmdUI)
 
 void CWinDirStatModel::OnFilterExcludeItem()
 {
+    StopScanningEngine();
     const auto& selected = GetAllSelected();
     for (const auto* item : selected)
     {
@@ -219,18 +209,24 @@ void CWinDirStatModel::OnCleanupSparsifyFile()
 {
     // Only sparsify files (no recursion)
     const auto& itemsSelected = GetAllSelected();
-    CProgressDlg(itemsSelected.size(), CProgressDlg::Flags::None, GetMainWindow(), [&](CProgressDlg* pdlg)
+
+    // Calculate total progress aligned to MiB for progress dialog
+    ULONGLONG totalProgress = 0;
+    for (const auto* item : itemsSelected)
+    {
+        totalProgress += (item->GetSizeLogical() + wds::Mi - 1) / wds::Mi;
+    }
+
+    CProgressDlg(totalProgress, CProgressDlg::Flags::PercentageOnly, GetMainWindow(), [&](CProgressDlg* pdlg)
     {
         for (const auto* item : itemsSelected)
         {
             if (pdlg->IsCancelled()) break;
 
-            if (!SparsifyFile(item->GetPathLong()))
+            if (!SparsifyFile(item->GetPathLong(), pdlg))
             {
-                DisplayError(TranslateError());
+                if (!pdlg->IsCancelled()) DisplayError(TranslateError());
             }
-
-            pdlg->Increment();
         }
     }).ShowModal();
 
@@ -241,7 +237,7 @@ void CWinDirStatModel::OnRefreshSelected()
 {
     // Optimize refresh selected when done on root item
     const auto& selected = GetAllSelected();
-    if (selected.size() == 1 && selected.front() == GetRootItem()) OnRefreshAll();
+    if (selected.size() == 1 && selected.front() == GetRootItem() && !SearchListHasFocus()) OnRefreshAll();
     else RefreshItem(selected);
 }
 
@@ -1573,6 +1569,13 @@ void CWinDirStatModel::StartScanningEngine(std::vector<CItem*> items)
     CWaitCursor wc;
     StopScanningEngine();
 
+    // Watcher entries are detached snapshots; refresh the matching scan item or its nearest scanned ancestor.
+    if (!HasRootItem()) return;
+    for (auto*& item : items)
+        if (item != nullptr && item != GetRootItem() && item->GetParent() == nullptr)
+            item = GetRootItem()->FindItemByPath(item->GetPath(), true);
+    std::erase(items, nullptr);
+
     // Resolve hardlink references before their derived snapshot can be discarded.
     for (auto*& item : items)
         if (item != nullptr && item->IsTypeOrFlag(IT_HLINKS_FILE)) item = item->GetLinkedItem();
@@ -1627,6 +1630,10 @@ void CWinDirStatModel::StartScanningEngine(std::vector<CItem*> items)
     std::unordered_set<CItem*> doneItems;
     for (auto* item : items)
         if (item->IsDone()) doneItems.insert(item);
+
+    auto* searchRoot = CFileSearchControl::Get()->GetRootItem();
+    searchRoot->SetTotalsPending(true);
+    if (!items.empty()) searchRoot->SetLimitExceeded(true);
 
     // Hardlink results are a derived snapshot and cannot outlive mutations to their target drive.
     std::unordered_set<CItem*> affectedDrives;
@@ -1879,10 +1886,17 @@ void CWinDirStatModel::StartScanningEngine(std::vector<CItem*> items)
             ExitProcess(SavePermissions(permsSavePath, ptrs) ? 0 : 1);
         }
 
+        CMainFrame::Get()->InvokeInMessageThread([]
+        {
+            CFileSearchControl::Get()->RestoreItems();
+        });
+        const auto searchTotals = CFileSearchControl::Get()->GetRootItem()->CalculateTotals();
+
         // Invoke a UI thread to do updates
         CMainFrame::Get()->InvokeInMessageThread([&]
         {
             CMainFrame::Get()->LockWindowUpdate();
+            CFileSearchControl::Get()->GetRootItem()->SetTotals(searchTotals);
             Get()->NotifyPanes();
             CMainFrame::Get()->SetProgressComplete();
             CMainFrame::Get()->ApplyPaneVisibility(true);

@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #include "pch.h"
 #include "FilePermsControl.h"
@@ -57,7 +46,7 @@ std::vector<CItemPerm*> CFilePermsControl::ScanItem(const CItem* item, const boo
     const bool inheritanceDisabled = (control & SE_DACL_PROTECTED) != 0;
 
     // Build a row for each qualifying entry (root items also list inherited entries)
-    std::shared_ptr<CItem> snapshot;
+    std::shared_ptr<const CItemPerm::Snapshot> snapshot;
     for (const auto a : std::views::iota(0u, static_cast<unsigned>(dacl->AceCount)))
     {
         ACE_HEADER* header = nullptr;
@@ -72,8 +61,12 @@ std::vector<CItemPerm*> CFilePermsControl::ScanItem(const CItem* item, const boo
         ACCESS_MASK mask = ace->Mask;
         MapGenericMask(&mask, &fileMapping);
         if (snapshot == nullptr)
-            snapshot.reset(CItem::Create(item->IsTypeOrFlag(IT_FILE) ? IT_FILE : IT_DIRECTORY,
-                item->GetPath(), FILETIME{}, 0, 0, 0, item->GetAttributes(), 0, 0));
+        {
+            // Rows keep showing roots without their trailing backslash
+            std::wstring path = item->GetPath();
+            if (const auto pos = path.find_last_not_of(L'\\'); pos != std::wstring::npos) path.erase(pos + 1);
+            snapshot = std::make_shared<const CItemPerm::Snapshot>(std::move(path), item->GetAttributes());
+        }
         rows.push_back(new CItemPerm(snapshot, std::move(account), mask,
             header->AceType == ACCESS_DENIED_ACE_TYPE, header->AceFlags, inheritanceDisabled));
     }

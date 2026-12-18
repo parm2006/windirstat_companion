@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// (at your option) any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #pragma once
 
@@ -50,6 +39,7 @@ protected:
     virtual bool PrepareDrawing(CDC* pDC, CRect& rect);
     virtual void RenderVisualization(CDC* pDC, CRect rect) = 0;
     virtual void DrawSelection(CDC* pDC) = 0;
+    virtual void DrawHover(CDC* pDC) = 0;
     virtual void DrawHighlightExtension(CDC* pDC) = 0;
     virtual CItem* FindItemAtPoint(CPoint point) = 0;
     virtual bool HasValidLayout() const { return IsDrawn(); }
@@ -75,12 +65,13 @@ protected:
     void DrawHighlights(CDC* pDC);
     void Inactivate(bool clearLayout = true);
     void EmptyView();
+    void OnAppearanceChanged() override { DiscardRenderCache(false); m_dimmed.Reset(); Invalidate(); }
 
     CItem* ResolveItemAtPoint(CPoint point, bool isScreenCoords = false);
     void ClearHover();
     static bool IsExtensionHighlighted(const CItem* item);
     static const CItem* GetDisplayItem(const CItem* item);
-    static void RenderHighlightRectangle(CDC* pDC, CRect& rect);
+    static void RenderHighlightRectangle(CDC* pDC, CRect rect, bool hover = false);
 
 private:
     void PaintEmptyView(CDC* pDC);
@@ -109,8 +100,8 @@ protected:
     void OnLButtonDblClk(UINT nFlags, CPoint point);
     void OnLButtonDown(UINT nFlags, CPoint point);
     void OnMButtonDown(UINT nFlags, CPoint point);
-    void OnSetFocus(CWnd* pOldWnd);
-    void OnContextMenu(CWnd* pWnd, CPoint point);
+    void OnSetFocus(WindowRef pOldWnd);
+    void OnContextMenu(WindowRef pWnd, CPoint point);
     void OnMouseMove(UINT nFlags, CPoint point);
     void OnMouseLeave();
     bool OnMouseWheel(UINT nFlags, short zDelta, CPoint pt);

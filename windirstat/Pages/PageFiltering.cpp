@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #include "pch.h"
 #include "Filtering.h"
@@ -51,15 +40,12 @@ void CPageFiltering::InitializePage()
     SetChecked(IDC_FILTERING_USE_REGEX, COptions::FilteringUseRegex);
     SetText(IDC_FILTERING_MAX_AGE_DAYS, std::to_wstring(COptions::FilteringMaxAgeDays));
     SetComboSelection(IDC_FILTERING_MAX_AGE_COMPARISON, COptions::FilteringMaxAgeComparison);
-    SetText(IDC_FILTERING_EXCLUDE_DIRS, COptions::FilteringExcludeDirs.Obj());
-    SetText(IDC_FILTERING_EXCLUDE_FILES, COptions::FilteringExcludeFiles.Obj());
-    SetText(IDC_FILTERING_INCLUDE_DIRS, COptions::FilteringIncludeDirs.Obj());
-    SetText(IDC_FILTERING_INCLUDE_FILES, COptions::FilteringIncludeFiles.Obj());
+    LoadBinds(FilterBindings);
 
     // Initialize the tooltip control
     m_toolTip.Create(this);
     SetToolTips();
-    m_toolTip.SetMaxTipWidth(200);
+    m_toolTip.SetMaxTipWidth(ScaleForDpi(200));
     m_toolTip.Activate();
 }
 
@@ -84,64 +70,83 @@ void CPageFiltering::AdjustControls()
 
 void CPageFiltering::SetToolTips()
 {
+    const auto setToolTip = [this](const WindowRef control, const std::wstring& text)
+    {
+        if (IsInitialized()) m_toolTip.UpdateTipText(control, text);
+        else m_toolTip.AddTool(control, text);
+    };
+    const bool useRegex = IsChecked(IDC_FILTERING_USE_REGEX);
     const std::wstring tip = Localization::Lookup(IDS_PAGE_FILTERING_TOOLTIP_PREFIX) + L"\n\n";
-    if (IsChecked(IDC_FILTERING_USE_REGEX))
-    {
-        m_toolTip.AddTool(&m_ctrlFilteringExcludeDirs, tip + Localization::LookupNeutral(IDS_FILTER_EXAMPLE_DIRS_REGEX));
-        m_toolTip.AddTool(&m_ctrlFilteringExcludeFiles, tip + Localization::LookupNeutral(IDS_FILTER_EXAMPLE_FILES_REGEX));
-        m_toolTip.AddTool(&m_ctrlFilteringIncludeDirs, tip + Localization::LookupNeutral(IDS_FILTER_EXAMPLE_DIRS_REGEX));
-        m_toolTip.AddTool(&m_ctrlFilteringIncludeFiles, tip + Localization::LookupNeutral(IDS_FILTER_EXAMPLE_FILES_REGEX));
-    }
-    else
-    {
-        m_toolTip.AddTool(&m_ctrlFilteringExcludeDirs, tip + Localization::LookupNeutral(IDS_FILTER_EXAMPLE_DIRS));
-        m_toolTip.AddTool(&m_ctrlFilteringExcludeFiles, tip + Localization::LookupNeutral(IDS_FILTER_EXAMPLE_FILES));
-        m_toolTip.AddTool(&m_ctrlFilteringIncludeDirs, tip + Localization::LookupNeutral(IDS_FILTER_EXAMPLE_DIRS));
-        m_toolTip.AddTool(&m_ctrlFilteringIncludeFiles, tip + Localization::LookupNeutral(IDS_FILTER_EXAMPLE_FILES));
-    }
+    const std::wstring dirs = tip + Localization::LookupNeutral(useRegex
+        ? IDS_FILTER_EXAMPLE_DIRS_REGEX : IDS_FILTER_EXAMPLE_DIRS);
+    const std::wstring files = tip + Localization::LookupNeutral(useRegex
+        ? IDS_FILTER_EXAMPLE_FILES_REGEX : IDS_FILTER_EXAMPLE_FILES);
+    setToolTip(&m_ctrlFilteringExcludeDirs, dirs);
+    setToolTip(&m_ctrlFilteringExcludeFiles, files);
+    setToolTip(&m_ctrlFilteringIncludeDirs, dirs);
+    setToolTip(&m_ctrlFilteringIncludeFiles, files);
 }
 
-void CPageFiltering::OnOK()
+std::optional<CPropertyPage::ValidationError> CPageFiltering::PrepareSettings()
 {
-    const int filteringSizeMinimum = std::stoi(GetText(IDC_FILTERING_SIZE_MIN));
-    const int filteringSizeUnits = GetComboSelection(IDC_FILTERING_MIN_UNITS);
-    const int filteringSizeComparison = std::clamp<int>(GetComboSelection(IDC_FILTERING_SIZE_COMPARISON), 0, 1);
+    m_filtersChanged = false;
+    int filteringSizeMinimum = 0, filteringSizeUnits = 0, filteringSizeComparison = 0;
+    int filteringMaxAgeDays = 0, filteringMaxAgeComparison = 0;
+    if (auto error = ReadSelection(IDC_FILTERING_MIN_UNITS, filteringSizeUnits, 0, 4)) return error;
+    if (auto error = ReadSelection(IDC_FILTERING_SIZE_COMPARISON, filteringSizeComparison, 0, 1)) return error;
+    if (auto error = ReadSelection(IDC_FILTERING_MAX_AGE_COMPARISON, filteringMaxAgeComparison, 0, 1)) return error;
+    const int maximumSize = static_cast<int>(std::min<ULONGLONG>(INT_MAX,
+        ULLONG_MAX >> (10 * filteringSizeUnits)));
+    const int maximumAge = static_cast<int>(std::bit_cast<ULONGLONG>(CurrentSystemFileTime()) / 864'000'000'000ULL);
+    if (auto error = ReadInteger(IDC_FILTERING_SIZE_MIN, filteringSizeMinimum, 0, maximumSize)) return error;
+    if (auto error = ReadInteger(IDC_FILTERING_MAX_AGE_DAYS, filteringMaxAgeDays, 0, maximumAge)) return error;
     const bool filteringUseRegex = IsChecked(IDC_FILTERING_USE_REGEX);
-    const int filteringMaxAgeDays = std::stoi(GetText(IDC_FILTERING_MAX_AGE_DAYS));
-    const int filteringMaxAgeComparison = std::clamp<int>(GetComboSelection(IDC_FILTERING_MAX_AGE_COMPARISON), 0, 1);
-    const std::wstring filteringExcludeFiles = GetText(IDC_FILTERING_EXCLUDE_FILES);
-    const std::wstring filteringExcludeDirs = GetText(IDC_FILTERING_EXCLUDE_DIRS);
-    const std::wstring filteringIncludeFiles = GetText(IDC_FILTERING_INCLUDE_FILES);
-    const std::wstring filteringIncludeDirs = GetText(IDC_FILTERING_INCLUDE_DIRS);
+    const auto patterns = ReadBinds(FilterBindings).value();
+
+    bool patternsChanged = false;
+    for (const auto& pattern : patterns)
+    {
+        const bool pathFilter = &pattern.setting == &COptions::FilteringExcludeDirs ||
+            &pattern.setting == &COptions::FilteringIncludeDirs;
+        if (auto invalid = CFiltering::ValidateFilters(pattern.value, filteringUseRegex, pathFilter))
+            return ValidationError{ ::GetDlgItem(Handle(), pattern.setting.Bind().controlId),
+                Localization::Lookup(IDS_PAGE_FILTERING_INVALID_FILTER) + L" " + *invalid };
+        patternsChanged |= pattern.Changed();
+    }
 
     const bool refreshAll = COptions::FilteringSizeMinimum != filteringSizeMinimum ||
         COptions::FilteringSizeUnits != filteringSizeUnits ||
         COptions::FilteringUseRegex != filteringUseRegex ||
         COptions::FilteringMaxAgeDays != filteringMaxAgeDays ||
         COptions::FilteringSizeComparison != filteringSizeComparison ||
-        COptions::FilteringMaxAgeComparison != filteringMaxAgeComparison ||
-        COptions::FilteringExcludeFiles.Obj() != filteringExcludeFiles ||
-        COptions::FilteringExcludeDirs.Obj() != filteringExcludeDirs ||
-        COptions::FilteringIncludeFiles.Obj() != filteringIncludeFiles ||
-        COptions::FilteringIncludeDirs.Obj() != filteringIncludeDirs;
+        COptions::FilteringMaxAgeComparison != filteringMaxAgeComparison || patternsChanged;
 
-    COptions::FilteringSizeMinimum = filteringSizeMinimum;
-    COptions::FilteringSizeUnits = filteringSizeUnits;
-    COptions::FilteringSizeComparison = filteringSizeComparison;
-    COptions::FilteringUseRegex = filteringUseRegex;
-    COptions::FilteringMaxAgeDays = filteringMaxAgeDays;
-    COptions::FilteringMaxAgeComparison = filteringMaxAgeComparison;
-    COptions::FilteringExcludeFiles.Obj() = filteringExcludeFiles;
-    COptions::FilteringExcludeDirs.Obj() = filteringExcludeDirs;
-    COptions::FilteringIncludeFiles.Obj() = filteringIncludeFiles;
-    COptions::FilteringIncludeDirs.Obj() = filteringIncludeDirs;
-    CFiltering::CompileFilters();
+    if (!refreshAll) return {};
+    m_filtersChanged = true;
 
-    if (m_refreshOnFilteringChange && refreshAll)
+    Stage(COptions::FilteringSizeMinimum, filteringSizeMinimum);
+    Stage(COptions::FilteringSizeUnits, filteringSizeUnits);
+    Stage(COptions::FilteringSizeComparison, filteringSizeComparison);
+    Stage(COptions::FilteringUseRegex, filteringUseRegex);
+    Stage(COptions::FilteringMaxAgeDays, filteringMaxAgeDays);
+    Stage(COptions::FilteringMaxAgeComparison, filteringMaxAgeComparison);
+    StageBinds(patterns);
+    StageEffect([refresh = m_refreshOnFilteringChange]
     {
-        CWinDirStatModel::Get()->StartScan(
-            CWinDirStatModel::Get()->GetScanPathSpec());
-    }
+        CFiltering::CompileFilters();
+
+        if (refresh)
+        {
+            CWinDirStatModel::Get()->StartScan(
+                CWinDirStatModel::Get()->GetScanPathSpec());
+        }
+    });
+    return {};
+}
+
+void CPageFiltering::BeforeApply()
+{
+    if (m_filtersChanged) CWinDirStatModel::Get()->StopScanningEngine();
 }
 
 void CPageFiltering::OnSettingChanged()

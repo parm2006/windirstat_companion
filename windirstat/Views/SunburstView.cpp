@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// (at your option) any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #include "pch.h"
 #include "SunburstView.h"
@@ -36,7 +25,7 @@ void CSunburstView::DrawEmptyPlaceholder(CDC* pDC, const CRect& rect)
     };
     const int ringWidth = (radius + static_cast<int>(shades.size()) - 1)
         / static_cast<int>(shades.size());
-    const int separatorWidth = std::max(1, ScaleForDpi(1));
+    constexpr int separatorWidth = 1;
     for (const auto [ring, shade] : std::views::enumerate(shades))
     {
         const int outer = radius - static_cast<int>(ring) * ringWidth;
@@ -92,6 +81,11 @@ void CSunburstView::DrawHighlightExtension(CDC* pDC)
         COptions::TreeMapHighlightColor, 2.0f);
 }
 
+void CSunburstView::DrawHover(CDC* pDC)
+{
+    m_sunburst.DrawHoverItem(pDC, m_hoverItem, m_hoveringRemainder);
+}
+
 void CSunburstView::DrawSelection(CDC* pDC)
 {
     const auto& items = CWinDirStatModel::Get()->GetAllSelected();
@@ -100,7 +94,7 @@ void CSunburstView::DrawSelection(CDC* pDC)
     for (const CItem* item : items)
         m_selectionOutlineItems.push_back(GetDisplayItem(item));
     m_sunburst.DrawOutlineItems(pDC, m_selectionOutlineItems,
-        COptions::TreeMapHighlightColor, items.size() == 1 ? 3.0f : 2.0f);
+        COptions::TreeMapHighlightColor, items.size() == 1 ? 2.0f : 1.0f);
 }
 
 CItem* CSunburstView::FindItemAtPoint(const CPoint point)

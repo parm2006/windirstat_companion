@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #include "pch.h"
 #include "FinderNtfs.h"
@@ -161,6 +150,7 @@ using STANDARD_INFORMATION = struct STANDARD_INFORMATION
 
 bool FinderNtfsContext::LoadRoot(CItem* driveitem, BlockingQueue<CItem*>* queue)
 {
+    m_isLoaded = false;
     queue->WaitIfSuspended();
 
     // Trim off excess characters
@@ -216,9 +206,16 @@ bool FinderNtfsContext::LoadRoot(CItem* driveitem, BlockingQueue<CItem*>* queue)
         vcnStart = vcnNext;
     }
 
-    // Process MFT records
+    // Each data run owns its parse maps across pauses, with no shared record writes.
+    struct RecordPartition
+    {
+        std::unordered_map<ULONGLONG, FileRecordBase> records;
+        std::unordered_map<ULONGLONG, std::vector<FileRecordName>> children;
+    };
+    std::vector<RecordPartition> partitions(dataRuns.size());
+    const auto runIndices = std::views::iota(size_t{}, dataRuns.size());
     std::atomic<bool> readFailed = false;
-    const auto readRun = [&](auto& dataRun)
+    const auto readRun = [&](const size_t runIndex)
     {
         // Page alignment satisfies FILE_FLAG_NO_BUFFERING for any sector size
         constexpr size_t bufferSize = 4ull * wds::Mi;
@@ -226,7 +223,8 @@ bool FinderNtfsContext::LoadRoot(CItem* driveitem, BlockingQueue<CItem*>* queue)
         thread_local std::unique_ptr<UCHAR, decltype(&_aligned_free)> buffer(
             static_cast<UCHAR*>(_aligned_malloc(bufferSize, bufferAlignment)), &_aligned_free);
 
-        auto& [runVcnStart, clusterStart, clusterCount, bytesReadFromRun] = dataRun;
+        auto& [runVcnStart, clusterStart, clusterCount, bytesReadFromRun] = dataRuns[runIndex];
+        auto& partition = partitions[runIndex];
 
         // Enumerate over the data run in buffer-sized chunks
         ULONGLONG bytesToRead = clusterCount * volumeInfo.BytesPerCluster - bytesReadFromRun;
@@ -279,11 +277,15 @@ bool FinderNtfsContext::LoadRoot(CItem* driveitem, BlockingQueue<CItem*>* queue)
                 const auto fileRecord = ByteOffset<FILE_RECORD>(buffer.get(), offset);
 
                 // Bounds check for fixup array access
-                if (fileRecord->UsaOffset + sizeof(USHORT) * fileRecord->UsaCount > volumeInfo.BytesPerFileRecordSegment) continue;
-                if (fileRecord->FirstAttributeOffset >= volumeInfo.BytesPerFileRecordSegment) continue;
+                constexpr auto MFT_RECORD_SECTOR_SIZE = 512u;
+                if (!fileRecord->IsValid() ||
+                    fileRecord->UsaCount != volumeInfo.BytesPerFileRecordSegment / MFT_RECORD_SECTOR_SIZE + 1 ||
+                    fileRecord->UsaOffset < sizeof(FILE_RECORD) || fileRecord->UsaOffset % sizeof(USHORT) != 0 ||
+                    fileRecord->UsaOffset + sizeof(USHORT) * fileRecord->UsaCount >
+                        volumeInfo.BytesPerFileRecordSegment ||
+                    fileRecord->FirstAttributeOffset >= volumeInfo.BytesPerFileRecordSegment) continue;
 
                 // Apply fixup (NTFS MFTs always have a 512 byte sector size)
-                constexpr auto MFT_RECORD_SECTOR_SIZE = 512u;
                 constexpr auto wordsPerSector = MFT_RECORD_SECTOR_SIZE / sizeof(USHORT);
                 const auto recordWords = reinterpret_cast<PUSHORT>(ByteOffset<UCHAR>(buffer.get(), offset));
                 bool skipRecord = false;
@@ -300,18 +302,17 @@ bool FinderNtfsContext::LoadRoot(CItem* driveitem, BlockingQueue<CItem*>* queue)
                 }
 
                 // Skip if corrupt record detected
-                if (skipRecord) [[unlikely]] break;
+                if (skipRecord) [[unlikely]] continue;
 
                 // Only process records that have valid headers and are in use
                 if (!fileRecord->IsValid() || !fileRecord->IsInUse()) continue;
                 const auto currentRecord = (mftRunOffset + bytesReadFromRun + offset) / volumeInfo.BytesPerFileRecordSegment;
                 const auto baseRecordIndex = fileRecord->BaseFileRecordNumber > 0 ? fileRecord->BaseFileRecordNumber : currentRecord;
-                FileRecordBase* baseRecordPtr = nullptr;
-                if (std::scoped_lock lock(m_baseFileRecordMutex); true)
-                {
-                    baseRecordPtr = &m_baseFileRecordMap[baseRecordIndex];
-                }
-                auto& baseRecord = *baseRecordPtr;
+                const ULONGLONG baseRecordSequence = fileRecord->BaseFileRecordNumber > 0 ?
+                    fileRecord->BaseFileRecordSequence : fileRecord->SequenceNumber;
+                const auto baseFileReference = baseRecordIndex | (baseRecordSequence << 48);
+
+                auto& baseRecord = partition.records[baseRecordIndex];
 
                 for (auto [curAttribute, endAttribute] = ATTRIBUTE_RECORD::bounds(fileRecord, volumeInfo.BytesPerFileRecordSegment); curAttribute <
                     endAttribute && curAttribute->TypeCode != AttributeEnd && curAttribute->RecordLength > 0; curAttribute = curAttribute->next())
@@ -320,8 +321,9 @@ bool FinderNtfsContext::LoadRoot(CItem* driveitem, BlockingQueue<CItem*>* queue)
                     {
                         if (curAttribute->IsNonResident()) continue;
                         const auto si = ByteOffset<STANDARD_INFORMATION>(curAttribute, curAttribute->Form.Resident.ValueOffset);
+                        baseRecord.HasStandardInfo = true;
                         baseRecord.LastModifiedTime = si->LastModificationTime;
-                        baseRecord.Attributes = si->FileAttributes;
+                        baseRecord.Attributes |= si->FileAttributes;
                         if (fileRecord->IsDirectory()) baseRecord.Attributes |= FILE_ATTRIBUTE_DIRECTORY;
                         if (baseRecord.Attributes == 0) baseRecord.Attributes = FILE_ATTRIBUTE_NORMAL;
                     }
@@ -334,21 +336,32 @@ bool FinderNtfsContext::LoadRoot(CItem* driveitem, BlockingQueue<CItem*>* queue)
                             (fn->FileNameLength == 1 && fn->FileName[0] == L'.') ||
                             (fn->FileNameLength == 2 && fn->FileName[0] == L'.' && fn->FileName[1] == L'.')) continue;
 
-                        std::scoped_lock lock(m_parentToChildMutex);
-                        auto& children = m_parentToChildMap.try_emplace(fn->ParentDirectory).first->second;
-                        children.emplace_back(std::wstring{ fn->FileName, fn->FileNameLength }, baseRecordIndex);
+                        auto& children = partition.children.try_emplace(fn->ParentDirectory).first->second;
+                        children.emplace_back(std::wstring{ fn->FileName, fn->FileNameLength }, baseFileReference);
                     }
                     else if (curAttribute->TypeCode == AttributeData)
                     {
-                        // Special case for WofCompressedData files
+                        // Named data streams
                         if (const WCHAR* streamName = ByteOffset<WCHAR>(curAttribute, curAttribute->NameOffset); curAttribute->NameLength > 0)
                         {
-                            if (std::wstring_view(streamName, curAttribute->NameLength) == L"WofCompressedData" &&
+                            const std::wstring_view name(streamName, curAttribute->NameLength);
+
+                            // WofCompressedData: correct physical size for WOF-compressed files
+                            if (name == L"WofCompressedData" &&
                                 (!curAttribute->IsNonResident() || curAttribute->Form.Nonresident.LowestVcn == 0))
                             {
                                 baseRecord.PhysicalSize = curAttribute->IsNonResident() ?
                                     curAttribute->Form.Nonresident.AllocatedLength :
                                     (curAttribute->Form.Resident.ValueLength + 7) & ~7;
+                                baseRecord.HasWofData = true;
+                            }
+
+                            // Dropbox (and compatible tools) set this stream to mark items as ignored
+                            if (COptions::ExcludeDropboxIgnored && name == L"com.dropbox.ignored" &&
+                                (!curAttribute->IsNonResident() || curAttribute->Form.Nonresident.LowestVcn == 0))
+                            {
+                                baseRecord.HasIgnoredStream = (curAttribute->IsNonResident() ?
+                                    curAttribute->Form.Nonresident.FileSize : curAttribute->Form.Resident.ValueLength) != 0;
                             }
 
                             continue;
@@ -358,18 +371,23 @@ bool FinderNtfsContext::LoadRoot(CItem* driveitem, BlockingQueue<CItem*>* queue)
                         if (curAttribute->IsNonResident())
                         {
                             if (curAttribute->Form.Nonresident.LowestVcn != 0) continue;
+                            baseRecord.HasData = true;
                             baseRecord.LogicalSize = curAttribute->Form.Nonresident.FileSize;
 
                             if (const ULONGLONG physSize = (curAttribute->IsCompressed() || curAttribute->IsSparse()) ?
-                                curAttribute->Form.Nonresident.Compressed : curAttribute->Form.Nonresident.AllocatedLength; physSize > 0)
+                                curAttribute->Form.Nonresident.Compressed :
+                                    curAttribute->Form.Nonresident.AllocatedLength;
+                                !baseRecord.HasWofData && physSize > 0)
                             {
                                 baseRecord.PhysicalSize = physSize;
                             }
                         }
                         else
                         {
+                            baseRecord.HasData = true;
                             baseRecord.LogicalSize = curAttribute->Form.Resident.ValueLength;
-                            baseRecord.PhysicalSize = (curAttribute->Form.Resident.ValueLength + 7) & ~7;
+                            if (!baseRecord.HasWofData)
+                                baseRecord.PhysicalSize = (curAttribute->Form.Resident.ValueLength + 7) & ~7;
                         }
                     }
                     else if (curAttribute->TypeCode == AttributeReparsePoint)
@@ -395,7 +413,7 @@ bool FinderNtfsContext::LoadRoot(CItem* driveitem, BlockingQueue<CItem*>* queue)
     };
     do
     {
-        std::for_each(std::execution::par, dataRuns.begin(), dataRuns.end(), readRun);
+        std::for_each(std::execution::par, runIndices.begin(), runIndices.end(), readRun);
         // Only the registered worker reports idle after all parallel reads have drained.
         queue->WaitIfSuspended();
         if (readFailed)
@@ -408,6 +426,48 @@ bool FinderNtfsContext::LoadRoot(CItem* driveitem, BlockingQueue<CItem*>* queue)
     {
         return std::get<3>(run) < std::get<2>(run) * volumeInfo.BytesPerCluster;
     }));
+
+    // Adopt the first run's maps outright, since an unfragmented MFT has no other runs to combine.
+    m_baseFileRecordMap.clear();
+    m_parentToChildMap.clear();
+    if (!partitions.empty())
+    {
+        m_baseFileRecordMap.swap(partitions.front().records);
+        m_parentToChildMap.swap(partitions.front().children);
+    }
+
+    // Transfer unique nodes and combine extension records after all readers have joined.
+    size_t recordCount = m_baseFileRecordMap.size();
+    for (const auto& partition : partitions) recordCount += partition.records.size();
+    m_baseFileRecordMap.reserve(recordCount);
+    for (auto& partition : partitions)
+    {
+        m_baseFileRecordMap.merge(partition.records);
+        for (const auto& [index, record] : partition.records)
+        {
+            auto& merged = m_baseFileRecordMap.at(index);
+            if (record.HasStandardInfo) merged.LastModifiedTime = record.LastModifiedTime;
+            if (record.HasData) merged.LogicalSize = record.LogicalSize;
+            if (record.HasWofData || !merged.HasWofData && record.HasData)
+                merged.PhysicalSize = record.PhysicalSize;
+            merged.Attributes |= record.Attributes;
+            if (record.ReparsePointTag != 0) merged.ReparsePointTag = record.ReparsePointTag;
+            merged.HasIgnoredStream |= record.HasIgnoredStream;
+            merged.HasWofData |= record.HasWofData;
+            merged.HasData |= record.HasData;
+            merged.HasStandardInfo |= record.HasStandardInfo;
+        }
+
+        m_parentToChildMap.merge(partition.children);
+        for (auto& [index, children] : partition.children)
+        {
+            auto& merged = m_parentToChildMap.at(index);
+            merged.append_range(children | std::views::as_rvalue);
+        }
+
+        // Release each run's storage as soon as it has been combined.
+        partition = {};
+    }
 
     // Verify root node exists
     if (!m_parentToChildMap.contains(NtfsNodeRoot))
@@ -423,7 +483,7 @@ bool FinderNtfsContext::LoadRoot(CItem* driveitem, BlockingQueue<CItem*>* queue)
 bool FinderNtfs::FindNext()
 {
     if (m_recordIterator == m_recordIteratorEnd) return false;
-    m_index = m_recordIterator->BaseRecord;
+    m_index = m_recordIterator->FileReference & FinderNtfsContext::NtfsRecordMask;
     const auto it = m_master->m_baseFileRecordMap.find(m_index);
     if (it == m_master->m_baseFileRecordMap.end()) return false;
     m_currentRecord = &it->second;
@@ -436,7 +496,7 @@ bool FinderNtfs::FindNext()
 bool FinderNtfs::FindFile(const CItem* item)
 {
     m_base = item->GetPath();
-    const auto result = m_master->m_parentToChildMap.find(item->GetIndex());
+    const auto result = m_master->m_parentToChildMap.find(item->GetIndex() & FinderNtfsContext::NtfsRecordMask);
     if (result == m_master->m_parentToChildMap.end()) return false;
     m_recordIteratorEnd = result->second.end();
     m_recordIterator = result->second.begin();
@@ -446,9 +506,9 @@ bool FinderNtfs::FindFile(const CItem* item)
 std::wstring FinderNtfs::GetFilePath() const
 {
     // Get full path to folder or file
-    std::wstring path = (m_base.back() == L'\\') ?
-        (m_base + GetFileName()) :
-        (m_base + L"\\" + GetFileName());
+    std::wstring path = m_base;
+    if (!path.ends_with(L'\\')) path += L'\\';
+    path += GetFileName();
 
     // Strip special dos chars
     if (path.starts_with(s_dosUNCPath)) return L"\\\\" + path.substr(s_dosUNCPath.length());

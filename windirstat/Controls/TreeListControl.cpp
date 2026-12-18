@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #include "pch.h"
 #include "TreeListControl.h"
@@ -170,7 +159,7 @@ void CTreeListItem::SetVisible(CTreeListControl* control, const bool visible)
     if (visible)
     {
         assert(control != nullptr);
-        const unsigned char indent = GetParent() == nullptr ? 0 : GetParent()->GetIndent() + 1;
+        const int indent = GetParent() == nullptr ? 0 : GetParent()->GetIndent() + 1;
         std::unique_lock lock(CTreeListControl::s_viewStateMutex);
         assert(!CTreeListControl::s_viewStates.contains(this));
         CTreeListControl::s_viewStates.try_emplace(this, indent, control);
@@ -183,7 +172,7 @@ void CTreeListItem::SetVisible(CTreeListControl* control, const bool visible)
     GetIconHandler()->ForgetAsyncShellInfoLookup(this);
 }
 
-unsigned char CTreeListItem::GetIndent() const
+int CTreeListItem::GetIndent() const
 {
     auto* viewState = GetViewState();
     assert(viewState != nullptr);
@@ -324,7 +313,7 @@ void CTreeListControl::ExpandPathToItem(const CTreeListItem* item)
     }
 
     const int targetIndex = FindTreeItem(paths[0]);
-    if (targetIndex == -1) return;
+    if (targetIndex == -1 || !COptions::AutomaticallyResizeColumns) return;
 
     if (const int w = GetSubItemWidth(GetItem(targetIndex), 0) + 5; GetColumnWidth(0) < w)
     {
@@ -610,7 +599,7 @@ void CTreeListControl::ExpandItem(const int i, const bool scroll)
         }
     }
 
-    if (scroll && GetColumnWidth(0) < maxwidth)
+    if (COptions::AutomaticallyResizeColumns && scroll && GetColumnWidth(0) < maxwidth)
     {
         constexpr int padding = 3;
         SetColumnWidth(0, maxwidth + padding);
@@ -815,10 +804,10 @@ void CTreeListControl::EnsureItemVisible(const CTreeListItem* item)
     }
     EnsureVisible(i, false);
 
-    // Scroll to the left to show the beginning of the item
-    if (const int currentScrollPos = GetScrollPos(SB_HORZ); currentScrollPos > 0)
+    // Scroll to show the beginning of the Name column.
+    if (const int nameLeft = GetWholeSubitemRect(i, 0).left; nameLeft != 0)
     {
-        Scroll(CSize(-currentScrollPos, 0));
+        Scroll(CSize(nameLeft, 0));
     }
 }
 
@@ -841,32 +830,32 @@ void CTreeListControl::OnItemContextMenu(const CPoint pt)
 
     m_contextMenu = CMenu::LoadResource(IDR_POPUP_TREE);
     Localization::UpdateMenu(m_contextMenu);
-    CMenu* sub = m_contextMenu.GetSubMenu(0);
+    const auto sub = m_contextMenu.GetSubMenu(0);
     if (sub == nullptr) return;
 
     // Populate default menu items
     if (item != nullptr && item->GetTreeListChildCount() == 0)
     {
-        sub->Remove(0); // Remove "Expand/Collapse" item
-        sub->Remove(0); // Remove separator
-        sub->SetDefaultItem(ID_CLEANUP_OPEN_SELECTED);
+        sub.Remove(0); // Remove "Expand/Collapse" item
+        sub.Remove(0); // Remove separator
+        sub.SetDefaultItem(ID_CLEANUP_OPEN_SELECTED);
     }
     else
     {
         const std::wstring command = item->IsExpanded() && item->HasChildren() ? Localization::Lookup(IDS_COLLAPSE) : Localization::Lookup(IDS_EXPAND);
-        sub->Modify(ID_POPUP_TOGGLE, MF_BYCOMMAND | MF_STRING, ID_POPUP_TOGGLE, command);
-        sub->SetDefaultItem(ID_POPUP_TOGGLE);
+        sub.Modify(ID_POPUP_TOGGLE, MF_BYCOMMAND | MF_STRING, ID_POPUP_TOGGLE, command);
+        sub.SetDefaultItem(ID_POPUP_TOGGLE);
     }
 
     // Deduplicating with hardlinks is only valid in the duplicate list, where
     // entries are confirmed to share identical content; hide it elsewhere
     if (m_logicalFocus != LF_DUPELIST)
     {
-        sub->Remove(ID_CLEANUP_CREATE_HARDLINK, MF_BYCOMMAND);
+        sub.Remove(ID_CLEANUP_CREATE_HARDLINK, MF_BYCOMMAND);
     }
 
     // Update dynamic menu items
-    CMainFrame::Get()->UpdateDynamicMenuItems(sub, &m_contextMenu);
+    CMainFrame::Get()->UpdateDynamicMenuItems(sub, m_contextMenu);
 
     // Show popup menu and act accordingly.
     //
@@ -888,10 +877,10 @@ void CTreeListControl::OnItemContextMenu(const CPoint pt)
     tp.rcExclude.top += overlap;
     tp.rcExclude.bottom -= overlap;
 
-    sub->ShowPopup(TPM_LEFTALIGN | TPM_LEFTBUTTON, point, GetMainWindow(), &tp);
+    sub.ShowPopup(TPM_LEFTALIGN | TPM_LEFTBUTTON, point, GetMainWindow(), &tp);
 }
 
-void CTreeListControl::OnSetFocus(CWnd* pOldWnd)
+void CTreeListControl::OnSetFocus(WindowRef pOldWnd)
 {
     CWdsListControl::OnSetFocus(pOldWnd);
     if (m_logicalFocus != static_cast<LOGICAL_FOCUS>(0) && CMainFrame::Get() != nullptr)

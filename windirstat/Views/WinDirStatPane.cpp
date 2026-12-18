@@ -1,27 +1,11 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #include "pch.h"
 #include "WinDirStatPane.h"
-
-void CWinDirStatPane::PostNcDestroy()
-{
-    delete this;
-}
 
 void CWinDirStatPane::OnPaint()
 {
@@ -33,7 +17,7 @@ void CWinDirStatPane::OnDraw(CDC* /*pDC*/)
 {
 }
 
-int CWinDirStatPane::OnMouseActivate(CWnd* pDesktopWnd, const UINT nHitTest, const UINT message)
+int CWinDirStatPane::OnMouseActivate(WindowRef pDesktopWnd, const UINT nHitTest, const UINT message)
 {
     const int result = CWnd::OnMouseActivate(pDesktopWnd, nHitTest, message);
     if (result != MA_NOACTIVATE && result != MA_NOACTIVATEANDEAT)
@@ -79,13 +63,13 @@ void CWinDirStatPane::ShowGraphContextMenu(CItem* clickedItem, const CPoint poin
     if (!menu) return;
     Localization::UpdateMenu(menu);
 
-    const CMenu* subMenu = menu.GetSubMenu(0);
-    if (subMenu == nullptr) return;
+    const auto subMenu = menu.GetSubMenu(0);
+    if (!subMenu) return;
 
     UINT command;
     do
     {
-        command = subMenu->ShowPopup(
+        command = subMenu.ShowPopup(
             TPM_LEFTALIGN | TPM_LEFTBUTTON | TPM_RIGHTBUTTON | TPM_RETURNCMD,
             point, GetMainWindow());
         if (command != 0) GetMainWindow()->SendMessage(WM_COMMAND, command);

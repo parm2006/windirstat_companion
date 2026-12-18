@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #include "pch.h"
 #include "ExtensionView.h"
@@ -172,7 +161,7 @@ void CExtensionListControl::Initialize()
     InsertColumn(CHAR_MAX, Localization::Lookup(IDS_COL_EXTENSION), LVCFMT_LEFT, ScaleForDpi(60), COL_EXT_EXTENSION);
     InsertColumn(CHAR_MAX, Localization::Lookup(IDS_COL_COLOR), LVCFMT_LEFT, ScaleForDpi(40), COL_EXT_COLOR);
     InsertColumn(CHAR_MAX, Localization::Lookup(IDS_COL_DESCRIPTION), LVCFMT_LEFT, ScaleForDpi(170), COL_EXT_DESCRIPTION);
-    InsertColumn(CHAR_MAX, Localization::Lookup(IDS_COL_BYTES), LVCFMT_RIGHT, ScaleForDpi(60), COL_EXT_BYTES);
+    InsertColumn(CHAR_MAX, Localization::Lookup(IDS_COL_BYTES), LVCFMT_RIGHT, ScaleForDpi(65), COL_EXT_BYTES);
     InsertColumn(CHAR_MAX, (L"% " + Localization::Lookup(IDS_COL_BYTES)), LVCFMT_RIGHT, ScaleForDpi(50), COL_EXT_BYTESPERCENT);
     InsertColumn(CHAR_MAX, Localization::Lookup(IDS_COL_FILES), LVCFMT_RIGHT, ScaleForDpi(50), COL_EXT_FILES);
 
@@ -279,7 +268,7 @@ void CExtensionListControl::OnNMDblclk(NMHDR* pNMHDR, LRESULT* pResult)
     *pResult = 0;
 }
 
-void CExtensionListControl::OnSetFocus(CWnd* pOldWnd)
+void CExtensionListControl::OnSetFocus(WindowRef pOldWnd)
 {
     CWdsListControl::OnSetFocus(pOldWnd);
     CMainFrame::Get()->SetLogicalFocus(LF_EXTLIST);
@@ -351,7 +340,8 @@ void CExtensionListControl::OnItemContextMenu(CPoint point)
     CMenu menu = CMenu::CreatePopup();
     menu.Append(MF_STRING | aggregateFlags, ID_EXTLIST_SEARCH_EXTENSION, std::format(
         L"{} - {}", Localization::Lookup(IDS_COL_EXTENSION), Localization::Lookup(IDS_SEARCH_TITLE)).c_str());
-    menu.Append(MF_STRING | MF_ENABLED | (COptions::GroupUnregisteredTypes ? MF_CHECKED : 0),
+    menu.Append(MF_STRING | (CWinDirStatModel::Get()->IsScanSettled() ? MF_ENABLED : MF_GRAYED) |
+        (COptions::GroupUnregisteredTypes ? MF_CHECKED : 0),
         ID_VIEW_GROUP_TYPES, Localization::Lookup(IDS_MENU_GROUP_TYPES).c_str());
     menu.Append(MF_STRING | aggregateFlags, ID_FILTER_EXCLUDE_ITEM, Localization::Lookup(IDS_MENU_EXCLUDE_ITEM));
     menu.SetDefaultItem(ID_EXTLIST_SEARCH_EXTENSION);
@@ -382,7 +372,7 @@ void CExtensionListControl::OnSearchExtension() const
     const auto searchTerm = GetSelectedExtension().empty() ? std::wstring(LR"(^[^\.]+$)") :
         (GlobToRegex(GetSelectedExtension(), false) + L"$");
     CFileSearchControl::Get()->ProcessSearch(CWinDirStatModel::Get()->GetRootItem(),
-        searchTerm, false, false, true, true);
+        SearchCriteria{ .term = searchTerm, .regex = true, .includeFolders = false });
 
     CMainFrame::Get()->GetFileTabbedView()->SetActiveSearchView();
 }
@@ -397,6 +387,7 @@ void CExtensionListControl::OnExcludeExtension() const
     // Build a glob pattern: e.g. "*.txt"; for no-extension files use "*."
     const std::wstring pattern = (ext == L".") ? L"*." : (L"*" + ext);
 
+    CWinDirStatModel::Get()->StopScanningEngine();
     std::wstring& current = COptions::FilteringExcludeFiles.Obj();
     if (!current.empty() && current.back() != L'\n') current += L"\r\n";
     current += pattern;

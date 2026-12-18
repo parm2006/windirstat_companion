@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #include "pch.h"
 #include "ItemPerm.h"
@@ -60,10 +49,10 @@ std::wstring StripMnemonicMarkers(std::wstring text)
 }
 }
 
-CItemPerm::CItemPerm(std::shared_ptr<CItem> item, std::wstring account,
+CItemPerm::CItemPerm(std::shared_ptr<const Snapshot> snapshot, std::wstring account,
     const ACCESS_MASK mask, const bool deny, const BYTE aceFlags, const bool inheritanceDisabled) :
-    m_item(std::move(item)), m_account(std::move(account)), m_mask(mask),
-    m_isContainer((m_item->GetAttributes() & FILE_ATTRIBUTE_DIRECTORY) != 0),
+    m_snapshot(std::move(snapshot)), m_account(std::move(account)), m_mask(mask),
+    m_isContainer((m_snapshot->attributes & FILE_ATTRIBUTE_DIRECTORY) != 0),
     m_level(ComputeRightsLevel(mask)), m_applies(ComputeApplies(aceFlags, m_isContainer)), m_deny(deny),
     m_inheritanceDisabled(inheritanceDisabled)
 {
@@ -71,7 +60,7 @@ CItemPerm::CItemPerm(std::shared_ptr<CItem> item, std::wstring account,
 
 std::wstring CItemPerm::GetText(const int subitem) const
 {
-    if (subitem == COL_ITEMPERM_NAME) return m_item->GetPath();
+    if (subitem == COL_ITEMPERM_NAME) return m_snapshot->path;
     if (subitem == COL_ITEMPERM_ACCOUNT) return m_account;
     if (subitem == COL_ITEMPERM_TYPE) return GetAccessTypeName(m_deny);
     if (subitem == COL_ITEMPERM_RIGHTS) return m_level == PERMSLEVEL_SPECIAL ?
@@ -86,7 +75,7 @@ int CItemPerm::CompareSibling(const CTreeListItem* other, const int subitem) con
     const auto* otherItem = static_cast<const CItemPerm*>(other);
     switch (subitem)
     {
-    case COL_ITEMPERM_NAME:    return m_item->ComparePath(otherItem->m_item.get());
+    case COL_ITEMPERM_NAME:    return signum(_wcsicmp(m_snapshot->path.c_str(), otherItem->m_snapshot->path.c_str()));
     case COL_ITEMPERM_ACCOUNT: return signum(_wcsicmp(m_account.c_str(), otherItem->m_account.c_str()));
     case COL_ITEMPERM_TYPE:    return usignum(m_deny, otherItem->m_deny);
     case COL_ITEMPERM_RIGHTS:  return m_level != otherItem->m_level ?
@@ -95,6 +84,40 @@ int CItemPerm::CompareSibling(const CTreeListItem* other, const int subitem) con
     case COL_ITEMPERM_INHERITANCE: return usignum(m_inheritanceDisabled, otherItem->m_inheritanceDisabled);
     default:                   return 0;
     }
+}
+
+CItem* CItemPerm::GetLinkedItem() noexcept
+{
+    const auto* model = CWinDirStatModel::Get();
+    if (model == nullptr || !model->IsScanSettled()) return nullptr;
+
+    // Keep permission rows as snapshots, but resolve actions to the current scan tree.
+    const std::wstring_view path = m_snapshot->path;
+    CItem* const root = model->GetRootItem();
+    const std::span<CItem* const> roots = root->IsTypeOrFlag(IT_MYCOMPUTER) ?
+        std::span<CItem* const>(root->GetChildren()) : std::span<CItem* const>(&root, 1);
+    for (CItem* item : roots)
+    {
+        std::wstring rootPath = item->GetPath();
+        if (rootPath.ends_with(L'\\')) rootPath.pop_back();
+        if (!path.starts_with(rootPath) || path.size() > rootPath.size() && path[rootPath.size()] != L'\\') continue;
+
+        std::wstring_view remaining = path.substr(rootPath.size());
+        if (!remaining.empty()) remaining.remove_prefix(1);
+        while (item != nullptr && !remaining.empty())
+        {
+            if (item->IsLeaf()) { item = nullptr; break; }
+            const size_t separator = remaining.find(L'\\');
+            const std::wstring_view name = remaining.substr(0, separator);
+            const auto& children = item->GetChildren();
+            const auto child = std::ranges::find_if(children,
+                [name](const CItem* candidate) { return candidate->GetNameView() == name; });
+            item = child == children.end() ? nullptr : *child;
+            remaining = separator == std::wstring_view::npos ? std::wstring_view{} : remaining.substr(separator + 1);
+        }
+        if (item != nullptr) return item;
+    }
+    return nullptr;
 }
 
 HICON CItemPerm::GetIcon()
@@ -108,7 +131,7 @@ HICON CItemPerm::GetIcon()
 
     // Fetch all icons
     CDirStatApp::Get()->GetIconHandler()->DoAsyncShellInfoLookup(std::make_tuple(this,
-        viewState->control, m_item->GetPath(), m_item->GetAttributes(), &viewState->icon, nullptr));
+        viewState->control, m_snapshot->path, m_snapshot->attributes, &viewState->icon, nullptr));
     return nullptr;
 }
 

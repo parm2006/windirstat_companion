@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #pragma once
 
@@ -61,7 +50,7 @@ public:
     void OnUpdate(CWnd* sender, MODEL_CHANGE change, CItem* item) override;
 
 CFileTabbedView() = default;
-    ~CFileTabbedView() override = default;
+    ~CFileTabbedView() override;
     void OnInitialUpdate();
     CTabControl& GetTabControl() { return m_tabControl; }
     const CTabControl& GetTabControl() const { return m_tabControl; }
@@ -72,6 +61,7 @@ CFileTabbedView() = default;
 
     // Used for storing and retrieving the various tab views
     CTabControl m_tabControl;
+    std::vector<std::unique_ptr<CWinDirStatPane>> m_panes;
     int m_fileTreeViewIndex = -1;
     CFileTreeView* m_fileTreeView = nullptr;
     int m_fileDupeViewIndex = -1;
@@ -93,7 +83,7 @@ static std::span<const RouteEntry> Routes();
 
 protected:
     int OnCreate(LPCREATESTRUCT lpCreateStruct);
-    void OnSetFocus(CWnd* pOldWnd);
+    void OnSetFocus(WindowRef pOldWnd);
     void OnSize(UINT nType, int cx, int cy);
     bool OnEraseBkgnd(CDC*) { return true; }
     LRESULT OnChangeActiveTab(WPARAM wp, LPARAM lp);

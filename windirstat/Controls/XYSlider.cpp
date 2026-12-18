@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #include "pch.h"
 #include "XYSlider.h"
@@ -23,7 +12,7 @@ void CXySlider::Initialize()
     if (!m_inited && IsWindow(m_hWnd))
     {
         // Make size odd, so that zero lines are central
-        CRect rc = GetParent()->GetChildWindowRect(Handle());
+        CRect rc = GetParent().GetChildWindowRect(Handle());
         if (rc.Width() % 2 == 0) rc.right--;
         if (rc.Height() % 2 == 0) rc.bottom--;
         MoveWindow(rc);
@@ -110,7 +99,7 @@ void CXySlider::NotifyParent() const
         .code     = XYSLIDER_CHANGED
     };
 
-    GetParent()->SendMessage(WM_NOTIFY, GetDlgCtrlID(), &hdr);
+    GetParent().SendMessage(WM_NOTIFY, GetDlgCtrlID(), &hdr);
 }
 
 void CXySlider::PaintBackground(CDC* pdc)
@@ -132,6 +121,14 @@ void CXySlider::PaintBackground(CDC* pdc)
 
     CRect circle = m_rcAll;
     circle.Deflate(m_gripperRadius);
+
+    // Make circle square to avoid ellipse distortion
+    const int diameter = std::min(circle.Width(), circle.Height());
+    const CPoint center{ (circle.left + circle.right) / 2, (circle.top + circle.bottom) / 2 };
+    circle.left = center.x - diameter / 2;
+    circle.top = center.y - diameter / 2;
+    circle.right = circle.left + diameter;
+    circle.bottom = circle.top + diameter;
 
     StockObjectSelection sobrush(pdc, NULL_BRUSH);
     pdc->Ellipse(circle);
@@ -262,13 +259,13 @@ void CXySlider::HighlightGripper(const bool on)
     RedrawWindow();
 }
 
-void CXySlider::OnSetFocus(CWnd* pOldWnd)
+void CXySlider::OnSetFocus(WindowRef pOldWnd)
 {
     CStatic::OnSetFocus(pOldWnd);
     Invalidate();
 }
 
-void CXySlider::OnKillFocus(CWnd* pNewWnd)
+void CXySlider::OnKillFocus(WindowRef pNewWnd)
 {
     CStatic::OnKillFocus(pNewWnd);
     Invalidate();

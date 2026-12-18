@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #include "pch.h"
 #include "AboutDlg.h"
@@ -54,8 +43,8 @@ void CAboutDlg::WdsTabControl::Initialize()
 
     m_textThanks.SetText(Localization::Lookup(IDS_ABOUT_THANKS_TEXT));
 
-    m_textLicense.SetText(GetTextResource(IDR_LICENSE));
     m_textLicense.SetFont(m_monoFont);
+    m_textLicense.SetText(GetTextResource(IDR_LICENSE));
 
     // Set default rich edit settings
     CHARFORMAT2 charFormat = {{.cbSize = sizeof(CHARFORMAT2)}};
@@ -107,11 +96,11 @@ bool CAboutDlg::WdsTabControl::HandleTabKey(const bool shiftPressed)
     }
 
     // If we reach here, move focus to OK button
-    GetParent()->GetDlgItem(IDOK)->SetFocus();
+    GetParent().GetDlgItem(IDOK).SetFocus();
     return true;
 }
 
-void CAboutDlg::WdsTabControl::OnSetFocus(CWnd* pOldWnd)
+void CAboutDlg::WdsTabControl::OnSetFocus(WindowRef pOldWnd)
 {
     CTabControl::OnSetFocus(pOldWnd);
 
@@ -141,7 +130,7 @@ void CAboutDlg::WdsTabControl::OnEnMsgFilter(NMHDR* pNMHDR, LRESULT* pResult)
     {
         if (mf->wParam == VK_ESCAPE)
         {
-            GetParent()->PostMessage(WM_COMMAND, IDOK);
+            GetParent().PostMessage(WM_COMMAND, IDOK);
             *pResult = 1;
         }
         else if (mf->wParam == VK_TAB)
@@ -179,9 +168,9 @@ bool CAboutDlg::OnInitDialog()
     m_caption.SubclassDlgItem(IDC_CAPTION, this);
 
     // Re-create the tab control
-    CWnd* placeholderTabCtrl = GetDlgItem(IDC_TAB);
-    const CRect placeholderRect = GetChildWindowRect(placeholderTabCtrl->Handle());
-    placeholderTabCtrl->DestroyWindow();
+    auto placeholderTabCtrl = GetDlgItem(IDC_TAB);
+    const CRect placeholderRect = GetChildWindowRect(placeholderTabCtrl.Handle());
+    placeholderTabCtrl.DestroyWindow();
     m_tab.Create(placeholderRect, this, IDC_TAB);
     Localization::UpdateDialogs(*this);
 
@@ -205,12 +194,6 @@ LRESULT CAboutDlg::OnTabChanged(WPARAM, LPARAM)
 {
     m_tab.ClearSelectionCursor();
     return 0;
-}
-
-HBRUSH CAboutDlg::OnCtlColor(CDC* pDC, CWnd* pWnd, const UINT nCtlColor)
-{
-    const HBRUSH brush = DarkMode::OnCtlColor(pDC, nCtlColor);
-    return brush ? brush : CLayoutDialog::OnCtlColor(pDC, pWnd, nCtlColor);
 }
 
 bool CAboutDlg::PreprocessMessage(MSG* pMsg)

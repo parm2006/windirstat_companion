@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #pragma once
 
@@ -43,7 +32,7 @@ public:
     bool IsIdleMessage(const MSG* pMsg) const noexcept override;
 
     static bool InPortableMode();
-    bool SetPortableMode(bool enable, bool onlyOpen = false);
+    DWORD SetPortableMode(bool enable, bool onlyOpen = false);
 
     bool IsFollowingAllowed(DWORD reparseTag = 0) const;
 
@@ -69,6 +58,7 @@ protected:
     COLORREF GetAlternativeColor(COLORREF clrDefault, const std::wstring& which) const;
 
     std::unique_ptr<CWinDirStatModel> m_model;
+    std::unique_ptr<CMainFrame> m_mainFrame;
 
     CIconHandler m_iconList;        // Central icon list
     COLORREF m_altColor;            // Coloring of compressed items

@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #pragma once
 
@@ -41,12 +30,13 @@ public:
     ULONGLONG GetFileSizeLogical() const override { return m_size; }
     FILETIME GetLastWriteTime() const override { return m_lastWrite; }
     std::wstring GetFilePath() const override { return m_path; }
-    std::wstring GetFileName() const override { return m_name; }
+    std::wstring_view GetFileName() const override { return m_name; }
     std::wstring GetShellPath() const override { return m_shellPath; }
     PCIDLIST_ABSOLUTE GetShellPidl() const override { return m_shellPidl.Get(); }
     ULONGLONG GetIndex() const override { return 0; }
     DWORD GetReparseTag() const override { return 0; }
     bool IsReserved() const override { return false; }
+    bool HasIgnoredStream() const override { return false; }
 
     static bool IsPath(std::wstring_view path) noexcept;
     static std::wstring StripPrefix(std::wstring_view path);

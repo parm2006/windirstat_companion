@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #pragma once
 
@@ -69,6 +58,8 @@
 #include <cassert>
 #include <cctype>
 #include <cerrno>
+#include <chrono>
+#include <climits>
 #include <cmath>
 #include <concepts>
 #include <condition_variable>
@@ -80,6 +71,7 @@
 #include <cwctype>
 #include <exception>
 #include <execution>
+#include <expected>
 #include <filesystem>
 #include <format>
 #include <fstream>
@@ -89,6 +81,7 @@
 #include <iostream>
 #include <limits>
 #include <list>
+#include <malloc.h>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -105,6 +98,7 @@
 #include <string>
 #include <string_view>
 #include <thread>
+#include <tuple>
 #include <type_traits>
 #include <unordered_map>
 #include <unordered_set>
@@ -137,7 +131,6 @@
 #include <contrib/xxhash/xxhash.h>
 
 // Common WinDirStat headers
-#include "resource.h"
 #include "Tracer.h"
 #include "DarkMode.h"
 #include "Constants.h"

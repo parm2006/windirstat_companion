@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #pragma once
 
@@ -100,6 +89,8 @@ bool ShellExecuteWrapper(const std::wstring& lpFile, const std::wstring& lpParam
         const std::wstring& lpVerb = L"", HWND hwnd = GetMainWindowHandle(),
         const std::wstring& lpDirectory = L"", INT nShowCmd = SW_NORMAL, ULONG fMask = 0, HANDLE* process = nullptr);
 bool ExecuteCommandInConsole(const std::wstring& command, const std::wstring& title = L"");
+std::optional<std::wstring> RemoveSelectedHistoryEntry(const MSG* pMsg, CComboBox& comboBox,
+    std::vector<std::wstring>& history);
 
 std::wstring GetLocalizedMenuText(std::wstring_view textId, std::wstring_view detail = {});
 
@@ -111,7 +102,7 @@ CComPtr<IShellItemArray> CreateShellItemArray(const std::vector<CItem*>& items, 
 
 // Context menu
 constexpr auto CONTENT_MENU_MINCMD = 0x1ul;
-constexpr auto CONTENT_MENU_MAXCMD = 0x7FFFul;
+constexpr auto CONTENT_MENU_MAXCMD = 0x7FFFul; // Application commands begin at 0x8000.
 CComPtr<IContextMenu> GetContextMenu(const std::vector<CItem*>& items);
 
 // Application info

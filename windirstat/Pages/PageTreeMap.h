@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #pragma once
 
@@ -23,7 +12,7 @@
 #include "XYSlider.h"
 
 //
-// CPageTreeMap. "Settings" property page "TreeMap".
+// CPageTreeMap. "Settings" property page "Graphs".
 //
 class CPageTreeMap final : public MessageTarget<CPageTreeMap, CSettingsPage>
 {
@@ -43,9 +32,10 @@ protected:
     void OnSomethingChanged();
 
     void InitializePage() override;
-    void OnOK() override;
+    std::optional<ValidationError> PrepareSettings() override;
 
     CTreeMap::Options m_options{}; // Current options
+    std::optional<CTreeMap::Options> m_customOptions;
 
     CTreeMapPreview m_preview;
 
@@ -66,7 +56,7 @@ public:
 protected:
     void OnColorChangedTreeMapGrid(NMHDR*, LRESULT*);
     void OnColorChangedTreeMapHighlight(NMHDR*, LRESULT*);
-    void OnHScroll(UINT nSBCode, UINT nPos, CWnd* scrollBar);
+    void OnHScroll(UINT nSBCode, UINT nPos, WindowRef scrollBar);
     void OnLightSourceChanged(NMHDR*, LRESULT*);
     void OnSetModified();
     void OnPresetChanged();

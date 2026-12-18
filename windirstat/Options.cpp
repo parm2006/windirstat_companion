@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #include "pch.h"
 #include "Filtering.h"
@@ -48,7 +37,7 @@ void COptions::SanitizeRect(RECT& rect)
 
     if (rc.top < 0)
     {
-        rc.Offset(-rc.top, 0);
+        rc.Offset(0, -rc.top);
     }
     if (rc.top > rcDesktop.bottom - visible)
     {
@@ -58,9 +47,10 @@ void COptions::SanitizeRect(RECT& rect)
     rect = rc;
 }
 
-void COptions::SetTreeMapOptions(const CTreeMap::Options& options)
+void COptions::SetTreeMapOptions(const CTreeMap::Options& options, const bool notify)
 {
     TreeMapOptions = options;
+    SaveCustomTreeMapPreset(options);
 
     TreeMapStyle = static_cast<int>(TreeMapOptions.style);
     TreeMapGrid = TreeMapOptions.grid;
@@ -77,7 +67,36 @@ void COptions::SetTreeMapOptions(const CTreeMap::Options& options)
     TreeMapLightSourceX = TreeMapOptions.GetLightSourceXPercent();
     TreeMapLightSourceY = TreeMapOptions.GetLightSourceYPercent();
 
-    CWinDirStatModel::Get()->NotifyPanes(MODEL_CHANGE_TREEMAP_STYLE);
+    if (notify) CWinDirStatModel::Get()->NotifyPanes(MODEL_CHANGE_TREEMAP_STYLE);
+}
+
+void COptions::SaveCustomTreeMapPreset(const CTreeMap::Options& options)
+{
+    if (CTreeMap::GetMatchingPreset(options)) return;
+
+    TreeMapCustomPreset = std::vector<int>{ options.grid, static_cast<int>(options.gridColor),
+        options.contrastLabels, options.GetBrightnessPercent(), options.GetSaturationPercent(),
+        options.GetAmbientLightPercent(), options.GetHeightPercent(), options.GetScaleFactorPercent(),
+        options.GetLightSourceXPercent(), options.GetLightSourceYPercent() };
+}
+
+std::optional<CTreeMap::Options> COptions::GetCustomTreeMapPreset()
+{
+    const auto& values = TreeMapCustomPreset.Obj();
+    if (values.size() != 10) return std::nullopt;
+
+    auto options = CTreeMap::GetDefaults();
+    options.grid = values[0] != 0;
+    options.gridColor = static_cast<COLORREF>(values[1]);
+    options.contrastLabels = values[2] != 0;
+    options.SetBrightnessPercent(std::clamp(values[3], 0, 100));
+    options.SetSaturationPercent(std::clamp(values[4], 0, 100));
+    options.SetAmbientLightPercent(std::clamp(values[5], 0, 100));
+    options.SetHeightPercent(std::clamp(values[6], 0, 200));
+    options.SetScaleFactorPercent(std::clamp(values[7], 0, 100));
+    options.SetLightSourceXPercent(std::clamp(values[8], -200, 200));
+    options.SetLightSourceYPercent(std::clamp(values[9], -200, 200));
+    return options;
 }
 
 void COptions::PreProcessPersistedSettings()
@@ -168,6 +187,7 @@ void COptions::PostProcessPersistedSettings()
     TreeMapOptions.SetAmbientLightPercent(TreeMapAmbientLightPercent);
     TreeMapOptions.SetLightSourceXPercent(TreeMapLightSourceX);
     TreeMapOptions.SetLightSourceYPercent(TreeMapLightSourceY);
+    SaveCustomTreeMapPreset(TreeMapOptions);
 
     // Adjust Title to language default Title
     for (auto&& [i, cleanup] : std::views::enumerate(UserDefinedCleanups))

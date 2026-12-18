@@ -1,20 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #include "pch.h"
 #include "HelpersInterface.h"
@@ -168,10 +156,45 @@ std::wstring FormatFileTime(const FILETIME& t, const bool seconds) noexcept
     std::array<WCHAR, 64> date;
     GetDateFormat(lcid, DATE_SHORTDATE, &st, nullptr, date.data(), std::ssize(date));
 
-    std::array<WCHAR, 64> time;
-    GetTimeFormat(lcid, seconds ? 0 : TIME_NOSECONDS, &st, nullptr, time.data(), std::ssize(time));
+    const bool showSeconds = seconds || COptions::ShowTimeSeconds;
+    const DWORD timeFlags = showSeconds ? 0 : TIME_NOSECONDS;
+    std::wstring timeFormat;
+    if (showSeconds)
+    {
+        timeFormat = GetLocaleString(LOCALE_STIMEFORMAT, lcid);
+        bool quoted = false, hasSeconds = false;
+        size_t minuteEnd = std::wstring::npos;
+        for (const auto [i, c] : std::views::enumerate(timeFormat))
+        {
+            if (c == L'\'') quoted = !quoted;
+            if (quoted) continue;
+            if (c == L'm') minuteEnd = i + 1;
+            if (c == L's') hasSeconds = true;
+        }
 
-    return std::wstring(date.data()) + L"  " + time.data();
+        // Custom Windows time formats can omit seconds even without TIME_NOSECONDS.
+        if (!hasSeconds)
+        {
+            if (minuteEnd == std::wstring::npos)
+                timeFormat = GetLocaleString(LOCALE_STIMEFORMAT | LOCALE_NOUSEROVERRIDE, lcid);
+            else
+            {
+                std::wstring separator = GetLocaleString(LOCALE_STIME, lcid);
+                for (size_t i = 0; (i = separator.find(L'\'', i)) != std::wstring::npos; i += 2)
+                    separator.insert(i, 1, L'\'');
+                timeFormat.insert(minuteEnd, L"'" + separator + L"'ss");
+            }
+        }
+    }
+    const wchar_t* format = timeFormat.empty() ? nullptr : timeFormat.c_str();
+    std::wstring time(GetTimeFormat(lcid, timeFlags, &st, format, nullptr, 0), L'\0');
+    if (time.empty() || GetTimeFormat(lcid, timeFlags, &st, format, time.data(), static_cast<int>(time.size())) == 0)
+    {
+        return {};
+    }
+    time.pop_back();
+
+    return std::wstring(date.data()) + L"  " + time;
 }
 
 std::wstring FormatAttributes(const DWORD attr) noexcept
@@ -428,8 +451,9 @@ void DisplayError(const std::wstring& error)
 std::wstring TranslateError(const HRESULT hr)
 {
     SmartPointer lpMsgBuf(LocalFree, static_cast<LPVOID>(nullptr));
-    if (FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM, nullptr, hr,
-        MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), reinterpret_cast<LPWSTR>(&lpMsgBuf), 0, nullptr) == 0)
+    if (FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
+        nullptr, hr, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
+        reinterpret_cast<LPWSTR>(&lpMsgBuf), 0, nullptr) == 0)
     {
         return std::format(L"Windows error {:#08x}", static_cast<DWORD>(hr));
 
@@ -734,4 +758,25 @@ std::wstring GetAcceleratorString(const UINT commandID)
     // Look up the requested command ID in the cache
     const auto cacheEntry = std::ranges::lower_bound(cache, commandID, {}, &std::pair<UINT, std::wstring>::first);
     return (cacheEntry != cache.end() && cacheEntry->first == commandID) ? cacheEntry->second : wds::strEmpty;
+}
+
+// Return the deleted text when handled, or nullopt when the message does not remove a history entry.
+std::optional<std::wstring> RemoveSelectedHistoryEntry(const MSG* pMsg, CComboBox& comboBox,
+    std::vector<std::wstring>& history)
+{
+    if (pMsg == nullptr || pMsg->message != WM_KEYDOWN || pMsg->wParam != VK_DELETE ||
+        (pMsg->hwnd != comboBox.m_hWnd && ::GetParent(pMsg->hwnd) != comboBox.m_hWnd) ||
+        !comboBox.GetDroppedState()) return std::nullopt;
+
+    const int selection = comboBox.GetCurSel();
+    if (selection == CB_ERR) return std::nullopt;
+
+    const std::wstring removed = comboBox.GetItemText(selection);
+    const auto entry = std::ranges::find(history, removed);
+    if (entry == history.end() || comboBox.DeleteString(selection) == CB_ERR) return std::nullopt;
+
+    history.erase(entry);
+    const int count = comboBox.GetCount();
+    comboBox.SetCurSel(count > 0 ? std::min(selection, count - 1) : -1);
+    return removed;
 }

@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #pragma once
 
@@ -58,7 +47,9 @@ enum PERMSLEVEL : std::uint8_t
 class CItemPerm final : public CTreeListItem
 {
 public:
-    CItemPerm(std::shared_ptr<CItem> item, std::wstring account, ACCESS_MASK mask, bool deny, BYTE aceFlags, bool inheritanceDisabled);
+    struct Snapshot { std::wstring path; DWORD attributes; };
+    CItemPerm(std::shared_ptr<const Snapshot> snapshot, std::wstring account, ACCESS_MASK mask,
+        bool deny, BYTE aceFlags, bool inheritanceDisabled);
     ~CItemPerm() override = default;
 
     // CTreeListItem required overrides
@@ -66,11 +57,11 @@ public:
     int CompareSibling(const CTreeListItem* other, int subitem) const override;
     CTreeListItem* GetTreeListChild(int) const override { return nullptr; }
     int GetTreeListChildCount() const override { return 0; }
-    CItem* GetLinkedItem() noexcept override { return m_item.get(); }
+    CItem* GetLinkedItem() noexcept override;
     HICON GetIcon() override;
     COLORREF GetItemTextColor() const override;
 
-    std::wstring GetPath() const { return m_item->GetPath(); }
+    const std::wstring& GetPath() const { return m_snapshot->path; }
     const std::wstring& GetAccount() const { return m_account; }
     ACCESS_MASK GetAccessMask() const { return m_mask; }
     bool IsDeny() const { return m_deny; }
@@ -94,7 +85,7 @@ public:
 private:
     static std::atomic<int> m_ruleVersion;
 
-    std::shared_ptr<CItem> m_item;
+    std::shared_ptr<const Snapshot> m_snapshot;
     std::wstring m_account;
     ACCESS_MASK m_mask;
     bool m_isContainer;

@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #include "pch.h"
 #include "FileTreeControl.h"
@@ -98,7 +87,19 @@ void CFileTreeControl::SelectFirstItemByType(const ITEMTYPE itemType)
     }
 }
 
-void CFileTreeControl::OnHScroll(const UINT nSBCode, const UINT nPos, CWnd* pScrollBar)
+void CFileTreeControl::OnFontSizeChanged(const int oldPercent, const int newPercent)
+{
+    CTreeListControl::OnFontSizeChanged(oldPercent, newPercent);
+    if (!IsWindow(m_toolTip.Handle())) return;
+
+    ClearPortionToolTip();
+
+    // The tooltip is a popup window, so ApplyAppFont's child enumeration misses it.
+    m_toolTip.SetFont(GetAppFont(m_toolTip.Handle()));
+    m_toolTip.SetMaxTipWidth(ScaleForDpi(400));
+}
+
+void CFileTreeControl::OnHScroll(const UINT nSBCode, const UINT nPos, WindowRef pScrollBar)
 {
     ClearPortionToolTip();
     CTreeListControl::OnHScroll(nSBCode, nPos, pScrollBar);
@@ -132,7 +133,7 @@ void CFileTreeControl::OnLButtonDown(const UINT nFlags, const CPoint point)
 
     // Hit test
     const int i = HitTest(point);
-    if (i == -1) return;
+    if (i == -1 || !CWinDirStatModel::Get()->IsScanSettled()) return;
 
     // Check if item is a hardlink or hardlinks file reference
     const auto* item = static_cast<const CItem*>(GetItem(i));
@@ -199,13 +200,13 @@ void CFileTreeControl::OnTtnGetDispInfo(NMHDR* pNMHDR, LRESULT* pResult)
     *pResult = 0;
 }
 
-void CFileTreeControl::OnVScroll(const UINT nSBCode, const UINT nPos, CWnd* pScrollBar)
+void CFileTreeControl::OnVScroll(const UINT nSBCode, const UINT nPos, WindowRef pScrollBar)
 {
     ClearPortionToolTip();
     CTreeListControl::OnVScroll(nSBCode, nPos, pScrollBar);
 }
 
-bool CFileTreeControl::OnSetCursor(CWnd* pWnd, const UINT nHitTest, const UINT message)
+bool CFileTreeControl::OnSetCursor(WindowRef pWnd, const UINT nHitTest, const UINT message)
 {
     auto defaultReturn = [&] { return CTreeListControl::OnSetCursor(pWnd, nHitTest, message); };
     if (nHitTest != HTCLIENT) return defaultReturn();

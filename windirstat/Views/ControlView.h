@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #pragma once
 
@@ -47,7 +36,7 @@ protected:
     int OnCreate(LPCREATESTRUCT lpCreateStruct);
     void OnSize(UINT nType, int cx, int cy);
     bool OnEraseBkgnd(CDC*) { return true; }
-    void OnSetFocus(CWnd* pOldWnd);
+    void OnSetFocus(WindowRef pOldWnd);
     void OnLvnItemChanged(NMHDR* pNMHDR, LRESULT* pResult);
     void OnUpdatePopupToggle(CCmdUI* pCmdUI);
     void OnPopupToggle();
@@ -71,8 +60,6 @@ inline std::span<const RouteEntry> CControlView::Routes()
 template<typename Control, DWORD AdditionalStyle = 0>
 class CControlViewT : public CControlView
 {
-    static_assert(std::derived_from<Control, CTreeListControl>);
-
 public:
     Control& GetControl() final { return m_control; }
     const Control& GetControl() const final { return m_control; }

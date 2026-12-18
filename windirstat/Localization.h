@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #pragma once
 
@@ -26,9 +15,10 @@ struct string_hash {
 
 class Localization final
 {
+    static bool m_rightToLeft;
     static bool CrackStrings(const std::wstring& sFileData, const std::wstring& sPrefix = {});
     static void SearchReplace(std::wstring& input, const std::wstring_view& search, const std::wstring_view& replace);
-    static void UpdateWindowText(CWnd& wnd);
+    static void UpdateWindowText(WindowRef wnd);
 
 public:
     static std::unordered_map<std::wstring, std::wstring, string_hash, std::equal_to<>> m_map;
@@ -66,9 +56,10 @@ public:
         }
     }
 
-    static void UpdateMenu(CMenu& menu);
+    static bool IsRightToLeft() noexcept { return m_rightToLeft; }
+    static void UpdateMenu(MenuRef menu);
     static void UpdateTabControl(CTabControl& tab);
-    static void UpdateDialogs(CWnd& wnd);
+    static void UpdateDialogs(WindowRef wnd);
     static bool LoadExternalLanguage(LCTYPE lcttype, LCID lcid);
     static bool LoadFile(const std::wstring& file);
     static bool LoadResource(LANGID language);

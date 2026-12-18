@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #include "pch.h"
 #include "FileWatcherControl.h"
@@ -79,13 +68,13 @@ void CFileWatcherControl::WatchDirectory(const std::wstring& path, const std::st
 
     const SmartPointer hEvent(CloseHandle, CreateEvent(nullptr, true, false, nullptr));
     const SmartPointer hStopEvent(CloseHandle, CreateEvent(nullptr, true, false, nullptr));
+    if (hEvent == nullptr || hStopEvent == nullptr) return;
     OVERLAPPED overlapped{ .hEvent = hEvent };
     std::vector<BYTE> buffer(64ul * 1024ul);
 
-    std::stop_callback stopCallback(stopToken, [handle = hDir.Get(), stop = hStopEvent.Get()]
+    std::stop_callback stopCallback(stopToken, [stop = hStopEvent.Get()]
     {
         SetEvent(stop);
-        CancelIoEx(handle, nullptr);
     });
 
     const std::array<HANDLE, 2> waitHandles = { hEvent, hStopEvent };
@@ -99,10 +88,17 @@ void CFileWatcherControl::WatchDirectory(const std::wstring& path, const std::st
             if (GetLastError() != ERROR_IO_PENDING) break;
         }
 
-        if (WaitForMultipleObjects(static_cast<DWORD>(waitHandles.size()), waitHandles.data(), false, INFINITE) != WAIT_OBJECT_0) break;
-        if (stopToken.stop_requested()) break;
-
+        const DWORD waitResult = WaitForMultipleObjects(
+            static_cast<DWORD>(waitHandles.size()), waitHandles.data(), false, INFINITE);
         DWORD bytesReturned = 0;
+        if (waitResult != WAIT_OBJECT_0 || stopToken.stop_requested())
+        {
+            // Complete cancellation before releasing the request storage.
+            CancelIoEx(hDir, &overlapped);
+            GetOverlappedResult(hDir, &overlapped, &bytesReturned, true);
+            break;
+        }
+
         if (GetOverlappedResult(hDir, &overlapped, &bytesReturned, false) == 0)
         {
             if (GetLastError() == ERROR_OPERATION_ABORTED) break;
@@ -165,7 +161,7 @@ bool CFileWatcherControl::SetQuickFilter(const std::wstring& pattern)
         if (!pattern.empty()) filter.emplace(pattern, std::regex::icase | std::regex::optimize);
         for (const auto& item : m_history)
         {
-            if (!filter || std::regex_search(item->GetLinkedItem()->GetPath(), *filter)) items.push_back(item.get());
+            if (!filter || std::regex_search(item->GetPath(), *filter)) items.push_back(item.get());
         }
     }
     catch (const std::regex_error&)
@@ -214,7 +210,7 @@ LRESULT CFileWatcherControl::OnWatcherChange(WPARAM, LPARAM)
         m_history.emplace_back(item);
         try
         {
-            if (m_quickFilter && !std::regex_search(item->GetLinkedItem()->GetPath(), *m_quickFilter)) continue;
+            if (m_quickFilter && !std::regex_search(item->GetPath(), *m_quickFilter)) continue;
         }
         catch (const std::regex_error&)
         {
@@ -240,6 +236,14 @@ LRESULT CFileWatcherControl::OnWatcherChange(WPARAM, LPARAM)
     return 0;
 }
 
+CItem* CWatcherItem::GetLinkedItem()
+{
+    // Materialize an action target only for rows used by selection or shell commands.
+    if (m_item == nullptr)
+        m_item.reset(CItem::Create(IT_FILE, m_path, m_timestamp, m_fileSize, m_fileSize, 0, m_attributes, 0, 0));
+    return m_item.get();
+}
+
 HICON CWatcherItem::GetIcon()
 {
     auto* viewState = GetViewState();
@@ -251,6 +255,6 @@ HICON CWatcherItem::GetIcon()
 
     // Fetch all icons
     CDirStatApp::Get()->GetIconHandler()->DoAsyncShellInfoLookup(std::make_tuple(this,
-        viewState->control, m_item->GetPath(), m_item->GetAttributes(), &viewState->icon, nullptr));
+        viewState->control, m_path, m_attributes, &viewState->icon, nullptr));
     return nullptr;
 }

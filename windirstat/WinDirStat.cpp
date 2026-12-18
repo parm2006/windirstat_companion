@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #include "pch.h"
 #include "SelectDrivesDlg.h"
@@ -47,7 +36,11 @@ CDirStatApp::CDirStatApp()
     m_altEncryptionColor = GetAlternativeColor(RGB(0x00, 0x80, 0x00), L"AltEncryptionColor");
 }
 
-CDirStatApp::~CDirStatApp() = default;
+CDirStatApp::~CDirStatApp()
+{
+    if (m_mainFrame != nullptr) m_mainFrame->DestroyWindow();
+    m_mainFrame.reset();
+}
 
 CIconHandler* CDirStatApp::GetIconHandler()
 {
@@ -166,7 +159,7 @@ bool CDirStatApp::InPortableMode()
     return GetFileAttributes(GetAppFileName(L"ini").c_str()) != INVALID_FILE_ATTRIBUTES;
 }
 
-bool CDirStatApp::SetPortableMode(const bool enable, const bool onlyOpen)
+DWORD CDirStatApp::SetPortableMode(const bool enable, const bool onlyOpen)
 {
     const std::wstring ini = GetAppFileName(L"ini");
     if (enable)
@@ -179,24 +172,28 @@ bool CDirStatApp::SetPortableMode(const bool enable, const bool onlyOpen)
         {
             // Open successful, set up settings to store to file
             PersistedSetting::UseIniStorage(ini);
-            return true;
+            return ERROR_SUCCESS;
         }
+
+        const DWORD error = GetLastError();
 
         // Fall back to registry mode for any failures
         PersistedSetting::UseRegistryStorage();
-        return false;
+        return error;
     }
 
     // Attempt to remove file succeeded
     if (DeleteFile(ini.c_str()) != 0 || GetLastError() == ERROR_FILE_NOT_FOUND)
     {
         PersistedSetting::UseRegistryStorage();
-        return true;
+        return ERROR_SUCCESS;
     }
+
+    const DWORD error = GetLastError();
 
     // Deletion failed  - go back to ini mode
     PersistedSetting::UseIniStorage(ini);
-    return false;
+    return error;
 }
 
 class CWinDirStatCommandLineInfo final
@@ -404,10 +401,12 @@ bool CDirStatApp::InitInstance()
 
     m_model = std::make_unique<CWinDirStatModel>();
 
-    m_pMainWnd = new CMainFrame;
-    if (!static_cast<CMainFrame*>(m_pMainWnd)->CreateFromResource(IDR_MAINFRAME))
+    m_mainFrame = std::make_unique<CMainFrame>();
+    m_pMainWnd = m_mainFrame.get();
+    if (!m_mainFrame->CreateFromResource(IDR_MAINFRAME))
     {
         m_pMainWnd = nullptr;
+        m_mainFrame.reset();
         return false;
     }
 

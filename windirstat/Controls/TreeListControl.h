@@ -1,19 +1,8 @@
-﻿// WinDirStat - Directory Statistics
+﻿// WinDirStat - Windows Directory Statistics
 // Copyright © WinDirStat Team
 //
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 2 of the License, or
-// at your option any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
-//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Distributed WITHOUT ANY WARRANTY; see LICENSE.md for details.
 
 #pragma once
 
@@ -41,10 +30,10 @@ struct VIEWSTATE final
     CSmallRect rcTitle{}; // Coordinates of the label, relative to the upper left corner of the item.
     CTreeListControl* control = nullptr;
     HICON icon = nullptr;  // -1 as long as not needed, >= 0: valid index in IconHandler.
-    unsigned char indent = 0; // 0 for the root item, 1 for its children, and so on.
+    int indent = 0; // 0 for the root item, 1 for its children, and so on.
     bool isExpanded = false; // Whether item is expanded.
 
-    VIEWSTATE(const unsigned char iIndent, CTreeListControl* ctrl)
+    VIEWSTATE(const int iIndent, CTreeListControl* ctrl)
         : control(ctrl), indent(iIndent) {}
 };
 
@@ -76,7 +65,7 @@ public:
     void SetExpanded(bool expanded = true) const;
     bool IsVisible() const override;
     void SetVisible(CTreeListControl * control, bool visible = true);
-    unsigned char GetIndent() const;
+    int GetIndent() const;
     CRect GetPlusMinusRect() const;
     void SetPlusMinusRect(const CRect& rc) const;
     CRect GetTitleRect() const;
@@ -160,6 +149,7 @@ protected:
 
 private:
     friend class CTreeListItem;
+    friend class CItem;
     void ClearViewStates();
     inline static std::shared_mutex s_viewStateMutex;
     inline static std::unordered_map<const CTreeListItem*, VIEWSTATE> s_viewStates;
@@ -171,7 +161,7 @@ protected:
     void OnLButtonDown(UINT nFlags, CPoint point);
     void OnLButtonDblClk(UINT nFlags, CPoint point);
     void OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags);
-    void OnSetFocus(CWnd* pOldWnd);
+    void OnSetFocus(WindowRef pOldWnd);
     bool OnHeaderEndDrag(UINT, NMHDR* pNMHDR, LRESULT* pResult) const;
     LRESULT OnSelectionChanged(WPARAM wParam, LPARAM lParam) override;
 };
