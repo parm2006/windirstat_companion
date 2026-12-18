@@ -339,13 +339,14 @@
 #define ID_WDS_CONTROL                  32968
 #define ID_CLEANUP_EXPLAIN_AI           32969
 #define ID_CLEANUP_AUDIT_AI             32970
+#define ID_VIEW_AI_PANEL                32971
 
 // Next default values for new objects
 //
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        119
-#define _APS_NEXT_COMMAND_VALUE         32971
+#define _APS_NEXT_COMMAND_VALUE         32972
 #define _APS_NEXT_CONTROL_VALUE         1176
 #define _APS_NEXT_SYMED_VALUE           119
 #endif

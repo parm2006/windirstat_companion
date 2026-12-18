@@ -106,6 +106,54 @@ public sealed class LaunchContextLoaderTests
         Assert.True(options.ItemMetadata.IsDirectory);
     }
 
+    [Fact]
+    public void LoadLaunchOptions_parses_sidepanel_scansync_and_selectsync_modes()
+    {
+        LaunchOptions sidePanel = new LaunchContextLoader().LoadLaunchOptions(
+            ["DiskAssistant.exe", "--sidepanel", "--owner-hwnd", "98765"]);
+        Assert.Equal(LaunchMode.SidePanel, sidePanel.Mode);
+        Assert.Equal(98765, sidePanel.OwnerHwnd);
+        Assert.False(sidePanel.FocusWindow);
+
+        string auditPath = Path.Combine(Path.GetTempPath(), $"WDA{Guid.NewGuid():N}.tmp");
+        string selectFile = Path.GetTempFileName();
+        string selectContextPath = WriteContext(selectFile);
+        try
+        {
+            var auditContext = new WinDirStatAuditContext
+            {
+                SchemaVersion = 1,
+                RootPath = @"C:\",
+                RootName = "C:",
+                TotalPhysicalSize = 5000,
+                TopItems = []
+            };
+            File.WriteAllText(
+                auditPath,
+                JsonSerializer.Serialize(auditContext, new JsonSerializerOptions(JsonSerializerDefaults.Web)));
+
+            LaunchOptions scanSync = new LaunchContextLoader().LoadLaunchOptions(
+                ["DiskAssistant.exe", "--scan-sync", auditPath, "--owner-hwnd", "98765"]);
+            Assert.Equal(LaunchMode.ScanSync, scanSync.Mode);
+            Assert.NotNull(scanSync.AuditContext);
+            Assert.False(scanSync.FocusWindow);
+            Assert.False(File.Exists(auditPath));
+
+            LaunchOptions selectSync = new LaunchContextLoader().LoadLaunchOptions(
+                ["DiskAssistant.exe", "--select-sync", selectContextPath]);
+            Assert.Equal(LaunchMode.SelectSync, selectSync.Mode);
+            Assert.NotNull(selectSync.ItemMetadata);
+            Assert.False(selectSync.FocusWindow);
+            Assert.False(File.Exists(selectContextPath));
+        }
+        finally
+        {
+            if (File.Exists(auditPath)) File.Delete(auditPath);
+            if (File.Exists(selectFile)) File.Delete(selectFile);
+            if (File.Exists(selectContextPath)) File.Delete(selectContextPath);
+        }
+    }
+
     private static string WriteContext(string selectedPath)
     {
         string contextPath = Path.Combine(

@@ -529,6 +529,7 @@ void CMainFrame::InitialShowWindow()
 
     m_placementRestored = true;
     SetTimer(ID_WDS_CONTROL, 25);
+    CWinDirStatModel::Get()->LaunchCompanionSidePanel(false);
 }
 
 void CMainFrame::InvokeInMessageThread(std::function<void()> callback) const
@@ -863,6 +864,7 @@ void CMainFrame::OnTimer(const UINT_PTR nIDEvent)
     {
         // Update memory usage
         UpdatePaneText();
+        CWinDirStatModel::Get()->SyncCompanionLiveState();
     }
 
     // UI updates that do need to be processed frequently

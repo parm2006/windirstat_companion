@@ -7,7 +7,10 @@ namespace DiskAssistant.Services;
 public enum LaunchMode
 {
     SingleItem,
-    DriveAudit
+    DriveAudit,
+    SidePanel,
+    ScanSync,
+    SelectSync
 }
 
 public sealed record LaunchOptions(
@@ -17,7 +20,8 @@ public sealed record LaunchOptions(
     int? CursorPhysicalX,
     int? CursorPhysicalY,
     long? OwnerHwnd = null,
-    bool IsStandaloneGeneralMode = false);
+    bool IsStandaloneGeneralMode = false,
+    bool FocusWindow = true);
 
 public sealed class LaunchContextLoader
 {
@@ -46,19 +50,36 @@ public sealed class LaunchContextLoader
                 null,
                 null,
                 null,
-                IsStandaloneGeneralMode: true);
+                IsStandaloneGeneralMode: true,
+                FocusWindow: true);
         }
 
         string? contextFile = null;
         string? auditFile = null;
+        string? scanSyncFile = null;
+        string? selectSyncFile = null;
         string? positionalPath = null;
         int? cursorX = null;
         int? cursorY = null;
         long? ownerHwnd = null;
+        bool isSidePanel = false;
+        bool explicitFocus = false;
 
         for (int i = 1; i < arguments.Count; i++)
         {
             string arg = arguments[i];
+
+            if (string.Equals(arg, "--sidepanel", StringComparison.OrdinalIgnoreCase))
+            {
+                isSidePanel = true;
+                continue;
+            }
+
+            if (string.Equals(arg, "--focus", StringComparison.OrdinalIgnoreCase))
+            {
+                explicitFocus = true;
+                continue;
+            }
 
             if (string.Equals(arg, "--context", StringComparison.OrdinalIgnoreCase))
             {
@@ -81,6 +102,30 @@ public sealed class LaunchContextLoader
                 }
 
                 auditFile = arguments[++i];
+                continue;
+            }
+
+            if (string.Equals(arg, "--scan-sync", StringComparison.OrdinalIgnoreCase))
+            {
+                if (i + 1 >= arguments.Count || string.IsNullOrWhiteSpace(arguments[i + 1]))
+                {
+                    throw new InvalidDataException(
+                        "The --scan-sync option requires an audit-file path.");
+                }
+
+                scanSyncFile = arguments[++i];
+                continue;
+            }
+
+            if (string.Equals(arg, "--select-sync", StringComparison.OrdinalIgnoreCase))
+            {
+                if (i + 1 >= arguments.Count || string.IsNullOrWhiteSpace(arguments[i + 1]))
+                {
+                    throw new InvalidDataException(
+                        "The --select-sync option requires a context-file path.");
+                }
+
+                selectSyncFile = arguments[++i];
                 continue;
             }
 
@@ -112,6 +157,37 @@ public sealed class LaunchContextLoader
             positionalPath ??= arg;
         }
 
+        if (!string.IsNullOrWhiteSpace(scanSyncFile))
+        {
+            WinDirStatAuditContext scanContext = AuditContextReader.ReadAndDelete(scanSyncFile);
+            return new LaunchOptions(
+                LaunchMode.ScanSync,
+                null,
+                scanContext,
+                cursorX,
+                cursorY,
+                ownerHwnd,
+                FocusWindow: false);
+        }
+
+        if (!string.IsNullOrWhiteSpace(selectSyncFile))
+        {
+            WinDirStatSelectionContext selectContext = SelectionContextReader.ReadAndDelete(selectSyncFile);
+            FileSystemItemMetadata metadata = metadataCollector.Collect(selectContext.FullPath) with
+            {
+                WinDirStatContext = selectContext
+            };
+
+            return new LaunchOptions(
+                LaunchMode.SelectSync,
+                metadata,
+                null,
+                cursorX,
+                cursorY,
+                ownerHwnd,
+                FocusWindow: false);
+        }
+
         if (!string.IsNullOrWhiteSpace(auditFile))
         {
             WinDirStatAuditContext auditContext = AuditContextReader.ReadAndDelete(auditFile);
@@ -121,7 +197,8 @@ public sealed class LaunchContextLoader
                 auditContext,
                 cursorX,
                 cursorY,
-                ownerHwnd);
+                ownerHwnd,
+                FocusWindow: true);
         }
 
         if (!string.IsNullOrWhiteSpace(contextFile))
@@ -138,20 +215,24 @@ public sealed class LaunchContextLoader
                 null,
                 cursorX,
                 cursorY,
-                ownerHwnd);
+                ownerHwnd,
+                FocusWindow: true);
         }
 
-        if (string.IsNullOrWhiteSpace(positionalPath))
+        if (isSidePanel || string.IsNullOrWhiteSpace(positionalPath))
         {
-            string systemRoot = Path.GetPathRoot(Environment.SystemDirectory) ?? @"C:\";
+            string targetPath = !string.IsNullOrWhiteSpace(positionalPath)
+                ? positionalPath
+                : (Path.GetPathRoot(Environment.SystemDirectory) ?? @"C:\");
             return new LaunchOptions(
-                LaunchMode.SingleItem,
-                metadataCollector.Collect(systemRoot),
+                isSidePanel ? LaunchMode.SidePanel : LaunchMode.SingleItem,
+                metadataCollector.Collect(targetPath),
                 null,
                 cursorX,
                 cursorY,
                 ownerHwnd,
-                IsStandaloneGeneralMode: true);
+                IsStandaloneGeneralMode: true,
+                FocusWindow: !isSidePanel || explicitFocus);
         }
 
         return new LaunchOptions(
@@ -160,7 +241,8 @@ public sealed class LaunchContextLoader
             null,
             cursorX,
             cursorY,
-            ownerHwnd);
+            ownerHwnd,
+            FocusWindow: true);
     }
 
     private static bool TryParseCursor(string value, out int x, out int y)

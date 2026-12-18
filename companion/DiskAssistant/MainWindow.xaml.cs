@@ -35,6 +35,7 @@ public partial class MainWindow : Window
     private SafeActionDescriptor currentSafeAction = new(SafeActionKind.None, string.Empty, string.Empty);
     private ProposedFileAction? pendingProposedAction;
     private DriveAuditReport? driveAuditReport;
+    private DriveAuditReport? liveScanReport;
     private readonly List<AuditSelectableEntry> auditCleanEntries = [];
 
     private readonly AppSettingsStore settingsStore = new();
@@ -114,16 +115,29 @@ public partial class MainWindow : Window
         try
         {
             LaunchOptions incoming = new LaunchContextLoader().LoadLaunchOptions(arguments);
+
+            if (incoming.OwnerHwnd is long incomingOwner && incomingOwner > 0)
+            {
+                lastOwnerHwnd = new IntPtr(incomingOwner);
+            }
+
+            if (incoming.Mode == LaunchMode.ScanSync && incoming.AuditContext is not null)
+            {
+                ApplySilentScanSync(incoming.AuditContext);
+                return;
+            }
+
+            if (incoming.Mode == LaunchMode.SelectSync && incoming.ItemMetadata is not null)
+            {
+                ApplySilentSelectSync(incoming.ItemMetadata);
+                return;
+            }
+
             launchOptions = incoming;
 
             if (WindowState == WindowState.Minimized)
             {
                 WindowState = WindowState.Normal;
-            }
-
-            if (incoming.OwnerHwnd is long incomingOwner && incomingOwner > 0)
-            {
-                lastOwnerHwnd = new IntPtr(incomingOwner);
             }
 
             if (lastOwnerHwnd != IntPtr.Zero && DockButton.IsChecked == true)
@@ -136,7 +150,17 @@ public partial class MainWindow : Window
             }
 
             Show();
-            Activate();
+            if (incoming.FocusWindow)
+            {
+                Activate();
+            }
+
+            // If --sidepanel was triggered when already alive, just show/focus without wiping active chat.
+            if (incoming.Mode == LaunchMode.SidePanel && conversationSession is not null)
+            {
+                CloseAuxiliaryViews();
+                return;
+            }
 
             CancelOngoingAnalysis();
             CancelOngoingChat();
@@ -150,7 +174,7 @@ public partial class MainWindow : Window
                 return;
             }
 
-            if (incoming.IsStandaloneGeneralMode)
+            if (incoming.IsStandaloneGeneralMode || incoming.Mode == LaunchMode.SidePanel)
             {
                 await InitializeStandaloneAgentAsync();
                 return;
@@ -163,6 +187,69 @@ public partial class MainWindow : Window
             ShowActionFeedback($"Could not inspect selection: {exception.Message}");
         }
     }
+
+    private void ApplySilentScanSync(WinDirStatAuditContext context)
+    {
+        liveScanReport = DriveAuditAnalyzer.Analyze(context);
+        if (lastOwnerHwnd != IntPtr.Zero && DockButton.IsChecked == true && dockController?.IsDocked != true)
+        {
+            EnsureDockedToOwner();
+        }
+
+        string rootLabel = string.IsNullOrWhiteSpace(context.RootName) ? context.RootPath : context.RootName;
+        string summary =
+            $"Scan synced: {rootLabel} · {FormatBytes((long)context.TotalPhysicalSize)} · " +
+            $"{FormatBytes((long)liveScanReport.EstimatedRecoverableBytes)} safe to clean";
+        WelcomeScanStatusText.Text = summary;
+        if (agentCoordinator?.IsRunning != true)
+        {
+            StatusText.Text = summary;
+        }
+    }
+
+    private void ApplySilentSelectSync(FileSystemItemMetadata metadata)
+    {
+        selectedMetadata = metadata;
+        knownPathMatch = KnownPathKnowledgeBase.TryMatch(metadata);
+        enrichedFacts = WindowsMetadataEnricher.TryCollect(metadata);
+
+        DisplayInitialMetadata(metadata, knownPathMatch, enrichedFacts);
+
+        FileExplanation syncExplanation = knownPathMatch is not null
+            ? KnownPathKnowledgeBase.BuildExplanation(knownPathMatch, metadata, enrichedFacts)
+            : BuildDeterministicSelectionFallback(metadata);
+
+        DisplayExplanation(syncExplanation);
+
+        if (agentCoordinator?.IsRunning != true)
+        {
+            BindSessionExplanation(metadata, syncExplanation);
+        }
+
+        UpdateQuickChipsState();
+    }
+
+    private static FileExplanation BuildDeterministicSelectionFallback(FileSystemItemMetadata metadata) =>
+        new(
+            string.IsNullOrWhiteSpace(metadata.Name) ? metadata.FullPath : metadata.Name,
+            metadata.IsDirectory ? "Selected folder in WinDirStat" : "Selected file in WinDirStat",
+            "medium",
+            "Windows / Installed software",
+            "User or application",
+            "Check contents before removing",
+            [],
+            "Live selection synced from WinDirStat. Ask the agent to inspect or explain.",
+            ExplanationResponseHelper.BuildVerifiedGuidance(
+                metadata,
+                new DeletionGuidance(
+                    DeletionLevel.NoDeletionRecommended,
+                    DeletionConclusion.InsufficientEvidence,
+                    DeletionTarget.None,
+                    "Verify contents before deleting.",
+                    "Ask the agent to inspect or clean safely.",
+                    [],
+                    [],
+                    [])));
 
     private void ApplyLaunchOptionsToUi(LaunchOptions options, bool isInitialLaunch)
     {
@@ -206,6 +293,7 @@ public partial class MainWindow : Window
         AuditView.Visibility = Visibility.Visible;
 
         driveAuditReport = DriveAuditAnalyzer.Analyze(context);
+        liveScanReport = driveAuditReport;
         ItemTitleText.Text = string.IsNullOrWhiteSpace(context.RootName) ? "Drive Audit" : $"Audit · {context.RootName}";
         ItemBadgeText.Text = $"{context.TopItems.Count} items";
         ItemBadgeBorder.Visibility = Visibility.Visible;
@@ -543,7 +631,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (launchOptions?.IsStandaloneGeneralMode == true)
+        if (launchOptions?.IsStandaloneGeneralMode == true || launchOptions?.Mode == LaunchMode.SidePanel)
         {
             await InitializeStandaloneAgentAsync();
             return;
@@ -650,7 +738,17 @@ public partial class MainWindow : Window
         DisplayExplanation(generalExplanation);
         BindSessionExplanation(selectedMetadata, generalExplanation);
         UpdateQuickChipsState();
-        StatusText.Text = "Agent ready · Ask anything or launch Ctrl+Space from WinDirStat";
+
+        if (currentSettings.IsCloudProvider && !currentSettings.CloudConsentGiven)
+        {
+            ConsentTitleText.Text = $"Send scrubbed metadata to {GetShortProviderName(currentSettings)}?";
+            ConsentBanner.Visibility = Visibility.Visible;
+            StatusText.Text = "Confirm cloud privacy banner or switch to Local Ollama";
+            DisableChat();
+            return;
+        }
+
+        StatusText.Text = "Agent ready · Ask anything or click items in WinDirStat";
         await InitializeProviderForFollowUpOrCloudAsync(runInitialLlmAnalysis: false);
     }
 
@@ -768,6 +866,9 @@ public partial class MainWindow : Window
                         if (!runInitialLlmAnalysis)
                         {
                             DisableChat();
+                            StatusText.Text = !readiness.IsServerReachable
+                                ? "Ollama not running · Open Settings to connect Ollama or use Cloud API"
+                                : $"Model '{currentSettings.Model}' missing · Open Settings to pick/pull model";
                             return;
                         }
 
@@ -1456,10 +1557,17 @@ public partial class MainWindow : Window
         PopulateSettingsUi(currentSettings);
         CloseAuxiliaryViews();
 
-        if (launchOptions?.Mode == LaunchMode.SingleItem && selectedMetadata is not null)
+        if (selectedMetadata is not null)
         {
             ConsentBanner.Visibility = Visibility.Collapsed;
-            await RunActiveAnalysisPipelineAsync();
+            if (launchOptions?.IsStandaloneGeneralMode == true || launchOptions?.Mode == LaunchMode.SidePanel)
+            {
+                await InitializeStandaloneAgentAsync();
+            }
+            else if (launchOptions?.Mode == LaunchMode.SingleItem)
+            {
+                await RunActiveAnalysisPipelineAsync();
+            }
         }
     }
 
@@ -1488,9 +1596,16 @@ public partial class MainWindow : Window
         CloseAuxiliaryViews();
         UpdateQuickChipsState();
 
-        if (launchOptions?.Mode == LaunchMode.SingleItem && selectedMetadata is not null)
+        if (selectedMetadata is not null)
         {
-            await RunActiveAnalysisPipelineAsync();
+            if (launchOptions?.IsStandaloneGeneralMode == true || launchOptions?.Mode == LaunchMode.SidePanel)
+            {
+                await InitializeStandaloneAgentAsync();
+            }
+            else if (launchOptions?.Mode == LaunchMode.SingleItem)
+            {
+                await RunActiveAnalysisPipelineAsync();
+            }
         }
     }
 
@@ -1715,7 +1830,8 @@ public partial class MainWindow : Window
         ConsentBanner.Visibility = Visibility.Collapsed;
         currentSettings = currentSettings with { CloudConsentGiven = true };
         settingsStore.Save(currentSettings);
-        await InitializeProviderForFollowUpOrCloudAsync(runInitialLlmAnalysis: true);
+        bool runExplain = launchOptions?.Mode == LaunchMode.SingleItem && launchOptions?.IsStandaloneGeneralMode != true;
+        await InitializeProviderForFollowUpOrCloudAsync(runInitialLlmAnalysis: runExplain);
     }
 
     private async void ConsentStayLocalButton_Click(object sender, RoutedEventArgs e)
@@ -1730,7 +1846,14 @@ public partial class MainWindow : Window
         settingsStore.Save(currentSettings);
         activeProviderSettings = null;
         UpdateProviderPill(currentSettings);
-        await RunActiveAnalysisPipelineAsync();
+        if (launchOptions?.IsStandaloneGeneralMode == true || launchOptions?.Mode == LaunchMode.SidePanel)
+        {
+            await InitializeStandaloneAgentAsync();
+        }
+        else
+        {
+            await RunActiveAnalysisPipelineAsync();
+        }
     }
 
     private void PinButton_Changed(object sender, RoutedEventArgs e)
@@ -1965,7 +2088,8 @@ public partial class MainWindow : Window
                 requestApprovalAsync: (req, ct) => ShowInlineApprovalCardAsync(AuditAgentThreadPanel, AuditScrollViewer, req, ct),
                 onEvent: evt => HandleAgentUiEvent(AuditAgentThreadPanel, AuditScrollViewer, toolCards, evt),
                 activeAuditReport: driveAuditReport,
-                cancellationToken: cts.Token);
+                cancellationToken: cts.Token,
+                providerSummary: GetProviderSummaryLabel(currentSettings));
 
             if (!isClosed && !cts.IsCancellationRequested)
             {
@@ -2137,8 +2261,9 @@ public partial class MainWindow : Window
                 restoreRedactedToolArguments: currentSettings.IsCloudProvider && currentSettings.RedactCloudMetadata,
                 requestApprovalAsync: (req, ct) => ShowInlineApprovalCardAsync(ChatHistoryPanel, ConversationScrollViewer, req, ct),
                 onEvent: evt => HandleAgentUiEvent(ChatHistoryPanel, ConversationScrollViewer, toolCards, evt),
-                activeAuditReport: null,
-                cancellationToken: cts.Token);
+                activeAuditReport: liveScanReport ?? driveAuditReport,
+                cancellationToken: cts.Token,
+                providerSummary: GetProviderSummaryLabel(currentSettings));
 
             if (isClosed || cts.IsCancellationRequested)
             {
@@ -2734,6 +2859,7 @@ public partial class MainWindow : Window
     {
         ChatInput.IsEnabled = false;
         SendButton.IsEnabled = false;
+        ChipDriveBloat.IsEnabled = false;
         ChipSafeDelete.IsEnabled = false;
         ChipFindDuplicates.IsEnabled = false;
         ChipCleanSafely.IsEnabled = false;
@@ -2748,11 +2874,17 @@ public partial class MainWindow : Window
             !isSetupRunning;
         ChatInput.IsEnabled = canChat;
         SendButton.IsEnabled = canChat;
+        ChipDriveBloat.IsEnabled = canChat;
         ChipSafeDelete.IsEnabled = canChat;
         ChipFindDuplicates.IsEnabled = canChat;
         ChipCleanSafely.IsEnabled = canChat;
         ChipComparePrev.IsEnabled = canChat;
     }
+
+    private static string GetProviderSummaryLabel(AppSettings settings) =>
+        settings.IsCloudProvider
+            ? $"Cloud API ({GetShortProviderName(settings)} · {settings.Model})"
+            : $"Local Ollama ({settings.Model})";
 
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {

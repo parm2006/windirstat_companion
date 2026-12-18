@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 
 $toolsDir = Join-Path $env:USERPROFILE '.dotnet\tools'

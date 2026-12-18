@@ -1270,7 +1270,7 @@ static std::wstring BuildAuditContextJson(const CItem* root)
         itemsJson);
 }
 
-static std::optional<std::filesystem::path> ResolveCompanionPath()
+static std::optional<std::filesystem::path> ResolveCompanionPath(const bool quiet = false)
 {
     const std::filesystem::path winDirStatPath = GetAppFileName();
     const std::filesystem::path companionPath =
@@ -1280,13 +1280,106 @@ static std::optional<std::filesystem::path> ResolveCompanionPath()
 
     if (!std::filesystem::exists(companionPath))
     {
-        DisplayError(
-            L"Disk Assistant was not found.\n\nExpected location:\n" +
-            companionPath.wstring());
+        if (!quiet)
+        {
+            DisplayError(
+                L"Disk Assistant was not found.\n\nExpected location:\n" +
+                companionPath.wstring());
+        }
         return std::nullopt;
     }
 
     return companionPath;
+}
+
+static std::wstring GetCompanionPipePath()
+{
+    wchar_t userBuf[256]{};
+    DWORD len = static_cast<DWORD>(std::size(userBuf));
+    std::wstring sanitized;
+    if (GetUserNameW(userBuf, &len) && len > 1)
+    {
+        for (DWORD i = 0; i < len - 1; i++)
+        {
+            const wchar_t ch = userBuf[i];
+            sanitized.push_back(IsCharAlphaNumericW(ch) ? ch : L'_');
+        }
+    }
+
+    if (sanitized.empty())
+    {
+        sanitized = L"default";
+    }
+
+    return L"\\\\.\\pipe\\WinDirStatCompanion_Ipc_v1_" + sanitized;
+}
+
+static bool TrySendCompanionPipeArgs(const std::vector<std::wstring>& args)
+{
+    if (args.empty())
+    {
+        return false;
+    }
+
+    std::wstring wideJson = L"[";
+    for (std::size_t i = 0; i < args.size(); i++)
+    {
+        if (i > 0)
+        {
+            wideJson.push_back(L',');
+        }
+        wideJson += EscapeJsonString(args[i]);
+    }
+    wideJson += L"]\n";
+
+    const int utf8Bytes = WideCharToMultiByte(
+        CP_UTF8,
+        0,
+        wideJson.data(),
+        static_cast<int>(wideJson.size()),
+        nullptr,
+        0,
+        nullptr,
+        nullptr);
+    if (utf8Bytes <= 0)
+    {
+        return false;
+    }
+
+    std::string payload(static_cast<std::size_t>(utf8Bytes), '\0');
+    WideCharToMultiByte(
+        CP_UTF8,
+        0,
+        wideJson.data(),
+        static_cast<int>(wideJson.size()),
+        payload.data(),
+        utf8Bytes,
+        nullptr,
+        nullptr);
+
+    const std::wstring pipePath = GetCompanionPipePath();
+    HANDLE pipeHandle = CreateFileW(
+        pipePath.c_str(),
+        GENERIC_WRITE,
+        0,
+        nullptr,
+        OPEN_EXISTING,
+        0,
+        nullptr);
+    if (pipeHandle == INVALID_HANDLE_VALUE)
+    {
+        return false;
+    }
+
+    DWORD written = 0;
+    const BOOL ok = WriteFile(
+        pipeHandle,
+        payload.data(),
+        static_cast<DWORD>(payload.size()),
+        &written,
+        nullptr);
+    CloseHandle(pipeHandle);
+    return ok != FALSE && written == payload.size();
 }
 
 static std::wstring BuildCompanionExtraArgs(HWND ownerHwnd)
@@ -1307,6 +1400,131 @@ static std::wstring BuildCompanionExtraArgs(HWND ownerHwnd)
     }
 
     return extra;
+}
+
+void CWinDirStatModel::LaunchCompanionSidePanel(const bool activateIfRunning)
+{
+    HWND ownerHwnd = GetMainWindowHandle();
+    const std::wstring hwndStr = ownerHwnd != nullptr
+        ? std::format(L"{}", reinterpret_cast<std::uintptr_t>(ownerHwnd))
+        : L"0";
+
+    std::vector<std::wstring> pipeArgs = { L"DiskAssistant.exe", L"--sidepanel" };
+    if (ownerHwnd != nullptr)
+    {
+        pipeArgs.push_back(L"--owner-hwnd");
+        pipeArgs.push_back(hwndStr);
+    }
+    if (activateIfRunning)
+    {
+        pipeArgs.push_back(L"--focus");
+    }
+
+    if (TrySendCompanionPipeArgs(pipeArgs))
+    {
+        return;
+    }
+
+    const std::optional<std::filesystem::path> companionPath =
+        ResolveCompanionPath(/*quiet=*/!activateIfRunning);
+    if (!companionPath)
+    {
+        return;
+    }
+
+    std::wstring arguments = L"--sidepanel";
+    if (ownerHwnd != nullptr)
+    {
+        arguments += L" --owner-hwnd " + hwndStr;
+    }
+    if (activateIfRunning)
+    {
+        arguments += L" --focus";
+    }
+
+    ShellExecuteWrapper(
+        companionPath->wstring(),
+        arguments,
+        L"open",
+        ownerHwnd);
+}
+
+void CWinDirStatModel::SyncCompanionLiveState()
+{
+    HWND ownerHwnd = GetMainWindowHandle();
+    const std::wstring hwndStr = ownerHwnd != nullptr
+        ? std::format(L"{}", reinterpret_cast<std::uintptr_t>(ownerHwnd))
+        : L"0";
+
+    // 1. Sync whole-scan summary once scan finishes (or changes)
+    CItem* root = GetRootItem();
+    const bool done = root != nullptr && IsRootDone();
+    if (!done)
+    {
+        m_lastCompanionScanDone = false;
+    }
+    else
+    {
+        const std::wstring rootKey = std::format(
+            L"{}|{}|{}",
+            root->GetPath(),
+            root->GetSizePhysical(),
+            root->GetFilesCount());
+
+        if (!m_lastCompanionScanDone || rootKey != m_lastCompanionRootKey)
+        {
+            if (const std::optional<std::filesystem::path> scanFile =
+                WriteTempUtf8JsonFile(BuildAuditContextJson(root)))
+            {
+                std::vector<std::wstring> args = { L"DiskAssistant.exe", L"--scan-sync", scanFile->wstring() };
+                if (ownerHwnd != nullptr)
+                {
+                    args.push_back(L"--owner-hwnd");
+                    args.push_back(hwndStr);
+                }
+
+                if (TrySendCompanionPipeArgs(args))
+                {
+                    m_lastCompanionScanDone = true;
+                    m_lastCompanionRootKey = rootKey;
+                }
+                else
+                {
+                    std::error_code ec;
+                    std::filesystem::remove(*scanFile, ec);
+                }
+            }
+        }
+    }
+
+    // 2. Silently sync current single selection without stealing focus
+    const auto& selected = GetAllSelected();
+    if (selected.size() == 1)
+    {
+        const CItem* item = selected.front();
+        const std::wstring& path = item->GetPath();
+        if (!path.empty() && path != m_lastCompanionSelectedPath)
+        {
+            if (const std::optional<std::filesystem::path> selectFile =
+                WriteSelectionContextFile(item))
+            {
+                if (TrySendCompanionPipeArgs({ L"DiskAssistant.exe", L"--select-sync", selectFile->wstring() }))
+                {
+                    m_lastCompanionSelectedPath = path;
+                }
+                else
+                {
+                    std::error_code ec;
+                    std::filesystem::remove(*selectFile, ec);
+                }
+            }
+        }
+    }
+}
+
+void CWinDirStatModel::OnViewShowAiPanel()
+{
+    LaunchCompanionSidePanel(/*activateIfRunning=*/true);
 }
 
 void CWinDirStatModel::OnExplainWithAI()
@@ -1344,6 +1562,27 @@ void CWinDirStatModel::OnExplainWithAI()
     }
 
     HWND ownerHwnd = GetMainWindowHandle();
+    POINT cursorPos{};
+    const bool hasCursor = GetCursorPos(&cursorPos) != FALSE;
+
+    std::vector<std::wstring> pipeArgs = { L"DiskAssistant.exe", L"--context", contextPath->wstring() };
+    if (hasCursor)
+    {
+        pipeArgs.push_back(L"--cursor");
+        pipeArgs.push_back(std::format(L"{},{}", cursorPos.x, cursorPos.y));
+    }
+    if (ownerHwnd != nullptr)
+    {
+        pipeArgs.push_back(L"--owner-hwnd");
+        pipeArgs.push_back(std::format(L"{}", reinterpret_cast<std::uintptr_t>(ownerHwnd)));
+    }
+
+    if (TrySendCompanionPipeArgs(pipeArgs))
+    {
+        m_lastCompanionSelectedPath = item->GetPath();
+        return;
+    }
+
     const std::wstring arguments = std::format(
         L"--context \"{}\"{}",
         contextPath->wstring(),
@@ -1390,6 +1629,26 @@ void CWinDirStatModel::OnAuditWithAI()
     }
 
     HWND ownerHwnd = GetMainWindowHandle();
+    POINT cursorPos{};
+    const bool hasCursor = GetCursorPos(&cursorPos) != FALSE;
+
+    std::vector<std::wstring> pipeArgs = { L"DiskAssistant.exe", L"--audit", auditPath->wstring() };
+    if (hasCursor)
+    {
+        pipeArgs.push_back(L"--cursor");
+        pipeArgs.push_back(std::format(L"{},{}", cursorPos.x, cursorPos.y));
+    }
+    if (ownerHwnd != nullptr)
+    {
+        pipeArgs.push_back(L"--owner-hwnd");
+        pipeArgs.push_back(std::format(L"{}", reinterpret_cast<std::uintptr_t>(ownerHwnd)));
+    }
+
+    if (TrySendCompanionPipeArgs(pipeArgs))
+    {
+        return;
+    }
+
     const std::wstring arguments = std::format(
         L"--audit \"{}\"{}",
         auditPath->wstring(),

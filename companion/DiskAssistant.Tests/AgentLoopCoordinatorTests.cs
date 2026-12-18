@@ -141,6 +141,52 @@ public sealed class AgentLoopCoordinatorTests : IDisposable
         Assert.DoesNotContain("<USER>", started.ToolCall.ArgumentsJson);
     }
 
+    [Fact]
+    public async Task RunAsync_includes_live_scan_context_provider_summary_and_cleanup_mission_in_system_prompt()
+    {
+        var provider = new ScriptedAgentProvider(
+        [
+            new AgentModelResponse("Ready to help clean up C:.", [])
+        ]);
+        var coordinator = CreateCoordinator(provider);
+
+        var auditContext = new WinDirStatAuditContext
+        {
+            SchemaVersion = 1,
+            RootPath = @"C:\",
+            RootName = "C:",
+            TotalPhysicalSize = 200_000_000_000,
+            TotalFiles = 1_000_000,
+            TotalFolders = 100_000,
+            TopItems =
+            [
+                new WinDirStatAuditItem
+                {
+                    FullPath = @"C:\Users\alexdev\AppData\Local\Temp",
+                    Name = "Temp",
+                    ItemType = WinDirStatItemType.Directory,
+                    PhysicalSize = 12_000_000_000
+                }
+            ]
+        };
+        DriveAuditReport liveReport = DriveAuditAnalyzer.Analyze(auditContext);
+
+        await coordinator.RunAsync(
+            "What is eating my C drive?",
+            autoRunEnabled: false,
+            restoreRedactedToolArguments: false,
+            requestApprovalAsync: (_, _) => Task.FromResult(false),
+            activeAuditReport: liveReport,
+            providerSummary: "Cloud API (Gemini · gemini-flash-latest)");
+
+        string systemPrompt = Assert.Single(provider.RecordedSystemPrompts);
+        Assert.Contains("Cloud API (Gemini · gemini-flash-latest)", systemPrompt);
+        Assert.Contains("PC cleanup", systemPrompt, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("file-explainer", systemPrompt, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains(@"C:\Users\alexdev\AppData\Local\Temp", systemPrompt);
+        Assert.Contains("200,000,000,000", systemPrompt);
+    }
+
     private AgentLoopCoordinator CreateCoordinator(ILlmProvider provider, MetadataRedactor? redactor = null)
     {
         var metadata = new FileSystemItemMetadata(
@@ -181,6 +227,7 @@ public sealed class AgentLoopCoordinatorTests : IDisposable
     {
         private int index;
         public List<IReadOnlyList<AgentTurnMessage>> RecordedCalls { get; } = [];
+        public List<string> RecordedSystemPrompts { get; } = [];
 
         public Task<FileExplanation> ExplainAsync(FileSystemItemMetadata metadata, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
@@ -195,6 +242,7 @@ public sealed class AgentLoopCoordinatorTests : IDisposable
             FileSystemItemMetadata? activeMetadata = null,
             CancellationToken cancellationToken = default)
         {
+            RecordedSystemPrompts.Add(systemPrompt);
             RecordedCalls.Add(messages.ToArray());
             AgentModelResponse next = responses[Math.Min(index, responses.Count - 1)];
             index++;

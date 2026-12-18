@@ -46,7 +46,8 @@ public sealed class AgentLoopCoordinator
         Func<AgentToolApprovalRequest, CancellationToken, Task<bool>> requestApprovalAsync,
         Action<AgentUiEvent>? onEvent = null,
         DriveAuditReport? activeAuditReport = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        string? providerSummary = null)
     {
         ArgumentNullException.ThrowIfNull(requestApprovalAsync);
 
@@ -59,7 +60,7 @@ public sealed class AgentLoopCoordinator
         try
         {
             ConversationRequest baseRequest = session.CreateRequest(userMessage);
-            string systemPrompt = BuildAgentSystemPrompt(baseRequest, activeAuditReport);
+            string systemPrompt = BuildAgentSystemPrompt(baseRequest, activeAuditReport, providerSummary);
             IReadOnlyList<AgentToolDefinition> tools = toolRegistry.GetToolDefinitions();
 
             var turnMessages = new List<AgentTurnMessage>();
@@ -242,33 +243,42 @@ public sealed class AgentLoopCoordinator
 
     private static string BuildAgentSystemPrompt(
         ConversationRequest request,
-        DriveAuditReport? activeAuditReport)
+        DriveAuditReport? activeAuditReport,
+        string? providerSummary)
     {
         FileSystemItemMetadata meta = request.Metadata;
         FileExplanation exp = request.InitialExplanation;
         DeletionGuidance dg = exp.DeletionGuidance;
 
         var sb = new StringBuilder();
-        sb.AppendLine("You are WinDirStat AI Companion, a capable Windows disk-management & general system agent.");
-        sb.AppendLine("You have tools to inspect directories, search files, compute disk breakdowns, find SHA-256 duplicates, inspect PE metadata, read non-secret text files, check drives/Recycle Bin/processes/installed apps, move/rename/zip files, move items to Recycle Bin, and run PowerShell commands.");
+        sb.AppendLine("You are WinDirStat AI Companion, an always-alive persistent Windows PC cleanup, storage diagnostic, and file-explainer agent docked beside WinDirStat.");
+        if (!string.IsNullOrWhiteSpace(providerSummary))
+        {
+            sb.AppendLine($"Active LLM backend: {providerSummary}.");
+        }
         sb.AppendLine();
-        sb.AppendLine("RULES:");
-        sb.AppendLine("1. Verify facts with tools before claiming file sizes, contents, or cleanup results.");
-        sb.AppendLine("2. Prefer reversible Recycle Bin actions (move_to_recycle_bin / clear_folder_contents) over permanent deletion unless the user explicitly asks for something else.");
-        sb.AppendLine("3. Never attempt to delete or alter OS-protected directories (Windows, Program Files, ProgramData\\Microsoft, drive roots, $Recycle.Bin, pagefile/hiberfil).");
-        sb.AppendLine("4. If a user denies an approval-gated tool, accept the decision gracefully and explain alternatives without retrying the exact same blocked action.");
-        sb.AppendLine("5. Keep answers concise, clear, and well-structured with markdown (headings, bullet lists, and code blocks when helpful).");
+        sb.AppendLine("PRIMARY MISSION:");
+        sb.AppendLine("- Explain any file, folder, cache, installer, or system artifact clearly in plain English: what created it, what uses it, and whether it is safe, risky, or critical.");
+        sb.AppendLine("- Help the user safely reclaim disk space and clean up their PC: identify bloat, caches, temp files, crash dumps, build artifacts, duplicate files, unused apps, and oversized folders.");
+        sb.AppendLine("- Use your inspection tools proactively to verify facts before advising, and use cleanup/file/PowerShell tools to execute what the user asks.");
         sb.AppendLine();
-        sb.AppendLine("CURRENT WINDIRSTAT CONTEXT:");
-        sb.AppendLine($"- Active Path: {meta.FullPath}");
+        sb.AppendLine("RULES & SAFETY:");
+        sb.AppendLine("1. Always inspect with read-only tools (`list_directory`, `disk_usage_breakdown`, `search_files`, `find_duplicates`, `inspect_file_info`, `get_system_storage`, `list_installed_apps`) before claiming sizes, contents, or safety.");
+        sb.AppendLine("2. Prefer reversible Recycle Bin actions (`move_to_recycle_bin` / `clear_folder_contents`) over permanent deletion unless the user explicitly asks otherwise.");
+        sb.AppendLine("3. Never attempt to delete or alter OS-protected directories (`C:\\Windows`, `Program Files`, `ProgramData\\Microsoft`, drive roots, `$Recycle.Bin`, `pagefile.sys`, `hiberfil.sys`). For Windows Component Store (`WinSxS`) or installed apps, recommend official tools (`DISM`, Windows Installed Apps, `cleanmgr`) or run them via `run_powershell` only with user approval.");
+        sb.AppendLine("4. If the user denies an approval-gated tool, accept it cleanly and suggest safer alternatives without retrying the denied action.");
+        sb.AppendLine("5. Keep responses concise, structured, and actionable (highlight exact paths, sizes, and concrete safe next steps).");
+        sb.AppendLine();
+        sb.AppendLine("LIVE WINDIRSTAT SELECTION CONTEXT:");
+        sb.AppendLine($"- Selected Path: {meta.FullPath}");
         sb.AppendLine($"- Type: {(meta.IsDirectory ? "Directory" : "File")} | CloudState: {meta.CloudState}");
         if (meta.WinDirStatContext is WinDirStatSelectionContext wds)
         {
-            sb.AppendLine($"- WinDirStat Physical Size: {wds.PhysicalSize:N0} bytes | Files: {wds.FileCount:N0} | Folders: {wds.FolderCount:N0}");
+            sb.AppendLine($"- WinDirStat Physical Size: {wds.PhysicalSize:N0} bytes | Logical: {wds.LogicalSize:N0} bytes | Files: {wds.FileCount:N0} | Folders: {wds.FolderCount:N0}");
             if (wds.LargestChildren.Count > 0)
             {
-                sb.AppendLine("- Top immediate children from WinDirStat:");
-                foreach (WinDirStatChildContext child in wds.LargestChildren.Take(8))
+                sb.AppendLine("- Top immediate children inside selection:");
+                foreach (WinDirStatChildContext child in wds.LargestChildren.Take(10))
                 {
                     sb.AppendLine($"  * {child.Name} ({child.ItemType}, {child.PhysicalSize:N0} bytes)");
                 }
@@ -288,17 +298,24 @@ public sealed class AgentLoopCoordinator
         if (activeAuditReport is not null)
         {
             sb.AppendLine();
-            sb.AppendLine("ACTIVE DRIVE AUDIT SUMMARY:");
-            sb.AppendLine($"- Root: {activeAuditReport.Context.RootPath} ({activeAuditReport.Context.TotalPhysicalSize:N0} bytes total)");
-            sb.AppendLine($"- Estimated recoverable: {activeAuditReport.EstimatedRecoverableBytes:N0} bytes across {activeAuditReport.SafeToClean.Count} safe-to-clean items.");
-            foreach (AuditClassifiedItem item in activeAuditReport.SafeToClean.Take(12))
+            sb.AppendLine("LIVE FULL-DRIVE SCAN CONTEXT (FROM WINDIRSTAT):");
+            sb.AppendLine($"- Scanned Root: {activeAuditReport.Context.RootPath} ({activeAuditReport.Context.TotalPhysicalSize:N0} bytes across {activeAuditReport.Context.TotalFiles:N0} files, {activeAuditReport.Context.TotalFolders:N0} folders)");
+            sb.AppendLine($"- Estimated Safe-to-Clean Recoverable: {activeAuditReport.EstimatedRecoverableBytes:N0} bytes ({activeAuditReport.SafeToClean.Count} matched items)");
+
+            void AppendBucket(string label, IReadOnlyList<AuditClassifiedItem> items, int take)
             {
-                sb.AppendLine($"  * [Safe] {item.Item.FullPath} ({item.Item.PhysicalSize:N0} bytes) — {item.Summary}");
+                if (items.Count == 0) return;
+                sb.AppendLine($"- {label} ({items.Count}):");
+                foreach (AuditClassifiedItem item in items.Take(take))
+                {
+                    sb.AppendLine($"  * {item.Item.FullPath} ({item.Item.PhysicalSize:N0} bytes) — {item.Summary}");
+                }
             }
-            foreach (AuditClassifiedItem item in activeAuditReport.NeedsReview.Take(8))
-            {
-                sb.AppendLine($"  * [Review] {item.Item.FullPath} ({item.Item.PhysicalSize:N0} bytes)");
-            }
+
+            AppendBucket("Safe to Clean / Rebuild", activeAuditReport.SafeToClean, 12);
+            AppendBucket("Use Official Tool / Uninstaller", activeAuditReport.OfficialTool, 6);
+            AppendBucket("Needs Review (Largest Unclassified)", activeAuditReport.NeedsReview, 8);
+            AppendBucket("Protected System Items", activeAuditReport.Protected, 5);
         }
 
         return sb.ToString().TrimEnd();

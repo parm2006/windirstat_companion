@@ -870,16 +870,23 @@
                                 Margin="0,0,0,8">
                             <StackPanel>
                                 <TextBlock x:Name="WelcomeSummaryText"
-                                           Text="Ask anything about the selected folder, find bloat or duplicates, clean safely to the Recycle Bin, or run PowerShell tasks."
+                                           Text="Always-alive WinDirStat PC cleanup &amp; file-explainer agent. Ask what any file/folder is, what's eating your drive, or tell me to clean up safely."
                                            FontSize="12"
                                            LineHeight="18"
                                            Foreground="#D4D4DC"
                                            TextWrapping="Wrap"/>
-                                <TextBlock Text="Read-only inspection runs automatically · File edits &amp; commands ask for approval unless Auto-run is enabled."
+                                <TextBlock x:Name="WelcomeScanStatusText"
+                                           Text="Waiting for WinDirStat scan..."
                                            FontSize="10.8"
-                                           Foreground="{StaticResource TextMuted}"
+                                           FontFamily="Cascadia Mono, Consolas, Courier New"
+                                           Foreground="#79B8FF"
                                            TextWrapping="Wrap"
                                            Margin="0,5,0,0"/>
+                                <TextBlock Text="Read-only inspection runs automatically · File edits &amp; commands ask for approval unless Auto-run is enabled."
+                                           FontSize="10.5"
+                                           Foreground="{StaticResource TextMuted}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,4,0,0"/>
                             </StackPanel>
                         </Border>
 
@@ -891,7 +898,8 @@
                 <!-- Quick-Prompt Chips + Multi-Line Agent Composer -->
                 <StackPanel Grid.Row="6" Margin="12,2,12,8">
                     <WrapPanel x:Name="QuickChipsPanel" Margin="0,0,0,4">
-                        <Button x:Name="ChipSafeDelete" Content="Safe to clean?" Style="{StaticResource ChipButtonStyle}" Click="QuickChip_Click" Tag="Is this safe to clean or delete? Inspect it and explain clearly."/>
+                        <Button x:Name="ChipDriveBloat" Content="What's eating my drive?" Style="{StaticResource ChipButtonStyle}" Click="QuickChip_Click" Tag="Look at the WinDirStat scan and explain what is taking up the most space on this drive and what is safe to clean up."/>
+                        <Button x:Name="ChipSafeDelete" Content="Explain &amp; safe to clean?" Style="{StaticResource ChipButtonStyle}" Click="QuickChip_Click" Tag="Explain what the currently selected item is and whether it is safe to clean or delete."/>
                         <Button x:Name="ChipBiggestFiles" Content="Biggest inside" Style="{StaticResource ChipButtonStyle}" Click="ChipBiggestFiles_Click"/>
                         <Button x:Name="ChipFindDuplicates" Content="Find duplicates" Style="{StaticResource ChipButtonStyle}" Click="QuickChip_Click" Tag="Find duplicate files inside the current focus path and show how much space can be reclaimed."/>
                         <Button x:Name="ChipCleanSafely" Content="Cleanup plan" Style="{StaticResource ChipButtonStyle}" Click="QuickChip_Click" Tag="Inspect the current focus path and propose a safe cleanup plan."/>
