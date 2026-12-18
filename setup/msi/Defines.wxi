@@ -18,14 +18,14 @@
     <?endif ?>
 
 	<!-- Product and Company information -->
-    <?define ProductName =              "WinDirStat"?>
+    <?define ProductName =              "WinDirStat AI"?>
     <?define ProductFolder =            "WinDirStat"?>
-    <?define Manufacturer =             "WinDirStat Team"?>
+    <?define Manufacturer =             "WinDirStat Team &amp; parm2006"?>
     <?define Contact =                  "team@windirstat.net"?>
-    <?define AboutLink =                "https://windirstat.net"?>
-    <?define HelpLink =                 "https://windirstat.net"?>
-    <?define UpdateLink =               "https://windirstat.net"?>
-    <?define ReadMeLink =               "https://windirstat.net"?>
+    <?define AboutLink =                "https://github.com/parm2006/windirstat_companion"?>
+    <?define HelpLink =                 "https://github.com/parm2006/windirstat_companion"?>
+    <?define UpdateLink =               "https://github.com/parm2006/windirstat_companion"?>
+    <?define ReadMeLink =               "https://github.com/parm2006/windirstat_companion"?>
     <?define IconFilePath =             "..\..\windirstat\res\WinDirStat.ico" ?>
 
     <?define ProductBinariesDir =       "..\..\build"?>
