@@ -27,7 +27,7 @@ public static class SafeFileActionExecutor
         new(@"\b(?:Format-Volume|Clear-Disk|Initialize-Disk|Remove-Partition|diskpart)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled),
         new(@"\bbcdedit\b[^\r\n]*\/delete", RegexOptions.IgnoreCase | RegexOptions.Compiled),
         new(@"\bcipher\s+\/w\s*:\s*[A-Za-z]:\\", RegexOptions.IgnoreCase | RegexOptions.Compiled),
-        new(@"\b(?:Remove-Item|ri|rm|rmdir|rd|del|erase)\b[^\r\n]*?(?:[""']?[A-Za-z]:\\(?:Windows|Program Files(?: \(x86\))?|System32|Users)?[""']?(?:\s|$|\\\*|\*))", RegexOptions.IgnoreCase | RegexOptions.Compiled),
+        new(@"\b(?:Remove-Item|ri|rm|rmdir|rd|del|erase)\b[^\r\n]*?[""']?[A-Za-z]:[\\/](?:(?:Windows|Program Files(?: \(x86\))?|System32)(?:[\\/""'\s*;)]|$)|Users[\\/]?(?:[""'\s*;)]|$)|[""'\s*;)]|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled),
         new(@"\bformat\s+[A-Za-z]:", RegexOptions.IgnoreCase | RegexOptions.Compiled),
         new(@"\bvssadmin\s+delete\s+shadows\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)
     ];
@@ -100,12 +100,45 @@ public static class SafeFileActionExecutor
             return true;
         }
 
+        string trimmed = path.Trim();
+        // Reject relative/drive-relative/root-relative paths whose target depends on process CWD.
+        if (!Path.IsPathFullyQualified(trimmed))
+        {
+            return true;
+        }
+
+        if (trimmed.StartsWith(@"\\?\UNC\", StringComparison.OrdinalIgnoreCase) ||
+            trimmed.StartsWith(@"//?/UNC/", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        if (trimmed.StartsWith(@"\\?\", StringComparison.Ordinal) &&
+            trimmed.Length >= 7 &&
+            char.IsAsciiLetter(trimmed[4]) &&
+            trimmed[5] == ':' &&
+            trimmed[6] == '\\')
+        {
+            trimmed = trimmed[4..];
+        }
+
+        if (trimmed.StartsWith(@"\\", StringComparison.Ordinal) ||
+            trimmed.StartsWith("//", StringComparison.Ordinal))
+        {
+            return true;
+        }
+
         string full;
         try
         {
-            full = Path.GetFullPath(path.Trim());
+            full = Path.GetFullPath(trimmed);
         }
         catch
+        {
+            return true;
+        }
+
+        if (full.StartsWith(@"\\", StringComparison.Ordinal))
         {
             return true;
         }

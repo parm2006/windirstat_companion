@@ -11,12 +11,15 @@ public sealed class SingleInstanceIpcTests
         using var cts = new CancellationTokenSource();
         var receivedTcs = new TaskCompletionSource<string[]>(TaskCreationOptions.RunContinuationsAsynchronously);
 
+        var readyTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
         Task serverTask = SingleInstanceIpc.StartServer(
             args => receivedTcs.TrySetResult(args),
             cts.Token,
-            pipeName);
+            pipeName,
+            readyTcs);
 
-        await Task.Delay(50);
+        await readyTcs.Task.WaitAsync(TimeSpan.FromSeconds(5));
 
         string[] expected = ["DiskAssistant.exe", "--context", @"C:\Temp\WDA1234.tmp", "--cursor", "300,400"];
         bool delivered = await SingleInstanceIpc.TrySendArgumentsAsync(expected, pipeName, timeoutMs: 2000);

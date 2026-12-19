@@ -89,9 +89,7 @@ namespace
         if (BCryptGenRandom(nullptr, bytes.data(), static_cast<ULONG>(bytes.size()),
                 BCRYPT_USE_SYSTEM_PREFERRED_RNG) != 0)
         {
-            const std::uint64_t t = GetTickCount64();
-            const DWORD pid = GetCurrentProcessId();
-            return std::format(L"{:016x}{:08x}", t, pid);
+            return {};
         }
 
         static constexpr wchar_t kHex[] = L"0123456789abcdef";
@@ -382,6 +380,12 @@ bool CAiAgentPane::CreatePane(CWnd* parent)
     }
 
     m_impl->token = GenerateHexToken();
+    if (m_impl->token.empty())
+    {
+        m_impl->statusText = L"Failed to generate secure session token for AI Agent server.";
+        Invalidate();
+        return true;
+    }
     m_impl->portFilePath = CreateTempPortFilePath();
     DeleteFileW(m_impl->portFilePath.c_str());
 

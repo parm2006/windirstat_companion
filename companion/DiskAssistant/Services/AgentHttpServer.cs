@@ -18,7 +18,6 @@ public sealed class AgentHttpServer : IAsyncDisposable
 
     private readonly AgentWorkspaceState workspace;
     private readonly byte[] tokenUtf8;
-    private readonly string tokenString;
     private readonly ConcurrentDictionary<Guid, SseClient> sseClients = new();
     private readonly CancellationTokenSource serverCts = new();
     private readonly string webUiHtml;
@@ -50,8 +49,7 @@ public sealed class AgentHttpServer : IAsyncDisposable
             throw new ArgumentException("Auth token cannot be empty.", nameof(authToken));
         }
 
-        tokenString = authToken.Trim();
-        tokenUtf8 = Encoding.UTF8.GetBytes(tokenString);
+        tokenUtf8 = Encoding.UTF8.GetBytes(authToken.Trim());
         webUiHtml = LoadEmbeddedWebUiHtml();
 
         this.workspace.EventPublished += OnWorkspaceEventPublished;

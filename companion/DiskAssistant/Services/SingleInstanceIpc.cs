@@ -57,7 +57,8 @@ public static class SingleInstanceIpc
     public static Task StartServer(
         Action<string[]> onArgumentsReceived,
         CancellationToken cancellationToken,
-        string? pipeName = null)
+        string? pipeName = null,
+        TaskCompletionSource? ready = null)
     {
         ArgumentNullException.ThrowIfNull(onArgumentsReceived);
         string resolvedPipe = string.IsNullOrWhiteSpace(pipeName)
@@ -76,6 +77,8 @@ public static class SingleInstanceIpc
                         NamedPipeServerStream.MaxAllowedServerInstances,
                         PipeTransmissionMode.Byte,
                         PipeOptions.Asynchronous);
+
+                    ready?.TrySetResult();
 
                     await server.WaitForConnectionAsync(cancellationToken).ConfigureAwait(false);
 
@@ -97,13 +100,17 @@ public static class SingleInstanceIpc
                 }
                 catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
                 {
+                    ready?.TrySetCanceled(cancellationToken);
                     break;
                 }
-                catch
+                catch (Exception ex)
                 {
+                    ready?.TrySetException(ex);
                     // Keep listening even if a client disconnects mid-stream or sends invalid JSON.
                 }
             }
+
+            ready?.TrySetCanceled(cancellationToken);
         }, CancellationToken.None);
     }
 }

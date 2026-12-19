@@ -25,6 +25,16 @@ public sealed class SafeFileActionExecutorTests : IDisposable
     [InlineData(@"C:\hiberfil.sys")]
     [InlineData(@"C:\pagefile.sys")]
     [InlineData(@"C:\swapfile.sys")]
+    [InlineData(@"\\server\share\file.txt")]
+    [InlineData(@"\\?\UNC\server\share\file.txt")]
+    [InlineData(@"//server/share/file.txt")]
+    [InlineData(@"\\.\PhysicalDrive0")]
+    [InlineData(@"\\?\C:\Windows\System32")]
+    [InlineData(@"..\..\Windows\System32")]
+    [InlineData(@".\temp.txt")]
+    [InlineData(@"\Windows\System32")]
+    [InlineData(@"C:Windows\System32")]
+    [InlineData(@"C:\Users\sample\..\..\Windows\System32")]
     public void IsProtectedPath_StaticAndRootTargets_ReturnsTrue(string? path)
     {
         Assert.True(SafeFileActionExecutor.IsProtectedPath(path));
@@ -59,6 +69,27 @@ public sealed class SafeFileActionExecutorTests : IDisposable
         Assert.False(SafeFileActionExecutor.IsProtectedPath(testDirectory));
         Assert.False(SafeFileActionExecutor.IsProtectedPath(windowsLookalike));
         Assert.False(SafeFileActionExecutor.IsProtectedPath(nonRootPagefile));
+    }
+
+    [Theory]
+    [InlineData(@"Remove-Item -Recurse -Force C:\Windows", true)]
+    [InlineData(@"Remove-Item -Recurse -Force C:\Windows\System32", true)]
+    [InlineData(@"Remove-Item -Recurse -Force ""C:\Windows\System32\drivers\ntfs.sys""", true)]
+    [InlineData(@"Remove-Item C:/Windows/System32", true)]
+    [InlineData(@"Remove-Item -Recurse -Force ""C:\Program Files\App\bin""", true)]
+    [InlineData(@"Remove-Item -Recurse -Force ""C:\Program Files (x86)\Tool""", true)]
+    [InlineData(@"del /f /q C:\System32\*", true)]
+    [InlineData(@"del /f /q C:\System32\kernel32.dll", true)]
+    [InlineData(@"Remove-Item -Recurse -Force C:\Users\*", true)]
+    [InlineData(@"Remove-Item -Recurse -Force C:\Users\", true)]
+    [InlineData(@"Remove-Item -Recurse -Force C:\", true)]
+    [InlineData(@"Remove-Item C:\Windows; echo ok", true)]
+    [InlineData(@"Remove-Item C:\WindowsBackup\logs\old.log", false)]
+    [InlineData(@"Remove-Item C:\Users\demo\Downloads\old.zip", false)]
+    [InlineData(@"Get-ChildItem C:\Windows\System32", false)]
+    public void IsCatastrophicCommand_BlocksOsSubpathsWithoutOverblockingNormalDeletes(string command, bool expected)
+    {
+        Assert.Equal(expected, SafeFileActionExecutor.IsCatastrophicCommand(command));
     }
 
     [Fact]

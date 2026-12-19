@@ -1,6 +1,5 @@
 ﻿using System.Diagnostics;
 using System.Globalization;
-using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using DiskAssistant.Services;
@@ -9,7 +8,6 @@ namespace DiskAssistant;
 
 public partial class App : Application
 {
-    private CancellationTokenSource? ipcCts;
     private AgentWorkspaceState? serverWorkspace;
     private AgentHttpServer? httpServer;
 
@@ -24,32 +22,12 @@ public partial class App : Application
             return;
         }
 
-        bool deliveredToExisting = Task
-            .Run(() => SingleInstanceIpc.TrySendArgumentsAsync(fullArgs))
-            .GetAwaiter()
-            .GetResult();
-
-        if (deliveredToExisting)
-        {
-            Shutdown(0);
-            return;
-        }
-
-        ipcCts = new CancellationTokenSource();
-        var window = new MainWindow();
-        MainWindow = window;
-
-        _ = SingleInstanceIpc.StartServer(
-            incomingArgs =>
-            {
-                window.Dispatcher.InvokeAsync(async () =>
-                {
-                    await window.HandleIncomingLaunchArgumentsAsync(incomingArgs);
-                });
-            },
-            ipcCts.Token);
-
-        window.Show();
+        MessageBox.Show(
+            "WinDirStat AI runs embedded inside WinDirStat. Launch WinDirStat_x64.exe and press Ctrl+Shift+I (or Ctrl+Space on a selected item).",
+            "WinDirStat AI Companion",
+            MessageBoxButton.OK,
+            MessageBoxImage.Information);
+        Shutdown(0);
     }
 
     private void StartHeadlessServerMode(string[] args)
@@ -129,15 +107,6 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
-        try
-        {
-            ipcCts?.Cancel();
-            ipcCts?.Dispose();
-        }
-        catch
-        {
-        }
-
         if (httpServer is not null)
         {
             try

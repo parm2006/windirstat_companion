@@ -156,9 +156,12 @@ public sealed partial class MetadataRedactor
 
         if (!string.IsNullOrEmpty(machineName))
         {
+            // shortcut: <HOST> restores to local machineName; non-local UNC hosts need a per-session host map if tool calls ever target remote shares.
             text = text
                 .Replace("<MACHINE>", machineName, StringComparison.Ordinal)
-                .Replace("\\u003cMACHINE\\u003e", machineName, StringComparison.OrdinalIgnoreCase);
+                .Replace("\\u003cMACHINE\\u003e", machineName, StringComparison.OrdinalIgnoreCase)
+                .Replace("<HOST>", machineName, StringComparison.Ordinal)
+                .Replace("\\u003cHOST\\u003e", machineName, StringComparison.OrdinalIgnoreCase);
         }
 
         return text;
