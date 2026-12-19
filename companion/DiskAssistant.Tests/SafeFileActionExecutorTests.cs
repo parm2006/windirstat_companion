@@ -35,6 +35,19 @@ public sealed class SafeFileActionExecutorTests : IDisposable
     [InlineData(@"\Windows\System32")]
     [InlineData(@"C:Windows\System32")]
     [InlineData(@"C:\Users\sample\..\..\Windows\System32")]
+    [InlineData(@"D:\Windows\System32\ntoskrnl.exe")]
+    [InlineData(@"S:\EFI\Microsoft\Boot\bootmgfw.efi")]
+    [InlineData(@"C:\Boot\BCD")]
+    [InlineData(@"C:\Recovery\WindowsRE\Winre.wim")]
+    [InlineData(@"C:\System Volume Information")]
+    [InlineData(@"C:\bootmgr")]
+    [InlineData(@"C:\$MFT")]
+    [InlineData(@"C:\ProgramData")]
+    [InlineData(@"C:\Users")]
+    [InlineData(@"C:\Users\Alice")]
+    [InlineData(@"C:\Users\Alice\NTUSER.DAT")]
+    [InlineData(@"C:\Users\Alice\.ssh\id_ed25519")]
+    [InlineData(@"C:\Users\Alice\AppData\Local")]
     public void IsProtectedPath_StaticAndRootTargets_ReturnsTrue(string? path)
     {
         Assert.True(SafeFileActionExecutor.IsProtectedPath(path));
@@ -69,6 +82,10 @@ public sealed class SafeFileActionExecutorTests : IDisposable
         Assert.False(SafeFileActionExecutor.IsProtectedPath(testDirectory));
         Assert.False(SafeFileActionExecutor.IsProtectedPath(windowsLookalike));
         Assert.False(SafeFileActionExecutor.IsProtectedPath(nonRootPagefile));
+        Assert.False(SafeFileActionExecutor.IsProtectedPath(@"C:\Users\Alice\AppData\Local\Temp\x.tmp"));
+        Assert.False(SafeFileActionExecutor.IsProtectedPath(@"C:\Users\Alice\Downloads\a.zip"));
+        Assert.False(SafeFileActionExecutor.IsProtectedPath(@"C:\BootcampNotes\a.pdf"));
+        Assert.False(SafeFileActionExecutor.IsProtectedPath(@"C:\Users\Bob\Downloads\NTUSER.DAT.bak"));
     }
 
     [Theory]

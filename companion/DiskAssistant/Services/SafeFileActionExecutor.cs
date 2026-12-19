@@ -36,7 +36,67 @@ public static class SafeFileActionExecutor
     {
         "hiberfil.sys",
         "pagefile.sys",
-        "swapfile.sys"
+        "swapfile.sys",
+        "bootmgr",
+        "bootnxt",
+        "bootsect.bak",
+        "ntldr",
+        "ntdetect.com",
+        "boot.ini",
+        "dumpstack.log.tmp"
+    };
+
+    private static readonly HashSet<string> DriveTopLevelProtectedDirectories = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Windows",
+        "Program Files",
+        "Program Files (x86)",
+        "Boot",
+        "EFI",
+        "Recovery",
+        "System Volume Information"
+    };
+
+    private static readonly HashSet<string> SharedUserProfileFolders = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Default",
+        "Default User",
+        "All Users",
+        "Public"
+    };
+
+    private static readonly HashSet<string> ProtectedAppDataRoots = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Local",
+        "Roaming",
+        "LocalLow"
+    };
+
+    private static readonly HashSet<string> UserRootProtectedHiveNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "ntuser.dat",
+        "ntuser.dat.log1",
+        "ntuser.dat.log2"
+    };
+
+    private static readonly HashSet<string> UserClassHiveNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "usrclass.dat",
+        "usrclass.dat.log1",
+        "usrclass.dat.log2"
+    };
+
+    private static readonly HashSet<string> RoamingProtectedMicrosoftStores = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Protect",
+        "Credentials",
+        "SystemCertificates"
+    };
+
+    private static readonly HashSet<string> LocalProtectedMicrosoftStores = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Credentials",
+        "Vault"
     };
 
     public static IReadOnlyDictionary<string, VerifiedCleanupCommand> VerifiedCommands { get; } =
@@ -166,6 +226,27 @@ public static class SafeFileActionExecutor
             return true;
         }
 
+        if (segments.Length >= 2)
+        {
+            string topLevel = segments[1];
+            if (topLevel.StartsWith('$') || DriveTopLevelProtectedDirectories.Contains(topLevel))
+            {
+                return true;
+            }
+
+            if (string.Equals(topLevel, "ProgramData", StringComparison.OrdinalIgnoreCase) &&
+                IsProtectedProgramDataPath(segments))
+            {
+                return true;
+            }
+
+            if (string.Equals(topLevel, "Users", StringComparison.OrdinalIgnoreCase) &&
+                IsProtectedUserPath(segments))
+            {
+                return true;
+            }
+        }
+
         string? parent = Path.GetDirectoryName(normalized);
         if (parent is not null &&
             string.Equals(TrimTrailingSeparators(parent), normalizedRoot, StringComparison.OrdinalIgnoreCase))
@@ -183,6 +264,78 @@ public static class SafeFileActionExecutor
             {
                 return true;
             }
+        }
+
+        return false;
+    }
+
+    private static bool IsProtectedProgramDataPath(string[] segments) =>
+        segments.Length == 2 ||
+        string.Equals(segments[2], "Microsoft", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(segments[2], "Package Cache", StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsProtectedUserPath(string[] segments)
+    {
+        // X:\Users or X:\Users\<profile>
+        if (segments.Length <= 3)
+        {
+            return true;
+        }
+
+        if (SharedUserProfileFolders.Contains(segments[2]))
+        {
+            return true;
+        }
+
+        string child = segments[3];
+        if (segments.Length == 4 && UserRootProtectedHiveNames.Contains(child))
+        {
+            return true;
+        }
+
+        if (string.Equals(child, ".ssh", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        if (!string.Equals(child, "AppData", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        // Protect exact AppData and Local/Roaming/LocalLow roots without blocking caches underneath them.
+        if (segments.Length == 4)
+        {
+            return true;
+        }
+
+        string scope = segments[4];
+        if (segments.Length == 5)
+        {
+            return ProtectedAppDataRoots.Contains(scope);
+        }
+
+        if (segments.Length < 7 || !string.Equals(segments[5], "Microsoft", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        string microsoftChild = segments[6];
+        if (string.Equals(scope, "Roaming", StringComparison.OrdinalIgnoreCase))
+        {
+            return RoamingProtectedMicrosoftStores.Contains(microsoftChild);
+        }
+
+        if (string.Equals(scope, "Local", StringComparison.OrdinalIgnoreCase))
+        {
+            if (LocalProtectedMicrosoftStores.Contains(microsoftChild))
+            {
+                return true;
+            }
+
+            return segments.Length == 8 &&
+                string.Equals(microsoftChild, "Windows", StringComparison.OrdinalIgnoreCase) &&
+                UserClassHiveNames.Contains(segments[7]);
         }
 
         return false;
