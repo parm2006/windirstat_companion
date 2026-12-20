@@ -20,6 +20,7 @@ public static class SafeFileActionExecutor
     private const int MaxByteEstimateFiles = 5000;
     private const int MaxCommandOutputChars = 4096;
     private const int MaxPowerShellOutputChars = 12288;
+    private const int MaxReparseDepth = 16;
     private static readonly TimeSpan CliCommandTimeout = TimeSpan.FromSeconds(120);
 
     private static readonly Regex[] CatastrophicCommandPatterns =
@@ -155,6 +156,17 @@ public static class SafeFileActionExecutor
 
     public static bool IsProtectedPath(string? path)
     {
+        if (IsLexicallyProtectedPath(path, out string normalized))
+        {
+            return true;
+        }
+
+        return ResolvesToProtectedPath(normalized);
+    }
+
+    private static bool IsLexicallyProtectedPath(string? path, out string normalized)
+    {
+        normalized = string.Empty;
         if (string.IsNullOrWhiteSpace(path))
         {
             return true;
@@ -209,7 +221,7 @@ public static class SafeFileActionExecutor
             return true;
         }
 
-        string normalized = TrimTrailingSeparators(full);
+        normalized = TrimTrailingSeparators(full);
         string normalizedRoot = TrimTrailingSeparators(root);
 
         if (string.Equals(full, root, StringComparison.OrdinalIgnoreCase) ||
@@ -267,6 +279,120 @@ public static class SafeFileActionExecutor
         }
 
         return false;
+    }
+
+    private static bool ResolvesToProtectedPath(string normalized)
+    {
+        var visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { normalized };
+        string current = normalized;
+
+        for (int depth = 0; depth < MaxReparseDepth; depth++)
+        {
+            string? redirected = TryResolveFirstReparseSegment(current, out bool failedClosed);
+            if (failedClosed)
+            {
+                return true;
+            }
+
+            if (redirected is null)
+            {
+                return false;
+            }
+
+            if (IsLexicallyProtectedPath(redirected, out string nextNormalized))
+            {
+                return true;
+            }
+
+            if (!visited.Add(nextNormalized))
+            {
+                return true;
+            }
+
+            current = nextNormalized;
+        }
+
+        return true;
+    }
+
+    private static string? TryResolveFirstReparseSegment(string normalized, out bool failedClosed)
+    {
+        failedClosed = false;
+
+        string? root = Path.GetPathRoot(normalized);
+        if (string.IsNullOrWhiteSpace(root))
+        {
+            failedClosed = true;
+            return null;
+        }
+
+        string[] segments = normalized.Split(
+            [Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar],
+            StringSplitOptions.RemoveEmptyEntries);
+
+        string prefix = root;
+        for (int i = 1; i < segments.Length; i++)
+        {
+            prefix = Path.Combine(prefix, segments[i]);
+
+            FileAttributes attrs;
+            try
+            {
+                attrs = new FileInfo(prefix).Attributes;
+            }
+            catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+            {
+                return null;
+            }
+            catch
+            {
+                failedClosed = true;
+                return null;
+            }
+
+            if (attrs == (FileAttributes)(-1))
+            {
+                return null;
+            }
+
+            if (!attrs.HasFlag(FileAttributes.ReparsePoint))
+            {
+                continue;
+            }
+
+            FileSystemInfo? target;
+            try
+            {
+                FileSystemInfo entry = attrs.HasFlag(FileAttributes.Directory)
+                    ? new DirectoryInfo(prefix)
+                    : new FileInfo(prefix);
+                target = entry.ResolveLinkTarget(returnFinalTarget: false);
+            }
+            catch
+            {
+                failedClosed = true;
+                return null;
+            }
+
+            if (target is null)
+            {
+                // Ignore non-redirecting reparse points such as cloud placeholders.
+                continue;
+            }
+
+            string targetPath = target.FullName;
+            if (i == segments.Length - 1)
+            {
+                return targetPath;
+            }
+
+            string[] remaining = new string[segments.Length - i];
+            remaining[0] = targetPath;
+            Array.Copy(segments, i + 1, remaining, 1, segments.Length - i - 1);
+            return Path.Combine(remaining);
+        }
+
+        return null;
     }
 
     private static bool IsProtectedProgramDataPath(string[] segments) =>

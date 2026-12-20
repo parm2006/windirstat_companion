@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using DiskAssistant.Models;
 using DiskAssistant.Services;
 
@@ -86,6 +87,82 @@ public sealed class SafeFileActionExecutorTests : IDisposable
         Assert.False(SafeFileActionExecutor.IsProtectedPath(@"C:\Users\Alice\Downloads\a.zip"));
         Assert.False(SafeFileActionExecutor.IsProtectedPath(@"C:\BootcampNotes\a.pdf"));
         Assert.False(SafeFileActionExecutor.IsProtectedPath(@"C:\Users\Bob\Downloads\NTUSER.DAT.bak"));
+    }
+
+    [Fact]
+    public void IsProtectedPath_JunctionToSystem32_ReturnsTrueForJunctionAndChild()
+    {
+        string tempRoot = Path.Combine(Path.GetTempPath(), $"DiskAssistantJunctionTest-{Guid.NewGuid():N}");
+        string junctionPath = Path.Combine(tempRoot, "junc_sys32");
+        string system32 = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "System32");
+
+        Directory.CreateDirectory(tempRoot);
+        try
+        {
+            RunCmd($"/c mklink /J \"{junctionPath}\" \"{system32}\"");
+
+            Assert.True(SafeFileActionExecutor.IsProtectedPath(junctionPath));
+            Assert.True(SafeFileActionExecutor.IsProtectedPath(Path.Combine(junctionPath, "kernel32.dll")));
+        }
+        finally
+        {
+            if (Directory.Exists(junctionPath))
+            {
+                RunCmd($"/c rmdir \"{junctionPath}\"");
+            }
+
+            if (Directory.Exists(tempRoot))
+            {
+                Directory.Delete(tempRoot, recursive: true);
+            }
+        }
+    }
+
+    [Fact]
+    public void IsProtectedPath_BenignJunctionToTempDirectory_ReturnsFalseForJunctionAndChild()
+    {
+        string tempRoot = Path.Combine(Path.GetTempPath(), $"DiskAssistantJunctionTest-{Guid.NewGuid():N}");
+        string targetDir = Path.Combine(tempRoot, "target");
+        string childFile = Path.Combine(targetDir, "sample.tmp");
+        string junctionPath = Path.Combine(tempRoot, "junc_benign");
+
+        Directory.CreateDirectory(targetDir);
+        File.WriteAllText(childFile, "ok");
+        try
+        {
+            RunCmd($"/c mklink /J \"{junctionPath}\" \"{targetDir}\"");
+
+            Assert.False(SafeFileActionExecutor.IsProtectedPath(junctionPath));
+            Assert.False(SafeFileActionExecutor.IsProtectedPath(Path.Combine(junctionPath, "sample.tmp")));
+        }
+        finally
+        {
+            if (Directory.Exists(junctionPath))
+            {
+                RunCmd($"/c rmdir \"{junctionPath}\"");
+            }
+
+            if (Directory.Exists(tempRoot))
+            {
+                Directory.Delete(tempRoot, recursive: true);
+            }
+        }
+    }
+
+    private static void RunCmd(string arguments)
+    {
+        using var process = Process.Start(new ProcessStartInfo
+        {
+            FileName = "cmd.exe",
+            Arguments = arguments,
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            CreateNoWindow = true
+        });
+        Assert.NotNull(process);
+        process.WaitForExit();
+        Assert.True(process.ExitCode == 0, $"cmd.exe {arguments} failed ({process.ExitCode}): {process.StandardError.ReadToEnd()}");
     }
 
     [Theory]
